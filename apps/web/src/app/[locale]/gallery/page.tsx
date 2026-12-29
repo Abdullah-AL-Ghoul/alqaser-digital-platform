@@ -10,8 +10,7 @@ import { buildPageMetadata } from '@/lib/seo/metadata';
 import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
-import { SectionHeading } from '@/components/typography/SectionHeading';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { EditorialPageHeader } from '@/components/layout/EditorialPageHeader';
 import { GalleryClient, type ResolvedGalleryEntry } from '@/components/gallery/GalleryClient';
 
 export async function generateMetadata({
@@ -57,24 +56,17 @@ export default async function GalleryPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <Section surface="canvas" spacing="compact" className="border-b border-line alq-paper-grid">
-        <Container size="wide" className="space-y-6">
-          <Breadcrumbs
-            locale={locale}
-            ariaLabel={dict.common.breadcrumbAria}
-            items={[
-              { label: dict.nav.home, href: localePath(locale, 'home') },
-              { label: dict.nav.gallery },
-            ]}
-          />
-          <SectionHeading
-            as="h1"
-            eyebrow={dict.gallery.eyebrow}
-            title={dict.gallery.heroHeadline}
-            description={dict.gallery.heroSubtitle}
-          />
-        </Container>
-      </Section>
+      <EditorialPageHeader
+        locale={locale}
+        ariaLabel={dict.common.breadcrumbAria}
+        items={[
+          { label: dict.nav.home, href: localePath(locale, 'home') },
+          { label: dict.nav.gallery },
+        ]}
+        eyebrow={dict.gallery.eyebrow}
+        title={dict.gallery.heroHeadline}
+        description={dict.gallery.heroSubtitle}
+      />
 
       <Section surface="stone" spacing="default">
         <Container size="wide">
