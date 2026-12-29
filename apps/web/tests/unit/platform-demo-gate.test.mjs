@@ -57,16 +57,16 @@ test('platform demo gate is explicit, preview-aware, and fail-closed in producti
 
       const actual = env.isPlatformDemoEnabled();
       if (actual !== item.expected) {
-        throw new Error(`${item.name}: expected ${item.expected}, received ${actual}`);
+        throw new Error(item.name + ': expected ' + item.expected + ', received ' + actual);
       }
 
       const legacyAlias = env.isDevMockApiEnabled();
       if (legacyAlias !== item.expected) {
-        throw new Error(`${item.name}: legacy alias expected ${item.expected}, received ${legacyAlias}`);
+        throw new Error(item.name + ': legacy alias expected ' + item.expected + ', received ' + legacyAlias);
       }
     }
 
-    console.log(`Passed ${cases.length} platform demo gate cases and legacy alias checks.`);
+    console.log('Passed ' + cases.length + ' platform demo gate cases and legacy alias checks.');
   `;
 
   const result = spawnSync(
