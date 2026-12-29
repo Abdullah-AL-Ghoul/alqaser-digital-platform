@@ -94,10 +94,11 @@
 - [ ] **Step 3: Remove the WhatsApp URL/message construction branch** from `ApplicationFormClient.tsx`; route all valid submissions through `submitApplicationRequest`.
 - [ ] **Step 4: Wire the dev-mock adapter to `createDemoApplication`** so the mock receipt and Admin inbox refer to the same in-memory record.
 - [ ] **Step 5: Keep the unconfigured path honest**: show the existing localized unavailable state; never show receipt/success when no API and demo flag are present.
-- [ ] **Step 6: Add a demo-only “Open Admin inbox” link to the mock receipt** (never render it for a live receipt or an unavailable submission), then add demo-mode E2E coverage for submit → `DEV-MOCK` receipt → client-side navigation through that link → the same request appears as `PENDING` in Admin; verify a full reload resets demo state.
-- [ ] **Step 7: Run the registration E2E suite**; expected: all three modes (live adapter contract via mocked API route, local demo, unconfigured) have distinct expected outcomes.
-- [ ] **Step 8: Run `npm run typecheck && npm run lint && npm run test:unit`**; expected: all pass.
-- [ ] **Step 9: Commit** with message `feat: submit student applications through website`.
+- [ ] **Step 6: Add a demo-only “Open Admin inbox” link to the mock receipt** (never render it for a live receipt or an unavailable submission); verify that its destination is `/${locale}/admin/applications`. The Admin route and cross-feature journey are tested in Plan 3 after that route exists.
+- [ ] **Step 7: Run the default Playwright suite** with `npm run test:e2e`; expected: the no-backend/no-demo flow stays on the website, shows the unavailable state, and emits no `wa.me` request.
+- [ ] **Step 8: Run the demo Playwright suite** with `npm run test:e2e:demo -- --grep "registration demo"`; expected: a labelled mock receipt is produced and the shared store contains the new `PENDING` application.
+- [ ] **Step 9: Run `npm run typecheck && npm run lint && npm run test:unit`**; expected: all pass.
+- [ ] **Step 10: Commit** with message `feat: submit student applications through website`.
 
 ### Task 4: Update public-facing copy and integration documentation
 
@@ -105,7 +106,7 @@
 - Modify: `apps/web/src/content/ar/ui.ts`
 - Modify: `apps/web/src/content/en/ui.ts`
 - Modify: `docs/frontend/api-integration-contracts.md`
-- Modify only if needed: `README.md`
+- Modify: `README.md` (its current registration section documents the WhatsApp fallback and must be corrected)
 - Test: `apps/web/tests/e2e/public-site.spec.ts`
 
 - [ ] **Step 1: Add assertions** that the student form CTA and form description describe website submission and no longer refer to sending through WhatsApp.
