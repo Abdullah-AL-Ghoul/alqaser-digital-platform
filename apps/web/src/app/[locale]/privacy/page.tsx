@@ -88,6 +88,21 @@ export default async function PrivacyPage({
             </div>
           </div>
 
+          <section
+            aria-labelledby="whatsapp-privacy-title"
+            className="space-y-3 rounded-2xl border border-line bg-canvas p-5 sm:p-6"
+            data-testid="whatsapp-privacy-note"
+          >
+            <h2 id="whatsapp-privacy-title" className="font-display text-xl font-bold text-ink">
+              {locale === 'ar' ? 'طلبات الالتحاق عبر واتساب' : 'Applications via WhatsApp'}
+            </h2>
+            <p className="leading-relaxed text-ink-secondary">
+              {locale === 'ar'
+                ? 'عند استخدام نموذج الالتحاق، يفتح الموقع واتساب برسالة تحتوي البيانات التي أدخلتها. لا تُحفظ تفاصيل الطلب داخل هذا الموقع حالياً، ولا تصل الرسالة إلى فريق القصر حتى تضغط بنفسك على «إرسال» في واتساب. تخضع الرسالة أيضاً لسياسة خصوصية واتساب؛ لذلك لا تكتب معلومات حساسة في نموذج الطلب.'
+                : 'When you use the application form, the site opens WhatsApp with a message containing the details you entered. This website does not currently store the request details, and the message does not reach the Alqaser team until you press Send in WhatsApp. The message is also subject to WhatsApp’s privacy policy, so do not include sensitive information in the form.'}
+            </p>
+          </section>
+
           <div className="divide-y divide-line border-y border-line">
             {PRIVACY_SECTIONS.map((sec) => (
               <section key={sec.id} className="py-7 space-y-3">
