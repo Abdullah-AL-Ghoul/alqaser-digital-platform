@@ -1,57 +1,100 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { cn } from '@/lib/utils/cn';
 
+export type MotionDirection = 'up' | 'down' | 'start' | 'end';
+
+interface MotionRevealProps {
+  children: ReactNode;
+  className?: string;
+  direction?: MotionDirection;
+  delay?: number;
+  duration?: number;
+  distance?: number;
+  rootMargin?: string;
+  threshold?: number;
+}
+
 /**
- * Progressive-enhancement scroll reveal.
- * Starts visibly readable (`data-reveal="visible"`) when JS is disabled or reduced-motion is on.
- * Updates data attribute directly via DOM/IntersectionObserver to avoid cascading React re-renders.
+ * Progressive-enhancement reveal for long-form sections and content cards.
+ * Server output remains visible; IntersectionObserver only hides content that
+ * starts below the fold, then reveals it once. Reduced-motion changes are
+ * observed at runtime and immediately make the content visible.
  */
 export function MotionReveal({
   children,
   className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+  direction = 'up',
+  delay = 0,
+  duration = 460,
+  distance = 16,
+  rootMargin = '0px 0px 80px 0px',
+  threshold = 0.02,
+}: MotionRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
 
+  const safeDelay = Math.min(Math.max(delay, 0), 600);
+  const safeDuration = Math.min(Math.max(duration, 180), 800);
+  const safeDistance = Math.min(Math.max(distance, 0), 36);
+  const safeThreshold = Math.min(Math.max(threshold, 0), 1);
+
+  const motionStyle = {
+    '--alq-reveal-delay': `${safeDelay}ms`,
+    '--alq-reveal-duration': `${safeDuration}ms`,
+    '--alq-reveal-distance': `${safeDistance}px`,
+  } as CSSProperties;
+
   useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof window === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.dataset.reveal = 'visible';
-      return;
+    const element = ref.current;
+    if (!element || typeof window === 'undefined') return;
+
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let observer: IntersectionObserver | null = null;
+
+    const reveal = () => {
+      element.dataset.reveal = 'visible';
+      observer?.disconnect();
+    };
+
+    const handlePreferenceChange = (event: MediaQueryListEvent) => {
+      if (event.matches) reveal();
+    };
+
+    preference.addEventListener('change', handlePreferenceChange);
+
+    if (preference.matches || typeof IntersectionObserver === 'undefined') {
+      reveal();
+    } else {
+      const rect = element.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 80) {
+        reveal();
+      } else {
+        element.dataset.reveal = 'hidden';
+        observer = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) reveal();
+          },
+          { threshold: safeThreshold, rootMargin },
+        );
+        observer.observe(element);
+      }
     }
 
-    const rect = el.getBoundingClientRect();
-    // Reveal immediately if already inside or above the viewport (prevents stuck hidden elements on jump-scroll).
-    if (rect.top < window.innerHeight * 0.95) {
-      el.dataset.reveal = 'visible';
-      return;
-    }
-
-    el.dataset.reveal = 'hidden';
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
-            el.dataset.reveal = 'visible';
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      { threshold: 0.02, rootMargin: '0px 0px 80px 0px' },
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+    return () => {
+      preference.removeEventListener('change', handlePreferenceChange);
+      observer?.disconnect();
+    };
+  }, [rootMargin, safeThreshold]);
 
   return (
-    <div ref={ref} data-reveal="visible" className={cn('alq-reveal', className)}>
+    <div
+      ref={ref}
+      data-reveal="visible"
+      data-motion-direction={direction}
+      className={cn('alq-reveal', className)}
+      style={motionStyle}
+    >
       {children}
     </div>
   );
