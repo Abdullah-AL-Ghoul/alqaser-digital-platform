@@ -36,7 +36,7 @@
 - Modify: `packages/contracts/src/applications.ts`
 - Verify exports: `packages/contracts/src/index.ts`
 - Modify documentation: `docs/frontend/api-integration-contracts.md`
-- Test: `apps/web/tests/unit/application-contract.test.mjs`
+- Compile-time assertion: `apps/web/src/lib/api/application-contracts.type-test.ts`
 
 **Interfaces:**
 - Add required `email: string` to `CreateRegistrationRequestDto`.
@@ -94,7 +94,7 @@
 - [ ] **Step 3: Remove the WhatsApp URL/message construction branch** from `ApplicationFormClient.tsx`; route all valid submissions through `submitApplicationRequest`.
 - [ ] **Step 4: Wire the dev-mock adapter to `createDemoApplication`** so the mock receipt and Admin inbox refer to the same in-memory record.
 - [ ] **Step 5: Keep the unconfigured path honest**: show the existing localized unavailable state; never show receipt/success when no API and demo flag are present.
-- [ ] **Step 6: Add demo-mode end-to-end coverage** for submit → `DEV-MOCK` receipt → same-tab link/navigation to Admin → request appears as `PENDING`; verify a full reload resets demo state.
+- [ ] **Step 6: Add a demo-only “Open Admin inbox” link to the mock receipt** (never render it for a live receipt or an unavailable submission), then add demo-mode E2E coverage for submit → `DEV-MOCK` receipt → client-side navigation through that link → the same request appears as `PENDING` in Admin; verify a full reload resets demo state.
 - [ ] **Step 7: Run the registration E2E suite**; expected: all three modes (live adapter contract via mocked API route, local demo, unconfigured) have distinct expected outcomes.
 - [ ] **Step 8: Run `npm run typecheck && npm run lint && npm run test:unit`**; expected: all pass.
 - [ ] **Step 9: Commit** with message `feat: submit student applications through website`.
