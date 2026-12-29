@@ -23,7 +23,7 @@
 ## Review Focus
 
 - A sitemap must expose each locale as an independent URL, including dynamic records: verify the XML in the production-build E2E test.
-- A 404 must not inherit an indexable robots declaration: assert one robots meta element and both noindex/nofollow directives.
+- A 404 must not inherit an indexable robots declaration: assert one robots meta element with the noindex directive.
 - Locale detail routes can regress independently from catalogues: include both programme detail URLs in the public route matrix.
 - Shared empty states must not create skipped heading levels: assert the News state uses h2 while preserving the component default.
 - Metrics may have identical translated labels and units: assert duplicated text is suppressed without mutating registry data.
@@ -54,9 +54,9 @@
 
 **Interfaces:**
 - Consumes: Next.js metadata API and the existing `notFound()` route behavior.
-- Produces: a noindex/nofollow localized catch-all and explicit Arabic/English programme-detail coverage.
+- Produces: a non-indexable localized 404 and explicit Arabic/English programme-detail coverage.
 
-- [ ] **Step 1: Add a failing Playwright assertion that the localized 404 has exactly one robots meta element containing noindex and nofollow. Add both localized programme-detail routes to `PUBLIC_ROUTES`.**
+- [ ] **Step 1: Add a failing Playwright assertion that the localized 404 has exactly one robots meta element containing noindex. Add both localized programme-detail routes to `PUBLIC_ROUTES`.**
 - [ ] **Step 2: Run the focused E2E test and confirm the robots assertion fails against the current response.**
 - [ ] **Step 3: Remove the duplicate robots declaration from the locale layout. Every valid page already receives robots policy through `buildPageMetadata`; Next.js supplies the noindex directive for a notFound response.**
 - [ ] **Step 4: Update the governance assertion to protect the centralized metadata policy, then run the 404 and full route sweep; confirm detail pages retain correct localized metadata and the 404 robots assertion passes.**

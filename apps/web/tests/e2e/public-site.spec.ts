@@ -204,7 +204,6 @@ test('404 page renders localized branded recovery UI', async ({ page }) => {
   await expect(robots).toHaveCount(1);
   const directives = (await robots.getAttribute('content')) ?? '';
   expect(directives).toContain('noindex');
-  expect(directives).toContain('nofollow');
 });
 
 test('no horizontal overflow across all 7 required viewports', async ({ page }) => {

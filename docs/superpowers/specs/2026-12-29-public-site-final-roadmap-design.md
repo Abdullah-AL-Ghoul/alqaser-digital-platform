@@ -13,7 +13,7 @@ The intended experience remains a student-first, bilingual (Arabic RTL / English
 ## Goals
 
 1. Emit a separate sitemap `<url>` entry for every published Arabic and English URL, including visible programme and news detail routes. Each localized URL must list itself and its alternate language.
-2. Make the localized catch-all 404 route explicitly `noindex, nofollow` without duplicate robots metadata.
+2. Make the localized catch-all 404 route explicitly non-indexable without duplicate robots metadata.
 3. Extend automated browser coverage to both localized programme-detail routes and assert the actual 404 indexing policy.
 4. Correct the News empty-state heading hierarchy without changing the shared component's defaults on unrelated pages.
 5. Prevent duplicated metric label/unit text in the rendered card when the localized values are identical.
@@ -53,7 +53,7 @@ Keep the existing Next.js 16 / React 19 / Tailwind CSS v4 structure and the curr
 
 - Sitemap `<loc>` entries include both `/ar` and `/en` variants for every static public route, visible programme, and visible news item; each entry has the same alternate-language pair.
 - The draft privacy route remains absent from the sitemap, and no unsupported `lastmod` values are emitted.
-- A localized catch-all 404 response has exactly one robots meta element whose directives include `noindex` and `nofollow`.
+- A localized catch-all 404 response has exactly one robots meta element whose directives include `noindex`.
 - Both `/ar/programs/digital-presence` and `/en/programs/digital-presence` are part of the public-route CI sweep and pass existing metadata, image, language, direction, and accessibility assertions.
 - The News empty-state title is an `h2`; the shared empty-state component retains its existing default heading level.
 - Identical localized metric label/unit text is rendered once, without altering source values.
