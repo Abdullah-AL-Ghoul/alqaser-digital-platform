@@ -29,6 +29,7 @@ export function HeroSection({
           alt={pickText(heroAsset.alt, locale)}
           fill
           preload
+          fetchPriority="high"
           sizes="100vw"
           data-photo-asset={heroAsset.id}
           style={{ objectPosition: heroAsset.focalPoint ?? 'center center' }}
