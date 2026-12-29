@@ -69,12 +69,25 @@ test('all public routes load with 0 console/page errors, correct dir/lang, and S
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical, `Canonical link on ${route}`).toContain(route);
 
-    // Verify no broken images
-    const brokenImages = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('img'))
+    // Force lazy images into the loading queue and wait for decode before checking integrity.
+    const brokenImages = await page.evaluate(async () => {
+      const images = Array.from(document.querySelectorAll('img'));
+      images.forEach((img) => {
+        img.loading = 'eager';
+      });
+      await Promise.all(
+        images.map(async (img) => {
+          try {
+            await img.decode();
+          } catch {
+            // Decode failures are reported by the integrity assertion below.
+          }
+        }),
+      );
+      return images
         .filter((img) => !img.complete || img.naturalWidth === 0)
-        .map((img) => img.getAttribute('src')),
-    );
+        .map((img) => img.currentSrc || img.getAttribute('src'));
+    });
     expect(brokenImages, `Broken images on ${route}`).toEqual([]);
   }
 
