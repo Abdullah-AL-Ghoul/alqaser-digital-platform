@@ -5,6 +5,7 @@ const PUBLIC_ROUTES = [
   '/ar',
   '/ar/about',
   '/ar/programs',
+  '/ar/programs/digital-presence',
   '/ar/news',
   '/ar/partners',
   '/ar/gallery',
@@ -14,6 +15,7 @@ const PUBLIC_ROUTES = [
   '/en',
   '/en/about',
   '/en/programs',
+  '/en/programs/digital-presence',
   '/en/news',
   '/en/partners',
   '/en/gallery',
@@ -135,7 +137,15 @@ test('mobile navigation drawer opens, traps focus, closes with Escape, and close
   await page.getByRole('button', { name: 'فتح القائمة' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await page.keyboard.press('Escape');
+  const closeButton = dialog.getByRole('button').first();
+  await expect(closeButton).toBeVisible();
+  for (let index = 0; index < 12; index += 1) await page.keyboard.press('Tab');
+  const tabFocusStayedInside = await dialog.evaluate((element) => element.contains(document.activeElement));
+  expect(tabFocusStayedInside, 'Tab navigation must remain inside the mobile dialog').toBe(true);
+  for (let index = 0; index < 12; index += 1) await page.keyboard.press('Shift+Tab');
+  const reverseFocusStayedInside = await dialog.evaluate((element) => element.contains(document.activeElement));
+  expect(reverseFocusStayedInside, 'Reverse tab navigation must remain inside the mobile dialog').toBe(true);
+  await closeButton.click();
   await expect(dialog).toBeHidden();
 
   await page.getByRole('button', { name: 'فتح القائمة' }).click();
@@ -190,6 +200,11 @@ test('404 page renders localized branded recovery UI', async ({ page }) => {
   expect(res?.status()).toBe(404);
   await expect(page.getByText('404')).toBeVisible();
   await expect(page.getByRole('link', { name: 'العودة إلى الرئيسية' })).toBeVisible();
+  const robots = page.locator('meta[name="robots"]');
+  await expect(robots).toHaveCount(1);
+  const directives = (await robots.getAttribute('content')) ?? '';
+  expect(directives).toContain('noindex');
+  expect(directives).toContain('nofollow');
 });
 
 test('no horizontal overflow across all 7 required viewports', async ({ page }) => {
@@ -222,6 +237,26 @@ test('WCAG 2.2 AA automated audit passes across every Arabic and English public 
 
 
 
+
+
+test('News empty state uses a section-level heading in both locales', async ({ page }) => {
+  for (const locale of ['ar', 'en'] as const) {
+    await page.goto(`/${locale}/news`);
+    await expect(page.locator('main h2')).toHaveCount(1);
+  }
+});
+
+test('homepage metrics avoid duplicated label/unit text and footer shows the current year', async ({ page }) => {
+  const currentYear = String(new Date().getFullYear());
+  for (const locale of ['ar', 'en'] as const) {
+    await page.goto(`/${locale}`);
+    const firstMetric = page.locator('.alq-metric-card').first();
+    const expectedLabel = locale === 'ar' ? 'استفادة موثقة' : 'Documented uses';
+    await expect(firstMetric.getByText(expectedLabel, { exact: true })).toHaveCount(1);
+    await expect(page.locator('footer')).toContainText(currentYear);
+  }
+});
+
 test('preview sitemap and robots endpoints are correct and exclude draft-only pages', async ({ page }) => {
   const [sitemapResponse, robotsResponse] = await Promise.all([
     page.request.get('/sitemap.xml'),
@@ -236,6 +271,13 @@ test('preview sitemap and robots endpoints are correct and exclude draft-only pa
   expect(sitemapXml).toContain('/en');
   expect(sitemapXml).toContain('hreflang="ar"');
   expect(sitemapXml).toContain('hreflang="en"');
+  const sitemapLocations = Array.from(sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g), (match) => new URL(match[1]).pathname);
+  expect(sitemapLocations).toEqual(expect.arrayContaining([
+    '/ar/about',
+    '/en/about',
+    '/ar/programs/digital-presence',
+    '/en/programs/digital-presence',
+  ]));
   expect(sitemapXml).not.toContain('/privacy');
   expect(sitemapXml).not.toContain('<lastmod>');
 
