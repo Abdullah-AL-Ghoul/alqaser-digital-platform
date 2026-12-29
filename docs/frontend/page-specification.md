@@ -34,3 +34,11 @@ Student-centred hero → student benefits and application journey → institutio
 - Motion is progressive enhancement and respects `prefers-reduced-motion`.
 - Registration uses the WhatsApp handoff until a verified backend endpoint is deployed.
 - The public site does not invent testimonials, participant outcomes, events, current partnership commitments, or aggregate impact totals.
+
+
+## Performance and discovery requirements
+
+- CI browser smoke tests run against the optimized production build, not `next dev`.
+- The homepage prioritizes the hero photograph and defers below-the-fold photographs.
+- All localized public routes expose canonical, Arabic/English hreflang, descriptions, and social-card metadata.
+- Preview is always noindex and blocked by its robots policy; the draft privacy page is excluded from the production sitemap.
