@@ -1,0 +1,69 @@
+# Changelog
+
+## 2026-12-28 — Public source and creative refinement (`0.2.1`)
+
+### Brand and experience
+- Recentered the visual system on the official Alqaser blue/cyan crest, deep navy, warm editorial surfaces, and documentary photography.
+- Refined the homepage hero frame/stamp, separate impact cards, About-page vision composition, image frames, and motion behavior.
+- Consolidated duplicate hero/reveal CSS while preserving `prefers-reduced-motion` behavior.
+- Kept the existing lightweight CSS/IntersectionObserver motion approach; Motion for React was researched but not added because current effects do not justify another runtime dependency.
+
+### Public source content and media
+- Reintroduced the five original previously published institutional photographs and generated optimized WebP derivatives.
+- Restored the four published impact figures as separate metrics with original labels and units; no aggregate is inferred.
+- Restored partner references and contact channels from the old public website without expanding them into new/current commitments.
+- Restored the published 100-hour programme duration while keeping current cohort registration closed.
+- Kept news empty rather than inventing events, publication dates, or testimonials.
+- Kept the privacy information page visibly marked as in preparation and `noindex`.
+
+### Deployment and QA
+- Updated Vercel Preview metadata so page-level metadata cannot override `noindex`; Preview `robots.txt` continues to disallow crawling.
+- Updated public-content, image, design, and deployment inventories.
+- ESLint: PASS. Unit tests: 7/7 PASS. Direct TypeScript compiler (`npx tsc --noEmit --pretty false`): PASS.
+- Six unique optimized asset paths checked; zero missing.
+- Next.js production build and browser E2E remain unverified in this container because the Linux SWC binary was missing and npm registry resolution failed with `EAI_AGAIN`.
+- Public GitHub repository and Vercel Preview are prepared but not yet created/deployed.
+
+## 2026-12-28 — FE-P1 & FE-P2 Public Website & Design System (`@alqaser/web` v0.2.0)
+
+### Added
+- Created `apps/web/` (Next.js `16.5.3`, React `19.3.1`, TypeScript strict, Tailwind CSS `4.3.5`, Radix UI RTL primitives, Lucide React, Zod v4, and self-hosted `@fontsource` Arabic/English font dependencies).
+- Created `packages/contracts/` with shared DTOs and validation constants for applications, content governance, and future auth routes.
+- Built an editorial light-first design system based on the official logo's palette, with WCAG-aware contrast choices, architectural SVG motifs, and `prefers-reduced-motion` support.
+- Built reusable accessible components including navigation, language switching, footer, breadcrumbs, buttons, forms, accordion, pagination, gallery lightbox, media frame, empty states, skeletons, and toast feedback.
+- Implemented bilingual public routes under `/[locale]`: Home, About, Programs, Program Detail, News, News Detail, Partners, Gallery, Join/Application, Contact, Privacy, localized not-found, and error boundaries.
+- Added content-governance registers, API integration contracts, design-system documentation, unit tests, and Playwright E2E/accessibility/responsive test suites.
+
+### Historical source handling
+- The original Express/SQLite prototype and its source photography remain available only in the separately supplied legacy archive. They are deliberately excluded from this Git/Vercel deployment repository.
+- The original identifiable photos and partnership graphic were initially inspected and optimized during the design work, then removed from the deployable public asset tree pending written consent and rights review.
+
+
+## v0.2.0 — Public source assets and creative refresh
+
+- Reintroduced the five original public institutional photographs and official logo into the deployable asset pipeline.
+- Added a dedicated public media permission state based on the request owner’s explicit authorization to reuse the previously published materials.
+- Enabled public rendering of original gallery, team, partner-documentation, contact, and impact items from the source website.
+- Kept impact figures separate by original labels and units; no synthetic total or additional metric is created.
+- Published the historical 100-hour “Building Digital Presence” program record with registration closed; no active cohort is implied.
+- Refined the hero photo frame and reduced-motion-aware reveal treatment.
+- Updated media optimization and publication documentation.
+
+## Public repository and deployment preparation
+
+- Changed GitHub publication workflow from Private to Public at the request owner’s direction.
+- Added a public-publishing script that keeps local databases, credentials, environment files, build artifacts, and browser captures out of Git while allowing the authorized public institutional photos.
+- Updated Preview-branch checks and Vercel setup instructions for public Git integration.
+
+
+## 0.2.1 — Public editorial refinement
+
+- Restored all five previously published institutional photographs and generated optimized WebP derivatives.
+- Restored the four public impact figures as independent metrics with original labels and units; no combined figure is inferred.
+- Restored the published partner references and contact information.
+- Reworked the About-page vision composition to avoid presenting proposed mission copy as an official statement.
+- Exposed the published 100-hour program duration while keeping current registration closed.
+- Removed inactive program application CTAs in favor of contact inquiries.
+- Replaced prior privacy placeholder copy with a clearly marked informational page in preparation.
+- Added regression checks for included public media, metric separation, and public-content eligibility.
+- Moved image optimization reporting outside the public asset directory.

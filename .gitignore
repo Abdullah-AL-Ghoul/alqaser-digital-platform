@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+apps/*/node_modules/
+packages/*/node_modules/
+
+# Next.js / build outputs
+.next/
+apps/web/.next/
+out/
+dist/
+build/
+.vercel/
+apps/web/.vercel/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local databases and backups
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+backups/
+
+# Logs, caches and TypeScript artifacts
+*.log
+npm-debug.log*
+.turbo/
+.tsbuildinfo
+*.tsbuildinfo
+
+# Browser/test artifacts and private captures
+test-results/
+playwright-report/
+playwright/.cache/
+reports/screenshots/
+reports/playwright-results.json
+reports/perf-lab-metrics-*.json
+
+# Private working media folders only; approved public source media lives in assets/source-media/
+private-assets/
+source-assets/
+
+# OS files
+Thumbs.db
+.DS_Store

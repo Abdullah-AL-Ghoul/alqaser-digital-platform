@@ -1,0 +1,103 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import '@fontsource/alexandria/600.css';
+import '@fontsource/alexandria/700.css';
+import '@fontsource/alexandria/800.css';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '@fontsource/ibm-plex-sans-arabic/600.css';
+import '@fontsource/ibm-plex-sans-arabic/700.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
+import '@fontsource/inter/700.css';
+import '@/app/globals.css';
+
+import { LOCALES, getDirection, isLocale } from '@/lib/localization/locales';
+import { getDictionary } from '@/lib/localization/getDictionary';
+import { isPreviewUnapprovedEnabled, getSiteUrl } from '@/lib/config/env';
+import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/seo/jsonLd';
+import { DirectionShell } from '@/components/layout/DirectionShell';
+import { SkipLink } from '@/components/layout/SkipLink';
+import { ReviewModeBanner } from '@/components/layout/ReviewModeBanner';
+import { SiteHeader } from '@/components/layout/SiteHeader';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { ToastProvider } from '@/components/feedback/Toast';
+
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale: raw } = await params;
+  const locale = isLocale(raw) ? raw : 'ar';
+  const siteUrl = getSiteUrl();
+  const title =
+    locale === 'ar'
+      ? 'مساحة القصر التعليمية | أنت لستَ وحدك'
+      : 'Alqaser Educational Space | You Are Not Alone';
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title,
+    icons: {
+      icon: [{ url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+      apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
+    robots:
+      process.env.VERCEL_ENV === 'production'
+        ? { index: true, follow: true }
+        : { index: false, follow: false },
+  };
+}
+
+export default async function LocaleRootLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale: rawLocale } = await params;
+  if (!isLocale(rawLocale)) {
+    notFound();
+  }
+
+  const locale = rawLocale;
+  const dir = getDirection(locale);
+  const dict = getDictionary(locale);
+  const previewUnapproved = isPreviewUnapprovedEnabled();
+
+  const orgSchema = buildOrganizationJsonLd(locale);
+  const siteSchema = buildWebSiteJsonLd(locale);
+
+  return (
+    <html lang={locale} dir={dir}>
+      <body className="flex min-h-dvh flex-col bg-canvas text-ink">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(siteSchema) }}
+        />
+        <DirectionShell dir={dir}>
+          <ToastProvider dismissLabel={dict.common.close}>
+            <SkipLink label={dict.skipToContent} />
+            {previewUnapproved && <ReviewModeBanner dict={dict} />}
+            <SiteHeader locale={locale} dict={dict} />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <SiteFooter locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
+          </ToastProvider>
+        </DirectionShell>
+      </body>
+    </html>
+  );
+}

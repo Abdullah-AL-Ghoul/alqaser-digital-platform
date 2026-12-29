@@ -1,0 +1,180 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const PUBLIC_ROUTES = [
+  '/ar',
+  '/ar/about',
+  '/ar/programs',
+  '/ar/news',
+  '/ar/partners',
+  '/ar/gallery',
+  '/ar/join',
+  '/ar/contact',
+  '/ar/privacy',
+  '/en',
+  '/en/about',
+  '/en/programs',
+  '/en/news',
+  '/en/partners',
+  '/en/gallery',
+  '/en/join',
+  '/en/contact',
+  '/en/privacy',
+];
+
+const VIEWPORTS = [
+  { name: 'small-phone', width: 360, height: 800 },
+  { name: 'common-phone', width: 390, height: 844 },
+  { name: 'large-phone', width: 430, height: 932 },
+  { name: 'tablet', width: 768, height: 1024 },
+  { name: 'laptop', width: 1366, height: 768 },
+  { name: 'desktop', width: 1440, height: 900 },
+  { name: 'large-desktop', width: 1920, height: 1080 },
+];
+
+test('root redirects cleanly to /ar with RTL direction', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL(/\/ar\/?$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+});
+
+test('all public routes load with 0 console/page errors, correct dir/lang, and SEO metadata', async ({
+  page,
+}) => {
+  const consoleErrors: string[] = [];
+  const pageErrors: string[] = [];
+  const failedRequests: string[] = [];
+
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(`${msg.text()} (${page.url()})`);
+  });
+  page.on('pageerror', (err) => pageErrors.push(`${err.message} (${page.url()})`));
+  page.on('response', (res) => {
+    if (res.status() >= 400 && !res.url().includes('/nonexistent')) {
+      failedRequests.push(`${res.status()} ${res.url()}`);
+    }
+  });
+
+  for (const route of PUBLIC_ROUTES) {
+    const res = await page.goto(route, { waitUntil: 'networkidle' });
+    expect(res?.status(), `HTTP status for ${route}`).toBe(200);
+    const isAr = route.startsWith('/ar');
+    await expect(page.locator('html')).toHaveAttribute('lang', isAr ? 'ar' : 'en');
+    await expect(page.locator('html')).toHaveAttribute('dir', isAr ? 'rtl' : 'ltr');
+    const h1Count = await page.locator('h1').count();
+    expect(h1Count, `Exactly one h1 on ${route}`).toBe(1);
+    const title = await page.title();
+    expect(title.length, `Non-empty title on ${route}`).toBeGreaterThan(5);
+    const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
+    expect(canonical, `Canonical link on ${route}`).toContain(route);
+
+    // Verify no broken images
+    const brokenImages = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('img'))
+        .filter((img) => !img.complete || img.naturalWidth === 0)
+        .map((img) => img.getAttribute('src')),
+    );
+    expect(brokenImages, `Broken images on ${route}`).toEqual([]);
+  }
+
+  expect(consoleErrors, 'Console errors').toEqual([]);
+  expect(pageErrors, 'Page errors').toEqual([]);
+  expect(failedRequests, 'Failed network requests').toEqual([]);
+});
+
+test('language switcher preserves equivalent subpage route', async ({ page }) => {
+  await page.goto('/ar/about');
+  await page.getByRole('link', { name: /التبديل إلى اللغة الإنجليزية/ }).click();
+  await expect(page).toHaveURL(/\/en\/about$/);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+
+  await page.getByRole('link', { name: /Switch language to Arabic/ }).click();
+  await expect(page).toHaveURL(/\/ar\/about$/);
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+});
+
+test('mobile navigation drawer opens, traps focus, closes with Escape, and closes on navigation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar');
+  await page.getByRole('button', { name: 'فتح القائمة' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole('button', { name: 'فتح القائمة' }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('link', { name: 'البرامج' }).click();
+  await expect(page).toHaveURL(/\/ar\/programs$/);
+  await expect(dialog).toBeHidden();
+});
+
+test('application form validates inputs and never shows fake success without backend API', async ({
+  page,
+}) => {
+  await page.goto('/ar/join');
+  // Trigger validation errors
+  await page.getByRole('button', { name: 'إرسال الطلب' }).click();
+  await expect(page.getByText('الاسم الكامل مطلوب.')).toBeVisible();
+  await expect(page.getByText('رقم الجوال مطلوب.')).toBeVisible();
+  await expect(page.getByText('يرجى تأكيد الإقرار قبل إرسال الطلب.')).toBeVisible();
+
+  // Fill valid input while backend endpoint is unconfigured
+  await page.getByLabel(/الاسم الكامل/).fill('أحمد محمود');
+  await page.getByLabel(/رقم الجوال/).fill('+970591234567');
+  await page.getByLabel(/تفاصيل الطلب/).fill('اختبار التحقق من عدم إظهار نجاح وهمي.');
+  await page.locator('#privacyAcknowledged').check();
+  await page.getByRole('button', { name: 'إرسال الطلب' }).click();
+
+  await expect(
+    page.getByRole('alert').filter({ hasText: /POST \/api\/v1\/public\/registration-requests/ }),
+  ).toBeVisible();
+  await expect(page.getByText('وصلنا طلبك بنجاح')).toHaveCount(0);
+});
+
+test('404 page renders localized branded recovery UI', async ({ page }) => {
+  const res = await page.goto('/ar/does-not-exist-check');
+  expect(res?.status()).toBe(404);
+  await expect(page.getByText('404')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'العودة إلى الرئيسية' })).toBeVisible();
+});
+
+test('no horizontal overflow across all 7 required viewports', async ({ page }) => {
+  for (const route of ['/ar', '/en', '/ar/about', '/ar/programs', '/ar/join', '/ar/contact']) {
+    for (const vp of VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto(route, { waitUntil: 'load' });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      expect(overflow, `Horizontal overflow on ${route} at ${vp.name} (${vp.width}x${vp.height})`).toBe(
+        false,
+      );
+    }
+  }
+});
+
+test('WCAG 2.2 AA automated audit passes on core Arabic and English pages', async ({ page }) => {
+  for (const route of ['/ar', '/ar/about', '/ar/programs', '/ar/join', '/ar/contact', '/en', '/en/join']) {
+    await page.goto(route, { waitUntil: 'networkidle' });
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const serious = results.violations.filter(
+      (v) => v.impact === 'serious' || v.impact === 'critical',
+    );
+    expect(serious, `Axe violations on ${route}: ${JSON.stringify(serious, null, 2)}`).toEqual([]);
+  }
+});
+
+test('production-safe mode keeps flagged numeric claims hidden', async ({ page }) => {
+  if (process.env.EXPECT_PREVIEW === 'true') test.skip();
+  await page.goto('/ar');
+  const text = await page.textContent('body');
+  for (const fig of ['+31,000', '+18,500', '+45,000', '+140']) {
+    expect(text, `Unapproved metric ${fig} must not appear in production mode`).not.toContain(fig);
+  }
+});

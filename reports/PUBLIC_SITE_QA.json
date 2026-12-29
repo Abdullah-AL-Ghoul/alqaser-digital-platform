@@ -1,0 +1,18 @@
+{
+  "project": "Alqaser Digital Platform — Public Website",
+  "release": "0.2.1",
+  "reportDate": "2026-12-28",
+  "target": "github-public-and-vercel-preview",
+  "checks": [
+    { "id": "QA-LINT", "name": "ESLint", "status": "PASS", "evidence": "npm run lint exited 0" },
+    { "id": "QA-UNIT", "name": "Unit and content governance tests", "status": "PASS", "passed": 7, "failed": 0, "evidence": "npm run test:unit" },
+    { "id": "QA-TS", "name": "Direct TypeScript compiler check", "status": "PASS", "evidence": "npx tsc --noEmit --pretty false exited 0" },
+    { "id": "QA-ASSETS", "name": "Registered optimized image paths", "status": "PASS", "checked": 6, "missing": 0, "evidence": "Scripted filesystem verification" },
+    { "id": "QA-PREVIEW-ROBOTS", "name": "Preview noindex and robots disallow source policy", "status": "PASS", "evidence": "Unit regression test and source inspection" },
+    { "id": "QA-NEXT-BUILD", "name": "Next.js production build", "status": "BLOCKED", "evidence": "Linux SWC binary absent; npm registry DNS returned EAI_AGAIN" },
+    { "id": "QA-BROWSER", "name": "Browser E2E and visual regression", "status": "NOT_RUN", "evidence": "Next.js server could not start without Linux SWC" },
+    { "id": "QA-GITHUB", "name": "Public GitHub repository", "status": "PENDING", "evidence": "Local PowerShell publication script prepared; remote repo not created" },
+    { "id": "QA-VERCEL", "name": "Vercel Preview deployment", "status": "PENDING", "evidence": "Requires public GitHub repository link" },
+    { "id": "QA-PROD", "name": "Production deployment", "status": "NOT_STARTED", "evidence": "Production intentionally gated behind Preview QA and backend registration readiness" }
+  ]
+}

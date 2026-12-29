@@ -1,0 +1,475 @@
+@import "tailwindcss";
+
+/*
+ * Alqaser Educational Space — Design System Tokens (Tailwind CSS v4)
+ * Brand palette sampled directly from the official crest (public/img/logo.jpg):
+ *   Cyan peak:  #0EFCFE / #14F7FE  (rgb(14, 252, 254))
+ *   Royal blue: #1634EE / #1D6EF3  (rgb(22, 52, 238))
+ * Adapted into an accessible (WCAG 2.2 AA) Architectural Light-First Editorial palette.
+ */
+
+:root {
+  /* Core brand */
+  --alq-navy: #101a4f;
+  --alq-navy-elevated: #1a2668;
+  --alq-navy-border: #34418a;
+  --alq-blue: #101a4f;
+  --alq-blue-hover: #223080;
+  --alq-blue-soft: #fff0c9;
+  --alq-cyan-brand: #0efcFE;
+  --alq-cyan-luminous: #ffc233;
+  --alq-cyan-ink: #855400;
+  --alq-cyan-soft: #fff3d6;
+  --alq-brass: #8c6014;
+  --alq-brass-light: #e6bc66;
+
+  /* Architectural warm neutrals */
+  --alq-canvas: #fff8ea;
+  --alq-surface: #ffffff;
+  --alq-stone: #eceef2;
+  --alq-stone-warm: #f7eedb;
+  --alq-border: #d5dbe6;
+  --alq-border-strong: #b6c0d4;
+
+  /* Typography colors (all AA >= 4.5:1 against intended surfaces) */
+  --alq-ink: #101534;
+  --alq-ink-secondary: #3f4c67;
+  --alq-ink-muted: #58647d;
+  --alq-ink-inverse: #f7f6f2;
+  --alq-ink-inverse-muted: #b8c5de;
+
+  /* Semantic statuses */
+  --alq-success-fg: #0d6647;
+  --alq-success-bg: #e7f6f0;
+  --alq-success-border: #a7d9c5;
+  --alq-warning-fg: #824d00;
+  --alq-warning-bg: #fdf4e1;
+  --alq-warning-border: #ebd096;
+  --alq-danger-fg: #a51e16;
+  --alq-danger-bg: #fdeceb;
+  --alq-danger-border: #f0b8b5;
+  --alq-info-fg: #12439e;
+  --alq-info-bg: #eaf0fd;
+  --alq-info-border: #b6cbf4;
+
+  /* Typography stacks (populated by self-hosted @fontsource imports) */
+  --font-display-ar: 'Alexandria', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-body-ar: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-body-en: 'Inter', system-ui, sans-serif;
+
+  /* Focus ring & elevation */
+  --alq-focus-ring: #101a4f;
+  --alq-focus-ring-inverse: #ffc233;
+  --alq-shadow-xs: 0 1px 2px rgb(11 23 54 / 0.05);
+  --alq-shadow-sm: 0 4px 12px rgb(11 23 54 / 0.06), 0 1px 3px rgb(11 23 54 / 0.04);
+  --alq-shadow-md: 0 14px 36px rgb(11 23 54 / 0.1), 0 2px 6px rgb(11 23 54 / 0.05);
+  --alq-shadow-lg: 0 24px 60px rgb(11 23 54 / 0.14);
+
+  /* Motion tokens */
+  --alq-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --alq-duration-fast: 150ms;
+  --alq-duration-med: 250ms;
+  --alq-duration-slow: 400ms;
+
+  /* Z-index hierarchy */
+  --alq-z-base: 0;
+  --alq-z-sticky: 20;
+  --alq-z-header: 40;
+  --alq-z-drawer: 60;
+  --alq-z-modal: 80;
+  --alq-z-toast: 100;
+}
+
+@theme inline {
+  --color-navy: var(--alq-navy);
+  --color-navy-elevated: var(--alq-navy-elevated);
+  --color-navy-border: var(--alq-navy-border);
+  --color-brand: var(--alq-blue);
+  --color-brand-hover: var(--alq-blue-hover);
+  --color-brand-soft: var(--alq-blue-soft);
+  --color-cyan-brand: var(--alq-cyan-brand);
+  --color-cyan-luminous: var(--alq-cyan-luminous);
+  --color-cyan-ink: var(--alq-cyan-ink);
+  --color-cyan-soft: var(--alq-cyan-soft);
+  --color-brass: var(--alq-brass);
+  --color-brass-light: var(--alq-brass-light);
+
+  --color-canvas: var(--alq-canvas);
+  --color-surface: var(--alq-surface);
+  --color-stone: var(--alq-stone);
+  --color-stone-warm: var(--alq-stone-warm);
+  --color-line: var(--alq-border);
+  --color-line-strong: var(--alq-border-strong);
+
+  --color-ink: var(--alq-ink);
+  --color-ink-secondary: var(--alq-ink-secondary);
+  --color-ink-muted: var(--alq-ink-muted);
+  --color-ink-inverse: var(--alq-ink-inverse);
+  --color-ink-inverse-muted: var(--alq-ink-inverse-muted);
+
+  --color-success-fg: var(--alq-success-fg);
+  --color-success-bg: var(--alq-success-bg);
+  --color-success-border: var(--alq-success-border);
+  --color-warning-fg: var(--alq-warning-fg);
+  --color-warning-bg: var(--alq-warning-bg);
+  --color-warning-border: var(--alq-warning-border);
+  --color-danger-fg: var(--alq-danger-fg);
+  --color-danger-bg: var(--alq-danger-bg);
+  --color-danger-border: var(--alq-danger-border);
+  --color-info-fg: var(--alq-info-fg);
+  --color-info-bg: var(--alq-info-bg);
+  --color-info-border: var(--alq-info-border);
+
+  --font-display: var(--alq-active-display);
+  --font-sans: var(--alq-active-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --shadow-xs: var(--alq-shadow-xs);
+  --shadow-sm: var(--alq-shadow-sm);
+  --shadow-md: var(--alq-shadow-md);
+  --shadow-lg: var(--alq-shadow-lg);
+}
+
+html {
+  background-color: var(--alq-canvas);
+  color: var(--alq-ink);
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html[lang='ar'] {
+  --alq-active-display: var(--font-display-ar);
+  --alq-active-sans: var(--font-body-ar);
+}
+
+html[lang='en'] {
+  --alq-active-display: var(--font-body-en);
+  --alq-active-sans: var(--font-body-en);
+}
+
+body {
+  font-family: var(--alq-active-sans);
+  background-color: var(--alq-canvas);
+  color: var(--alq-ink);
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+
+html[lang='ar'] body {
+  line-height: 1.78;
+}
+
+html[lang='en'] body {
+  line-height: 1.65;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--alq-active-display);
+  text-wrap: balance;
+}
+
+html[lang='ar'] h1,
+html[lang='ar'] h2,
+html[lang='ar'] h3 {
+  line-height: 1.32;
+}
+
+html[lang='en'] h1,
+html[lang='en'] h2,
+html[lang='en'] h3 {
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+}
+
+/* Visible accessible focus ring across all interactive elements */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2.5px solid var(--alq-focus-ring);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.dark-surface :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: var(--alq-focus-ring-inverse);
+}
+
+/* Subtle tactile press feedback for non-disabled buttons */
+.alq-pressable {
+  transition-property: transform, background-color, border-color, color, box-shadow;
+  transition-duration: var(--alq-duration-fast);
+  transition-timing-function: var(--alq-ease-out);
+}
+
+.alq-pressable:not(:disabled):not([aria-disabled='true']):active {
+  transform: scale(0.96);
+}
+
+/* Scroll reveal (progressive enhancement: content starts readable without JS) */
+@media (prefers-reduced-motion: no-preference) {
+  .alq-reveal[data-reveal='hidden'] {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  .alq-reveal[data-reveal='visible'] {
+    opacity: 1;
+    transform: translateY(0);
+    transition-property: opacity, transform;
+    transition-duration: 360ms;
+    transition-timing-function: var(--alq-ease-out);
+  }
+
+  .alq-hero-stagger {
+    animation: alq-enter 380ms var(--alq-ease-out) both;
+  }
+
+  .alq-hero-stagger-delay-1 {
+    animation-delay: 80ms;
+  }
+
+  .alq-hero-stagger-delay-2 {
+    animation-delay: 160ms;
+  }
+
+  .alq-hero-stagger-delay-3 {
+    animation-delay: 220ms;
+  }
+}
+
+@keyframes alq-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .alq-reveal[data-reveal='hidden'],
+  .alq-reveal[data-reveal='visible'] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: opacity 150ms ease-out !important;
+  }
+  .alq-hero-stagger {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Radix Accordion smooth height transition (reduced-motion safe) */
+@keyframes alq-accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+
+@keyframes alq-accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+.alq-accordion-content[data-state='open'] {
+  animation: alq-accordion-down 240ms var(--alq-ease-out);
+}
+
+.alq-accordion-content[data-state='closed'] {
+  animation: alq-accordion-up 180ms var(--alq-ease-out);
+}
+
+/* Skip link */
+.alq-skip-link {
+  position: fixed;
+  inset-block-start: -120px;
+  inset-inline-start: 16px;
+  z-index: 200;
+  background-color: var(--alq-navy);
+  color: var(--alq-ink-inverse);
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  box-shadow: var(--alq-shadow-md);
+  transition-property: inset-block-start;
+  transition-duration: 150ms;
+  transition-timing-function: var(--alq-ease-out);
+}
+
+.alq-skip-link:focus {
+  inset-block-start: 16px;
+}
+
+/* Subtle architectural grid background (very restrained, light surfaces only) */
+.alq-paper-grid {
+  background-image:
+    linear-gradient(to right, rgb(15 26 51 / 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 26 51 / 0.032) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Tabular numbers utility for indices, hours, phones */
+.alq-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Directional isolation helper for phone numbers, URLs, emails inside RTL */
+.alq-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+
+/* Progressive editorial reveal: content stays readable without JavaScript. */
+.alq-reveal[data-reveal='hidden'] {
+  opacity: 0;
+  transform: translateY(22px);
+  filter: blur(3px);
+}
+.alq-reveal[data-reveal='visible'] {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+  transition: opacity 650ms cubic-bezier(.2, 0, 0, 1), transform 750ms cubic-bezier(.2, 0, 0, 1), filter 650ms ease;
+}
+
+/* Public launch visual refinement: documentary imagery, editorial depth, and brand-led detail. */
+.alq-hero-visual {
+  isolation: isolate;
+  padding: clamp(0.25rem, 1.4vw, 1rem);
+}
+
+.alq-hero-visual::before {
+  content: '';
+  position: absolute;
+  inset: 8% 7% -3% -3%;
+  z-index: -1;
+  border-radius: 2rem;
+  background: linear-gradient(135deg, rgb(20 228 242 / 0.24), rgb(21 50 200 / 0.10));
+  transform: rotate(-3deg);
+}
+
+.alq-hero-media {
+  border: 1px solid rgb(255 255 255 / 0.78);
+  box-shadow: 0 26px 70px rgb(11 23 54 / 0.18);
+  background: var(--alq-stone);
+}
+
+.alq-hero-image {
+  object-fit: cover;
+  object-position: center 42%;
+  transform: scale(1.002);
+  transition: transform 900ms cubic-bezier(0.2, 0, 0, 1), filter 600ms ease;
+}
+
+.alq-hero-visual:hover .alq-hero-image {
+  transform: scale(1.035);
+  filter: saturate(1.06);
+}
+
+.alq-hero-stamp {
+  position: absolute;
+  inset-inline-start: -0.75rem;
+  bottom: 1.5rem;
+  z-index: 20;
+  display: grid;
+  gap: 0.15rem;
+  min-width: 9.5rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-radius: 1rem;
+  background: rgb(11 23 54 / 0.92);
+  color: #f7f6f2;
+  box-shadow: 0 14px 34px rgb(11 23 54 / 0.24);
+  backdrop-filter: blur(12px);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+@media (max-width: 640px) {
+  .alq-hero-stamp {
+    inset-inline-start: 0.4rem;
+    bottom: 0.8rem;
+    min-width: auto;
+    padding: 0.62rem 0.75rem;
+    font-size: 0.68rem;
+  }
+  .alq-hero-visual { border-radius: 1.45rem; }
+}
+
+.alq-metric-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.alq-metric-card::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -2.25rem;
+  bottom: -3rem;
+  width: 8rem;
+  height: 8rem;
+  z-index: -1;
+  border: 1px solid rgb(20 228 242 / 0.16);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.1rem rgb(20 228 242 / 0.035), 0 0 0 2.2rem rgb(20 228 242 / 0.025);
+}
+
+.alq-image-card {
+  overflow: hidden;
+  border-radius: 1.35rem;
+  background: var(--alq-stone);
+}
+
+.alq-image-card img {
+  transition: transform 700ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.alq-image-card:hover img,
+.alq-image-card:focus-within img {
+  transform: scale(1.035);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alq-hero-image,
+  .alq-image-card img {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .alq-lamp { animation: alq-lamp 1.6s ease-out both; }
+  @keyframes alq-lamp { from { opacity: 0.15; box-shadow: none; } }
+  @supports (animation-timeline: view()) {
+    .alq-rise { animation: alq-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    @keyframes alq-rise { from { opacity: 0; translate: 0 32px; } }
+  }
+}
