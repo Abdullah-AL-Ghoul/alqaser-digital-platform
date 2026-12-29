@@ -70,7 +70,7 @@
 - [ ] **Step 1: Write tests** for unset flag, false flag, true flag in development, true flag in Vercel Preview, and true flag in Vercel Production.
 - [ ] **Step 2: Run the focused unit test** with `cd apps/web && node --test tests/unit/platform-demo-gate.test.mjs`; expected: FAIL before implementation.
 - [ ] **Step 3: Implement `isPlatformDemoEnabled(): boolean` in `src/lib/config/env.ts`; return false for `VERCEL_ENV === 'production'`, allow explicit true in `VERCEL_ENV === 'preview'`, and allow explicit true in local development.
-- [ ] **Step 4: Run the focused unit test**; expected: PASS for all four environment cases.
+- [ ] **Step 4: Run the focused unit test**; expected: PASS for all five environment cases.
 - [ ] **Step 5: Add `playwright.demo.config.ts`** by extending the existing Playwright config and overriding only `webServer.env.NEXT_PUBLIC_ENABLE_DEV_MOCK_API` to `true`; keep the default `playwright.config.ts` flag false so unconfigured-path tests remain honest.
 - [ ] **Step 6: Add the `test:e2e:demo` package script** that runs Playwright with the demo config.
 - [ ] **Step 7: Run `npm run typecheck && npm run lint`**; expected: both pass.
