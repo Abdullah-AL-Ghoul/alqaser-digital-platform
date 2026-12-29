@@ -79,7 +79,7 @@ test('sitemap omits unsupported last-modified timestamps and excludes the draft 
   const routesSrc = await readFile(path.join(WEB_ROOT, 'src/lib/localization/routes.ts'), 'utf8');
   const staticRoutes = routesSrc.slice(routesSrc.indexOf('export const STATIC_SITEMAP_ROUTES'));
 
-  assert.doesNotMatch(sitemapSrc, /^\s*lastModified\s*:/m);
+  assert.doesNotMatch(sitemapSrc, /^\s*lastModified(?:\s*:|,)/m);
   assert.doesNotMatch(sitemapSrc, /2026-12-28/);
   assert.doesNotMatch(staticRoutes, /'privacy'/);
 });
