@@ -120,5 +120,11 @@ test('shared platform demo store supports applications, student profile, attenda
 
 test('shared platform demo store does not use browser persistence or network APIs', async () => {
   const source = await readFile(path.join(WEB_ROOT, 'src/mocks/platformDemoStore.ts'), 'utf8');
-  assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|document\\.cookie|\\bfetch\\s*\\(/i);
+  for (const forbiddenApi of ['localStorage', 'sessionStorage', 'indexedDB', 'document.cookie', 'fetch(']) {
+    assert.equal(
+      source.includes(forbiddenApi),
+      false,
+      'The shared demo store must not use ' + forbiddenApi,
+    );
+  }
 });
