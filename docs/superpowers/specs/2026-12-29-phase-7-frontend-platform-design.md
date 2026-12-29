@@ -274,7 +274,7 @@ The Phase 7 frontend scope is ready for Phase 8 only when:
 - Arabic RTL, English LTR, responsive layouts, keyboard accessibility, and reduced motion are verified.
 - Unit, component, and browser tests cover the main public application, admin review, email preview, and student profile journeys.
 
-## 12. Open product decision
+## 12. Approved activation policy and remaining open decisions
 
 **Student Profile activation:** after the administrator accepts an applicant, how should the student receive access to the profile?
 
