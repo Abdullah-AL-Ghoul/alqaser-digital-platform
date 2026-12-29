@@ -152,10 +152,12 @@ export function updateDemoApplicationStatus(
   status: ApplicationStatus,
 ): DemoApplication | null {
   const index = applications.findIndex((application) => application.id === id);
-  if (index < 0) return null;
+  const current = applications[index];
+  if (!current) return null;
 
-  applications[index] = { ...applications[index], status };
-  return copyApplication(applications[index]);
+  const updated = { ...current, status };
+  applications[index] = updated;
+  return copyApplication(updated);
 }
 
 export function listDemoStudents(): DemoStudentProfile[] {
@@ -176,10 +178,12 @@ export function updateDemoAttendanceRecord(
   status: DemoAttendanceStatus,
 ): DemoAttendanceRecord | null {
   const index = attendance.findIndex((record) => record.id === id);
-  if (index < 0) return null;
+  const current = attendance[index];
+  if (!current) return null;
 
-  attendance[index] = { ...attendance[index], status };
-  return copyAttendance(attendance[index]);
+  const updated = { ...current, status };
+  attendance[index] = updated;
+  return copyAttendance(updated);
 }
 
 export function listDemoNews(): DemoNewsItem[] {
@@ -203,9 +207,9 @@ export function createDemoNews(input: CreateDemoNewsInput): DemoNewsItem {
 
 export function updateDemoNews(id: string, input: UpdateDemoNewsInput): DemoNewsItem | null {
   const index = news.findIndex((item) => item.id === id);
-  if (index < 0) return null;
-
   const current = news[index];
+  if (!current) return null;
+
   const updated: DemoNewsItem = {
     ...current,
     ...input,
