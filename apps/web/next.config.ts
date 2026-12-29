@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(process.cwd(), '../..'),
   poweredByHeader: false,
   reactStrictMode: true,
+  env: {
+    // Public deployment classification used by the client-side demo gate.
+    NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV: process.env.VERCEL_ENV ?? 'local',
+  },
   turbopack: {
     root: path.resolve(process.cwd(), '../..'),
   },

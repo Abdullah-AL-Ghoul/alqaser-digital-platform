@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
-const envModule = pathToFileURL(
-  path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../src/lib/config/env.ts'),
-).href;
+const WEB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const envModule = pathToFileURL(path.join(WEB_ROOT, 'src/lib/config/env.ts')).href;
 
 test('platform demo gate is explicit, preview-aware, and fail-closed in production', () => {
   const script = `
@@ -14,43 +14,48 @@ test('platform demo gate is explicit, preview-aware, and fail-closed in producti
     const cases = [
       {
         name: 'unset flag in local development',
-        values: { NODE_ENV: 'development', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: undefined, VERCEL_ENV: undefined },
+        values: { NODE_ENV: 'development', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: undefined, NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV: 'local' },
         expected: false,
       },
       {
         name: 'false flag in local development',
-        values: { NODE_ENV: 'development', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'false', VERCEL_ENV: undefined },
+        values: { NODE_ENV: 'development', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'false', NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV: 'local' },
         expected: false,
       },
       {
         name: 'explicit local development opt-in',
-        values: { NODE_ENV: 'development', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'true', VERCEL_ENV: undefined },
+        values: { NODE_ENV: 'development', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'true', NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV: 'local' },
         expected: true,
       },
       {
         name: 'explicit Vercel Preview opt-in despite production NODE_ENV',
-        values: { NODE_ENV: 'production', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'true', VERCEL_ENV: 'preview' },
+        values: { NODE_ENV: 'production', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'true', NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV: 'preview' },
         expected: true,
       },
       {
         name: 'Vercel Production remains disabled',
-        values: { NODE_ENV: 'production', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'true', VERCEL_ENV: 'production' },
+        values: { NODE_ENV: 'production', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'true', NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV: 'production' },
         expected: false,
       },
       {
         name: 'non-preview hosted production remains disabled',
-        values: { NODE_ENV: 'production', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'true', VERCEL_ENV: undefined },
+        values: { NODE_ENV: 'production', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'true', NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV: undefined },
         expected: false,
       },
       {
         name: 'non-preview deployment environment remains disabled in production',
-        values: { NODE_ENV: 'production', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'true', VERCEL_ENV: 'development' },
+        values: { NODE_ENV: 'production', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'true', NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV: 'development' },
+        expected: false,
+      },
+      {
+        name: 'production deployment marker disables even a development process',
+        values: { NODE_ENV: 'development', NEXT_PUBLIC_ENABLE_DEV_MOCK_API: 'true', NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV: 'production' },
         expected: false,
       },
     ];
 
     for (const item of cases) {
-      for (const key of ['NODE_ENV', 'NEXT_PUBLIC_ENABLE_DEV_MOCK_API', 'VERCEL_ENV']) {
+      for (const key of ['NODE_ENV', 'NEXT_PUBLIC_ENABLE_DEV_MOCK_API', 'NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV']) {
         if (item.values[key] === undefined) delete process.env[key];
         else process.env[key] = item.values[key];
       }
@@ -81,7 +86,15 @@ test('platform demo gate is explicit, preview-aware, and fail-closed in producti
   assert.equal(
     result.status,
     0,
-    [result.stdout, result.stderr].filter(Boolean).join('\n') || 'Platform demo gate subprocess failed.',
+    [result.stdout, result.stderr].filter(Boolean).join('\\n') || 'Platform demo gate subprocess failed.',
   );
-  assert.match(result.stdout, /Passed 7 platform demo gate cases/);
+  assert.match(result.stdout, /Passed 8 platform demo gate cases/);
+});
+
+test('Next config exposes only the public deployment tier needed by the client demo gate', async () => {
+  const config = await readFile(path.join(WEB_ROOT, 'next.config.ts'), 'utf8');
+  assert.match(
+    config,
+    /NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV:\\s*process\\.env\\.VERCEL_ENV\\s*\\?\\?\\s*'local'/,
+  );
 });
