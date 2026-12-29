@@ -68,3 +68,17 @@ The runtime token `--alq-cyan-luminous` currently contains gold (`#FFC233`). Tre
 - News and events remain empty until verified announcements are supplied.
 - Historical partner references must be described as archive references, not live partnership commitments.
 - Use the five previously published institutional photographs; do not invent testimonials, participant outcomes, student names, or event dates.
+
+## 7. Motion system
+
+The public site uses a lightweight progressive-enhancement system built from CSS transitions/keyframes and `IntersectionObserver`. It intentionally avoids a new animation runtime dependency.
+
+- `MotionReveal` supports `up`, `down`, `start`, and `end` directions, logical RTL/LTR movement, bounded delay/duration/distance values, and viewport thresholds.
+- Hero copy uses a short entrance stagger. Content cards use small, capped delays rather than a long cascading sequence.
+- Impact cards, programme previews, partner references, and gallery cards reveal as they enter the viewport.
+- The mobile drawer and gallery lightbox use short opacity/transform transitions; Radix continues to own focus management and dialog semantics.
+- Motion targets `opacity` and `transform`; avoid animating layout dimensions or applying continuous scroll-linked movement to large surfaces.
+- The `prefers-reduced-motion` setting disables entrance, drawer, lightbox, hover-lift, and scroll-reveal motion. Reveal content remains visible even when the preference changes while the page is open.
+- If JavaScript or `IntersectionObserver` is unavailable, content stays visible rather than being left hidden.
+
+Motion is an enhancement only: it must not delay access to calls to action, conceal content from assistive technology, or add unnecessary movement to student-facing forms.
