@@ -93,8 +93,8 @@ test('platform demo gate is explicit, preview-aware, and fail-closed in producti
 
 test('Next config exposes only the public deployment tier needed by the client demo gate', async () => {
   const config = await readFile(path.join(WEB_ROOT, 'next.config.ts'), 'utf8');
-  assert.match(
-    config,
-    /NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV:\\s*process\\.env\\.VERCEL_ENV\\s*\\?\\?\\s*'local'/,
+  assert.ok(
+    config.includes("NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV: process.env.VERCEL_ENV ?? 'local'"),
+    'Next config must expose the Vercel deployment tier as safe public metadata.',
   );
 });
