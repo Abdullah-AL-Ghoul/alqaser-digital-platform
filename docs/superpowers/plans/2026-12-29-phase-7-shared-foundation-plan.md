@@ -17,7 +17,7 @@
 - Do not add an authentication or authorization claim to any frontend-only route.
 - Only synthetic records may be returned by the demo store.
 - Demo state is in-memory only and may reset on reload; no browser storage persistence.
-- Disable demo mode in production builds. Reuse the existing `NEXT_PUBLIC_ENABLE_DEV_MOCK_API` gate unless a separate documented reason requires another flag.
+- Disable demo mode on Vercel Production and on any non-preview production deployment. The existing `NEXT_PUBLIC_ENABLE_DEV_MOCK_API` flag may enable the demo locally or on a separately approved Preview environment; Preview demo records remain synthetic and non-persistent. Do not change hosted environment variables or deployment protection as part of this plan.
 - Admin, Student, and Activation surfaces must emit noindex/nofollow metadata.
 - No new dependency is required for routing, tables, dialogs, or icons.
 
@@ -62,12 +62,12 @@
 
 **Interfaces:**
 - Produce: `isPlatformDemoEnabled(): boolean`.
-- The helper may return true only when `NEXT_PUBLIC_ENABLE_DEV_MOCK_API === 'true'` and `NODE_ENV !== 'production'`.
+- The helper may return true only when `NEXT_PUBLIC_ENABLE_DEV_MOCK_API === 'true'` and the deployment is not Vercel Production. A Vercel Preview build may run with `NODE_ENV === 'production'`, so explicitly allow Preview only when the flag is true; local `NODE_ENV !== 'production'` may also allow it.
 - Keep `isDevMockApiEnabled()` as a backwards-compatible alias or delegate to the new helper; do not change production fail-closed behavior.
 
-- [ ] **Step 1: Write tests** for unset flag, false flag, true flag in development, and true flag in production.
+- [ ] **Step 1: Write tests** for unset flag, false flag, true flag in development, true flag in Vercel Preview, and true flag in Vercel Production.
 - [ ] **Step 2: Run the focused unit test** with `cd apps/web && node --test tests/unit/platform-demo-gate.test.mjs`; expected: FAIL before implementation.
-- [ ] **Step 3: Implement `isPlatformDemoEnabled(): boolean`** in `src/lib/config/env.ts`, forcing false whenever `NODE_ENV === 'production'`.
+- [ ] **Step 3: Implement `isPlatformDemoEnabled(): boolean` in `src/lib/config/env.ts`; return false for `VERCEL_ENV === 'production'`, allow explicit true in `VERCEL_ENV === 'preview'`, and allow explicit true in local development.
 - [ ] **Step 4: Run the focused unit test**; expected: PASS for all four environment cases.
 - [ ] **Step 5: Run `npm run typecheck && npm run lint`**; expected: both pass.
 - [ ] **Step 6: Commit** with message `feat: add fail-closed platform demo gate`.
@@ -92,13 +92,16 @@
   - `listDemoStudents(): DemoStudentProfile[]`
   - `getDemoStudentProfile(): DemoStudentProfile`
   - `listDemoAttendance(): DemoAttendanceRecord[]`
+  - `updateDemoAttendanceRecord(id: string, status: DemoAttendanceRecord['status']): DemoAttendanceRecord | undefined`
   - `listDemoNews(): DemoNewsItem[]`
+  - `createDemoNews(input: Omit<DemoNewsItem, 'id' | 'isDemo'>): DemoNewsItem`
+  - `updateDemoNews(id: string, input: Partial<Omit<DemoNewsItem, 'id' | 'isDemo'>>): DemoNewsItem | undefined`
   - `resetPlatformDemoStoreForTests(): void` (test-only usage; never expose as a user action).
 
 - [ ] **Step 1: Add tests** for seeded synthetic records, application creation with `PENDING` status, status changes, missing IDs, and reset/isolation behavior.
 - [ ] **Step 2: Run the focused tests**; expected: FAIL because the store is not implemented.
 - [ ] **Step 3: Implement the types and store** using module memory only; do not write to localStorage, IndexedDB, cookies, or network.
-- [ ] **Step 4: Ensure all seed records are unmistakably synthetic** (e.g., names and copy explicitly labelled as demo fixtures) and that list methods return safe copies.
+- [ ] **Step 4: Ensure all seed records are unmistakably synthetic** (e.g., names and copy explicitly labelled as demo fixtures) and that list methods return safe copies; mutations must stay in module memory only.
 - [ ] **Step 5: Run the store tests and typecheck**; expected: all store assertions and `npm run typecheck` pass.
 - [ ] **Step 6: Commit** with message `feat: add in-memory platform demo store`.
 
