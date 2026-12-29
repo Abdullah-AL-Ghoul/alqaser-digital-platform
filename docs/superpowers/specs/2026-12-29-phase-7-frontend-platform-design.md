@@ -246,10 +246,11 @@ These are implementation workstreams within the existing roadmap phase, not new 
 3. Implement the Admin Dashboard, prioritizing registration review and student management.
 4. Implement the limited Student Profile (profile, attendance/absence, latest news only).
 5. Update the public registration form for the website-native, email-required journey and remove WhatsApp handoff behavior.
-6. Connect the mock application flow to the mock admin inbox and acceptance-email preview.
-7. Complete the remaining admin settings/content/news/attendance UI using documented requirements and synthetic data.
-8. Document the future API/DTO integration points and explicitly mark unresolved institutional policies.
-9. Hand off the completed frontend scope to **Phase 8 — Full QA & Release** for full route, interaction, responsive, accessibility, and performance verification.
+6. Connect the mock application flow to the mock admin inbox and acceptance-email preview, including the approved activation-link message.
+7. Implement the demo-only student account activation page and representative token-state screens.
+8. Complete the remaining admin settings/content/news/attendance UI using documented requirements and synthetic data.
+9. Document the future API/DTO integration points and explicitly mark unresolved institutional policies.
+10. Hand off the completed frontend scope to **Phase 8 — Full QA & Release** for full route, interaction, responsive, accessibility, and performance verification.
 
 Backend, database, real auth, and real email remain deferred and are not hidden prerequisites being implemented in parallel.
 
@@ -261,6 +262,8 @@ The Phase 7 frontend scope is ready for Phase 8 only when:
 - The public registration form includes a required, validated email address.
 - Student registration no longer redirects to WhatsApp.
 - The actual deployed form never reports successful institutional receipt without a connected backend.
+- The acceptance email design includes a secure, single-use, time-limited account-activation link; it never contains a pre-set password.
+- A demo-only activation page lets the student enter and confirm a password and displays representative valid/expired/invalid/already-used link states without claiming to validate a real token or create an account.
 - In an explicitly labelled local demo, a mock registration can be viewed in the admin inbox without using real personal data or claiming durable persistence.
 - An administrator can open an application detail view and simulate an approval decision.
 - Approval leads to a localized acceptance-email preview addressed to the applicant's supplied email, clearly marked **not sent**.
@@ -275,7 +278,7 @@ The Phase 7 frontend scope is ready for Phase 8 only when:
 
 **Student Profile activation:** after the administrator accepts an applicant, how should the student receive access to the profile?
 
-Recommended future approach: the acceptance email contains a time-limited account-activation link so the student sets their own password; do not send a default password in email. This is a recommendation, not an approved institutional decision. The frontend can show a clearly labelled placeholder activation state until the owner confirms the policy. This decision affects the acceptance-email content and the future authentication flow, so it must be settled before backend/auth implementation.
+Approved approach: the acceptance email contains a secure, single-use, time-limited account-activation link. The student opens the link and chooses their own password; the institution must never send a pre-set or default password in email. The frontend phase will implement the activation-page experience as a clearly labelled demo, including password-entry/confirmation UI and token-state screens (valid, expired, invalid, and already-used examples). It will not issue or validate real activation tokens, create accounts, or establish sessions. The deferred backend/auth implementation must generate, deliver, expire, and consume the activation token server-side, then enable the newly activated student to sign in to the Student Profile. This policy is approved by the product owner on 2026-12-29.
 
 Other institutional policies that remain unresolved in the SRS/backlog—such as exact student data fields, staff role matrix, attendance rules, and retention settings—must remain explicit open decisions. The frontend may use neutral placeholder labels or omit unknown fields; it must not invent policy.
 
