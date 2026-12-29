@@ -52,7 +52,7 @@
 - [ ] **Step 1: Add failing E2E tests** for `/ar/student` and `/en/student`, correct lang/dir, demo notice, no public/admin shell, noindex/nofollow, and only four allowed navigation destinations.
 - [ ] **Step 2: Run the targeted test**; expected: FAIL because Student routes do not exist.
 - [ ] **Step 3: Implement the Student shell and navigation** using existing visual tokens and localized dictionary entries.
-- [ ] **Step 4: Run the navigation suite and axe checks** at mobile and desktop widths; expected: no overflow or serious/critical accessibility violations.
+- [ ] **Step 4: Run the navigation suite with `npm run test:e2e:demo` and axe checks** at mobile and desktop widths; expected: no overflow or serious/critical accessibility violations.
 - [ ] **Step 5: Commit** with message `feat: add localized student profile shell`.
 
 ### Task 2: Implement profile and attendance/absence pages
@@ -73,7 +73,7 @@
 - [ ] **Step 1: Add failing tests** for profile fields, empty/populated attendance history, RTL/LTR, and the demo marker.
 - [ ] **Step 2: Implement profile overview** with only known sample fields and omit any field not grounded in the approved data contract.
 - [ ] **Step 3: Implement attendance summary/history** using records from the shared demo store; do not calculate policy-based ratings or disciplinary states.
-- [ ] **Step 4: Run the focused E2E and axe checks**; expected: one synthetic student only, no links to other students, all status/date labels accessible.
+- [ ] **Step 4: Run the focused E2E with `npm run test:e2e:demo` and axe checks**; expected: one synthetic student only, no links to other students, all status/date labels accessible.
 - [ ] **Step 5: Commit** with message `feat: add student profile and attendance views`.
 
 ### Task 3: Implement latest student news
@@ -91,7 +91,7 @@
 
 - [ ] **Step 1: Add failing tests** for demo news items, visible sample markers, and empty state.
 - [ ] **Step 2: Implement the feed** with readable date/title/summary hierarchy and no admin edit controls.
-- [ ] **Step 3: Run E2E and axe checks**; expected: sample content is visibly demo-only and no public news records are fabricated.
+- [ ] **Step 3: Run E2E with `npm run test:e2e:demo` and axe checks**; expected: sample content is visibly demo-only and no public news records are fabricated.
 - [ ] **Step 4: Commit** with message `feat: add student latest news view`.
 
 ### Task 4: Build the demo-only activation page
@@ -117,7 +117,7 @@
 - [ ] **Step 3: Implement the Account route-group layout** with a skip link and one main landmark, then implement the noindex activation route with a clear demo banner and query-controlled sample states only.
 - [ ] **Step 4: Implement password and confirmation fields** with accessible labels/errors; on submit, clear the password fields and show a non-account-creation demo acknowledgment.
 - [ ] **Step 5: Assert no fetch/XHR request, cookie write, or authentication redirect occurs** during activation form submission.
-- [ ] **Step 6: Run E2E and axe checks** in Arabic and English; expected: all four sample states and validation behaviors pass with no serious/critical accessibility violations.
+- [ ] **Step 6: Run E2E with `npm run test:e2e:demo` and axe checks** in Arabic and English; expected: all four sample states and validation behaviors pass with no serious/critical accessibility violations.
 - [ ] **Step 7: Commit** with message `feat: add demo account activation experience`.
 
 ---
