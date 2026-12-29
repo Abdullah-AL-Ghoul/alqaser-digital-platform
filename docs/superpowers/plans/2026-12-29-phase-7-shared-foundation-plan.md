@@ -58,6 +58,8 @@
 **Files:**
 - Modify: `apps/web/src/lib/config/env.ts`
 - Modify: `apps/web/.env.example` only if the existing mock flag needs clearer documentation.
+- Create: `apps/web/playwright.demo.config.ts`
+- Modify: `apps/web/package.json` to add `test:e2e:demo`.
 - Test: `apps/web/tests/unit/platform-demo-gate.test.mjs` (new; follow the existing Node test runner conventions).
 
 **Interfaces:**
@@ -69,8 +71,10 @@
 - [ ] **Step 2: Run the focused unit test** with `cd apps/web && node --test tests/unit/platform-demo-gate.test.mjs`; expected: FAIL before implementation.
 - [ ] **Step 3: Implement `isPlatformDemoEnabled(): boolean` in `src/lib/config/env.ts`; return false for `VERCEL_ENV === 'production'`, allow explicit true in `VERCEL_ENV === 'preview'`, and allow explicit true in local development.
 - [ ] **Step 4: Run the focused unit test**; expected: PASS for all four environment cases.
-- [ ] **Step 5: Run `npm run typecheck && npm run lint`**; expected: both pass.
-- [ ] **Step 6: Commit** with message `feat: add fail-closed platform demo gate`.
+- [ ] **Step 5: Add `playwright.demo.config.ts`** by extending the existing Playwright config and overriding only `webServer.env.NEXT_PUBLIC_ENABLE_DEV_MOCK_API` to `true`; keep the default `playwright.config.ts` flag false so unconfigured-path tests remain honest.
+- [ ] **Step 6: Add the `test:e2e:demo` package script** that runs Playwright with the demo config.
+- [ ] **Step 7: Run `npm run typecheck && npm run lint`**; expected: both pass.
+- [ ] **Step 8: Commit** with message `feat: add fail-closed platform demo gate`.
 
 ### Task 3: Define demo-only frontend records and shared in-memory store
 
