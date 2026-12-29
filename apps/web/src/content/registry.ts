@@ -513,7 +513,7 @@ export const PARTNERS: PartnerDto[] = [
     },
     relationshipSummary: {
       ar: 'ورد اسمه ضمن الجهات التي تعاونت مع القصر في توفير فرص تدريب وتطوير للطلبة والشباب.',
-      en: 'Collaboration on training and development opportunities for students and young people.',
+      en: 'Earlier published Alqaser materials reference cooperation on training and development opportunities for students and young people.',
       arStatus: 'approved',
       enStatus: 'approved',
     },
@@ -531,7 +531,7 @@ export const PARTNERS: PartnerDto[] = [
     },
     relationshipSummary: {
       ar: 'مذكرة تفاهم مرتبطة بفرص التدريب والتطوير.',
-      en: 'A memorandum of understanding relating to training and development collaboration.',
+      en: 'Earlier published materials document a memorandum of understanding related to training and development.',
       arStatus: 'approved',
       enStatus: 'approved',
     },
@@ -550,7 +550,7 @@ export const PARTNERS: PartnerDto[] = [
     },
     relationshipSummary: {
       ar: 'ورد اسمها ضمن منح وفرص للاستفادة من مساحات الدراسة.',
-      en: 'Grants and access to study spaces.',
+      en: 'Earlier published Alqaser materials reference grants and access to study spaces.',
       arStatus: 'approved',
       enStatus: 'approved',
     },
@@ -568,7 +568,7 @@ export const PARTNERS: PartnerDto[] = [
     },
     relationshipSummary: {
       ar: 'ورد اسمه ضمن دعم الطلبة بمنح للاستفادة من مساحات الدراسة.',
-      en: 'Student study-space grants.',
+      en: 'Earlier published Alqaser materials reference student grants for access to study spaces.',
       arStatus: 'approved',
       enStatus: 'approved',
     },
