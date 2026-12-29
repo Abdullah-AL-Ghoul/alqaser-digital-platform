@@ -58,6 +58,8 @@ The runtime token `--alq-cyan-luminous` currently contains gold (`#FFC233`). Tre
 - Prefer `transform` and `opacity` for transitions; avoid scroll hijacking, autoplay carousels, heavy blur, and decorative motion.
 - Honour `prefers-reduced-motion`; motion must never hide required content.
 - Keep controls keyboard-operable with visible focus indicators, accurate ARIA semantics, localized labels, and RTL/LTR direction.
+- Provide a keyboard-visible skip-to-content link and a programmatically focusable main landmark so keyboard users can bypass repeated navigation.
+- Audit every public Arabic and English route against the WCAG 2.2 AA axe-core rule set in Playwright.
 - Use logical CSS properties and responsive image `sizes` values.
 - Keep page headings semantic and use exactly one page-level `h1` per route.
 
