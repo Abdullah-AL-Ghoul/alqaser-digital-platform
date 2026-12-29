@@ -93,8 +93,8 @@ export function GalleryClient({
     <div>
       {categories.length > 2 && (
         <div
-          role="tablist"
-          aria-label={dict.gallery.eyebrow}
+          role="group"
+          aria-label={dict.gallery.filterGroupAria}
           className="mb-8 flex flex-wrap gap-2"
         >
           {categories.map((cat) => {
@@ -102,9 +102,8 @@ export function GalleryClient({
             return (
               <button
                 key={cat.id}
-                role="tab"
                 type="button"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => {
                   setSelectedCategory(cat.id);
                   setActiveIndex(null);
@@ -123,7 +122,8 @@ export function GalleryClient({
         </div>
       )}
 
-      <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+      <p aria-live="polite" className="mb-5 text-sm font-semibold text-ink-muted">{dict.gallery.resultCount.replace('{count}', String(filtered.length))}</p>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {filtered.map((entry, idx) => {
           const alt = pickText(entry.item.alt, locale);
           const ratioClass =
@@ -136,7 +136,7 @@ export function GalleryClient({
           return (
             <figure
               key={entry.item.id}
-              className="break-inside-avoid rounded-2xl border border-line bg-surface overflow-hidden shadow-xs group"
+              className="group overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-xs transition-shadow duration-300 hover:shadow-md"
             >
               <button
                 type="button"
@@ -154,13 +154,14 @@ export function GalleryClient({
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                 />
-                <span className="absolute inset-x-3 top-3 flex justify-end opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150">
+                <span className="absolute inset-x-3 top-3 flex justify-end opacity-100 transition-opacity duration-150 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                   <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-navy/85 text-ink-inverse">
                     <Expand className="h-4 w-4" aria-hidden="true" />
                   </span>
                 </span>
               </button>
               <figcaption className="p-4 space-y-2">
+                <p className="text-[11px] font-bold tracking-[0.12em] text-cyan-ink">{categories.find((category) => category.id === entry.item.category)?.label ?? entry.item.category}</p>
                 {entry.item.caption && (
                   <p className="text-sm text-ink-secondary leading-relaxed">
                     {pickText(entry.item.caption, locale)}
