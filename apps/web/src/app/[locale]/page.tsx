@@ -7,6 +7,7 @@ import { getDictionary } from '@/lib/localization/getDictionary';
 import { isPreviewUnapprovedEnabled } from '@/lib/config/env';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { StudentSection } from '@/components/sections/StudentSection';
+import { FaqSection } from '@/components/sections/FaqSection';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { IntroSection } from '@/components/sections/IntroSection';
 import { MetricsSection } from '@/components/sections/MetricsSection';
@@ -53,6 +54,7 @@ export default async function HomePage({
       <ProgramsPreviewSection locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
       <SpaceGallerySection locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
       <PartnersPreviewSection locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
+      <FaqSection locale={locale} />
       <FinalCtaSection locale={locale} dict={dict} />
       <p className="bg-canvas px-4 pb-12 text-center text-lg">
         <Link href={localePath(locale, 'partners')} className="font-bold underline">

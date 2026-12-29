@@ -88,6 +88,17 @@ export default async function PrivacyPage({
             </div>
           </div>
 
+          <section className="space-y-3">
+            <h2 className="font-display text-xl font-bold text-ink">
+              {locale === 'ar' ? 'طلبات الالتحاق عبر واتساب' : 'Applications via WhatsApp'}
+            </h2>
+            <p className="leading-relaxed text-ink-secondary">
+              {locale === 'ar'
+                ? 'عند إرسال النموذج يُفتح تطبيق واتساب برسالة تحتوي اسمك ورقم جوالك وما كتبته من تفاصيل. لا يخزن هذا الموقع طلبك. تصل الرسالة إلى فريق القصر فقط بعد أن تضغط «إرسال»، وتخضع أيضاً لسياسة خصوصية واتساب. لا تكتب معلومات حساسة. لطلب حذف رسالتك تواصل معنا على alqaserstu@gmail.com.'
+                : 'Submitting the form opens WhatsApp with your name, phone number and the details you typed. This website does not store your request. The Alqaser team receives it only after you press Send, and WhatsApp’s privacy policy also applies. Do not include sensitive information. To ask for your message to be deleted, email alqaserstu@gmail.com.'}
+            </p>
+          </section>
+
           <div className="divide-y divide-line border-y border-line">
             {PRIVACY_SECTIONS.map((sec) => (
               <section key={sec.id} className="py-7 space-y-3">

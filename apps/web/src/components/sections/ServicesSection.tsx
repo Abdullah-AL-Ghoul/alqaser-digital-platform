@@ -5,8 +5,6 @@ import { pickText } from '@/content/types';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { SectionHeading } from '@/components/typography/SectionHeading';
-import { AlqaserAccordion } from '@/components/ui/Accordion';
-import { MotionReveal } from '@/components/feedback/MotionReveal';
 
 export function ServicesSection({
   locale,
@@ -25,18 +23,16 @@ export function ServicesSection({
   return (
     <Section id="services" surface="canvas" spacing="default">
       <Container size="wide">
-        <MotionReveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          <div className="lg:col-span-5 lg:sticky lg:top-28">
-            <SectionHeading
-              eyebrow={dict.home.servicesEyebrow}
-              title={dict.home.servicesHeadline}
-              description={dict.home.servicesDescription}
-            />
-          </div>
-          <div className="lg:col-span-7">
-            <AlqaserAccordion items={accordionItems} defaultValue={CORE_SERVICES[0]?.id} />
-          </div>
-        </MotionReveal>
+        <SectionHeading eyebrow={dict.home.servicesEyebrow} title={dict.home.servicesHeadline} />
+        <ul className="mt-10">
+          {accordionItems.map((item) => (
+            <li key={item.id} className="alq-rise grid gap-3 border-t-2 border-ink py-8 md:grid-cols-[6rem_1fr_1.3fr] md:items-baseline">
+              <span aria-hidden="true" className="h-2 w-10 bg-[#ffc233]" />
+              <h3 className="font-display text-2xl font-bold text-ink sm:text-3xl">{item.title}</h3>
+              <p className="leading-relaxed text-ink-secondary">{item.content}</p>
+            </li>
+          ))}
+        </ul>
       </Container>
     </Section>
   );

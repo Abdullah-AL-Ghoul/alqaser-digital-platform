@@ -39,12 +39,12 @@ export function SpaceGallerySection({
           }
         />
 
-        <MotionReveal className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-          <div className="md:col-span-7 flex flex-col gap-5">
+        <MotionReveal className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="contents">
             <MediaFrame
               asset={hall}
               locale={locale}
-              aspectClassName="aspect-[1125/760]"
+              aspectClassName="aspect-[4/3]"
               sizes="(max-width: 768px) 100vw, 58vw"
               showCaption={Boolean(hall)}
               showPendingBadge={previewUnapproved}
@@ -55,7 +55,7 @@ export function SpaceGallerySection({
             <MediaFrame
               asset={focus}
               locale={locale}
-              aspectClassName="aspect-[1125/520]"
+              aspectClassName="aspect-[4/3]"
               sizes="(max-width: 768px) 100vw, 58vw"
               showCaption={Boolean(focus)}
               showPendingBadge={previewUnapproved}
@@ -65,11 +65,11 @@ export function SpaceGallerySection({
               objectPosition="center top"
             />
           </div>
-          <div className="md:col-span-5">
+          <div className="md:col-span-2">
             <MediaFrame
               asset={workshop}
               locale={locale}
-              aspectClassName="aspect-[3/4] md:aspect-auto md:h-full md:min-h-[420px]"
+              aspectClassName="aspect-[16/9]"
               sizes="(max-width: 768px) 100vw, 40vw"
               showCaption={Boolean(workshop)}
               showPendingBadge={previewUnapproved}
