@@ -1,3 +1,23 @@
+## 2026-12-29 — Phase 5 accessibility and student journey
+
+### Student information clarity
+- Added a bilingual student FAQ to the homepage using native, keyboard-operable disclosure elements.
+- Kept visiting hours intentionally non-specific and directs students to confirm current hours and seat availability with the team before visiting.
+- Clarified the application handoff on the draft privacy page: the site does not currently store application details, and the visitor must press Send in WhatsApp before the message reaches the team.
+
+### Keyboard accessibility and automated coverage
+- Made the main landmark programmatically focusable so the existing skip link completes the keyboard navigation path.
+- Expanded the automated WCAG 2.2 AA axe-core audit from selected routes to all 18 public Arabic and English routes.
+- Added Playwright coverage for skip-link focus transfer, bilingual FAQ keyboard interaction, and the privacy/WhatsApp handoff explanation.
+
+### Scope discipline
+- Ported the non-conflicting FAQ and privacy clarifications from the newer main-branch commit without replacing the Phase 2–4 components and design work on Preview.
+- Kept the privacy page marked as a draft and noindex; Production remains gated.
+
+### Validation
+- Phase 4 quality gate completed successfully: 18 Playwright tests passed, including build, lint, unit, typecheck, and browser E2E.
+- Phase 5 CI validation is pending for this commit. Manual visual inspection remains outstanding.
+
 ## 2026-12-29 — Phase 4 photography and visual storytelling
 
 ### Image system
