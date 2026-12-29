@@ -3,9 +3,13 @@ import { getSiteUrl } from '@/lib/config/env';
 import { STATIC_SITEMAP_ROUTES, localePath } from '@/lib/localization/routes';
 import { getVisibleNews, getVisiblePrograms } from '@/content/registry';
 
+/**
+ * Emit lastModified only when the content source exposes an actual modification
+ * timestamp. Publication dates and a repository-wide constant are not reliable
+ * substitutes for the last content update.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   const siteUrl = getSiteUrl();
-  const lastModified = new Date('2026-12-28T00:00:00Z');
   const entries: MetadataRoute.Sitemap = [];
 
   for (const key of STATIC_SITEMAP_ROUTES) {
@@ -13,7 +17,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const enPath = localePath('en', key);
     entries.push({
       url: `${siteUrl}${arPath}`,
-      lastModified,
       changeFrequency: key === 'home' ? 'weekly' : 'monthly',
       priority: key === 'home' ? 1.0 : key === 'programs' || key === 'join' ? 0.9 : 0.7,
       alternates: {
@@ -47,7 +50,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const enPath = localePath('en', 'news', post.slug);
     entries.push({
       url: `${siteUrl}${arPath}`,
-      lastModified: post.publishedAt ? new Date(post.publishedAt) : lastModified,
       changeFrequency: 'monthly',
       priority: 0.7,
       alternates: {
