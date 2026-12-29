@@ -1,3 +1,24 @@
+## 2026-12-29 — Phase 6 performance and technical SEO
+
+### Performance engineering
+- Changed CI Playwright execution to use the completed optimized production build via `next start`, not the development server.
+- Added homepage lab budgets for decoded JavaScript chunk bytes and Largest Contentful Paint.
+- Added regression checks that the hero image keeps high fetch priority, below-the-fold student photography stays lazy-loaded, and Fontsource remains self-hosted.
+- Added a Next.js Turbopack bundle-analysis snapshot to the quality workflow without introducing another runtime dependency.
+
+### Technical SEO
+- Removed the fixed sitemap `lastModified` date and no longer substitutes a publication date for a content-modified timestamp.
+- Expanded per-route checks for canonical URLs, Arabic/English hreflang, descriptions, Open Graph, Twitter cards, and Preview noindex policy.
+- Added sitemap/robots endpoint assertions and protected the draft privacy route from sitemap inclusion.
+
+### Visual QA evidence
+- Added artifact retention for Playwright results, responsive full-page screenshots, traces, and the bundle-analysis graph (14-day retention).
+- Documented the distinction between CI lab budgets, field Core Web Vitals, and human visual approval.
+
+### Validation
+- Phase 5 passed its complete quality gate: TypeScript, ESLint, unit/governance tests, production build, Chromium installation, and all 21 Playwright tests.
+- Phase 6 validation is pending CI; no Lighthouse or field Core Web Vitals score is claimed.
+
 ## 2026-12-29 — Phase 5 accessibility and student journey
 
 ### Student information clarity
