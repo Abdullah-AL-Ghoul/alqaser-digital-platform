@@ -33,7 +33,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const enPath = localePath('en', 'programs', program.slug);
     entries.push({
       url: `${siteUrl}${arPath}`,
-      lastModified,
       changeFrequency: 'weekly',
       priority: 0.8,
       alternates: {
