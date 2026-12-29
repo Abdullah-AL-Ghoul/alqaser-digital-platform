@@ -11,6 +11,7 @@ import type { UiDictionary } from '@/content/ar/ui';
 import { StatusBadge } from '@/components/brand/StatusBadge';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { cn } from '@/lib/utils/cn';
+import { MotionReveal } from '@/components/feedback/MotionReveal';
 
 export interface ResolvedGalleryEntry {
   item: GalleryItemDto;
@@ -134,8 +135,8 @@ export function GalleryClient({
                 : 'aspect-[4/3]';
 
           return (
+            <MotionReveal key={entry.item.id} delay={Math.min(idx * 50, 200)} distance={12} className="mb-6 w-full break-inside-avoid">
             <figure
-              key={entry.item.id}
               className="group overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-xs transition-shadow duration-300 hover:shadow-md"
             >
               <button
@@ -181,6 +182,7 @@ export function GalleryClient({
                 )}
               </figcaption>
             </figure>
+            </MotionReveal>
           );
         })}
       </div>
@@ -192,10 +194,10 @@ export function GalleryClient({
         }}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[80] bg-navy/92 backdrop-blur-sm" />
+          <Dialog.Overlay className="alq-lightbox-overlay fixed inset-0 z-[80] bg-navy/92 backdrop-blur-sm" />
           <Dialog.Content
             dir={isRtl ? 'rtl' : 'ltr'}
-            className="fixed inset-0 z-[90] flex flex-col justify-between p-4 sm:p-6 md:p-8 focus:outline-none"
+            className="alq-lightbox-content fixed inset-0 z-[90] flex flex-col justify-between p-4 sm:p-6 md:p-8 focus:outline-none"
           >
             {activeEntry && activeIndex !== null && (
               <>
