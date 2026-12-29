@@ -6,6 +6,7 @@ import { pickText } from '@/content/types';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { SectionHeading } from '@/components/typography/SectionHeading';
+import { MotionReveal } from '@/components/feedback/MotionReveal';
 
 export function MetricsSection({
   locale,
@@ -46,10 +47,10 @@ export function MetricsSection({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {metrics.map((metric) => (
+            {metrics.map((metric, index) => (
+              <MotionReveal key={metric.id} delay={Math.min(index * 65, 195)} distance={12} className="h-full">
               <div
-                key={metric.id}
-                className="alq-metric-card group rounded-[1.35rem] border border-navy-border bg-navy-elevated p-6 sm:p-7 flex flex-col gap-3 transition-colors duration-300 hover:border-cyan-luminous/45 hover:bg-[#172a54]"
+                className="alq-metric-card group h-full rounded-[1.35rem] border border-navy-border bg-navy-elevated p-6 sm:p-7 flex flex-col gap-3 transition-colors duration-300 hover:border-cyan-luminous/45 hover:bg-[#172a54]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-display text-4xl sm:text-[2.75rem] font-extrabold tracking-tight text-cyan-luminous alq-tabular alq-ltr">
@@ -64,6 +65,7 @@ export function MetricsSection({
                 </p>
                 
               </div>
+              </MotionReveal>
             ))}
           </div>
         )}
