@@ -10,6 +10,7 @@ import { SectionHeading } from '@/components/typography/SectionHeading';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LinkButton } from '@/components/buttons/Button';
 import { StatusBadge } from '@/components/brand/StatusBadge';
+import { MotionReveal } from '@/components/feedback/MotionReveal';
 
 export function PartnersPreviewSection({
   locale,
@@ -50,10 +51,10 @@ export function PartnersPreviewSection({
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {partners.map((partner) => (
+            {partners.map((partner, index) => (
+              <MotionReveal key={partner.id} delay={Math.min(index * 70, 210)} distance={12} className="h-full">
               <div
-                key={partner.id}
-                className="rounded-2xl border border-line bg-surface p-6 flex flex-col justify-between gap-4 shadow-xs"
+                className="h-full rounded-2xl border border-line bg-surface p-6 flex flex-col justify-between gap-4 shadow-xs"
               >
                 <div className="space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -71,6 +72,7 @@ export function PartnersPreviewSection({
                   </p>
                 </div>
               </div>
+              </MotionReveal>
             ))}
           </div>
         )}
