@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-29 — Phase 2 editorial content experience
+
+### Page system
+- Added a shared editorial masthead for programme, gallery, partner-reference, and news pages.
+- Reworked programme catalogue hierarchy and surfaced its result count and registration state.
+- Highlighted programme registration status in the programme detail facts rail.
+- Removed duplicated story copy on the About page and replaced it with a source-grounded student-first service explanation.
+
+### Gallery and accessibility
+- Replaced incorrect tab semantics with filter buttons using `aria-pressed`.
+- Added a live image count, clearer category captions, responsive card layout, and mobile-visible image viewer affordance.
+- Preserved the Radix Dialog lightbox and RTL-aware keyboard navigation.
+- Expanded automated accessibility coverage to gallery and partner pages in both locales.
+
+### Content integrity
+- Reframed partner content as references from previously published institutional materials.
+- Clarified English partner relationship summaries so historical references are not presented as current commitments.
+- Updated design-system and page-specification documentation to match the implementation.
+
 ## 2026-12-29 — Preview validation and quality-gate hardening (`0.2.2`)
 
 ### Correctness and test alignment
