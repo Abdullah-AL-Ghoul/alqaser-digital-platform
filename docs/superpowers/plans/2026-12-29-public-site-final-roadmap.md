@@ -48,7 +48,8 @@
 ### Task 2: 404 indexing policy and route-matrix coverage
 
 **Files:**
-- Modify: `apps/web/src/app/[locale]/[...notFound]/page.tsx`
+- Modify: `apps/web/src/app/[locale]/layout.tsx`
+- Modify: `apps/web/tests/unit/governance.test.mjs`
 - Modify: `apps/web/tests/e2e/public-site.spec.ts`
 
 **Interfaces:**
@@ -57,8 +58,8 @@
 
 - [ ] **Step 1: Add a failing Playwright assertion that the localized 404 has exactly one robots meta element containing noindex and nofollow. Add both localized programme-detail routes to `PUBLIC_ROUTES`.**
 - [ ] **Step 2: Run the focused E2E test and confirm the robots assertion fails against the current response.**
-- [ ] **Step 3: Export route metadata with `robots: { index: false, follow: false }` from the localized catch-all page while preserving `notFound()`.**
-- [ ] **Step 4: Run the 404 and full route sweep; confirm detail pages retain correct localized metadata and the 404 robots assertion passes.**
+- [ ] **Step 3: Remove the duplicate robots declaration from the locale layout. Every valid page already receives robots policy through `buildPageMetadata`; Next.js supplies the noindex directive for a notFound response.**
+- [ ] **Step 4: Update the governance assertion to protect the centralized metadata policy, then run the 404 and full route sweep; confirm detail pages retain correct localized metadata and the 404 robots assertion passes.**
 
 ### Task 3: Semantic empty state, metric deduplication, and current copyright year
 
