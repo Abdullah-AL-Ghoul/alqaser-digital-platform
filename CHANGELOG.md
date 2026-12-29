@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-29 — Phase 3 motion system and micro-interactions
+
+### Motion architecture
+- Extended `MotionReveal` with directional entrances, RTL/LTR-aware inline directions, bounded delay/duration/distance settings, and a graceful IntersectionObserver fallback.
+- Added runtime `prefers-reduced-motion` change handling so reveal elements remain visible when the preference is enabled.
+- Added a capped stagger to hero copy, impact cards, programme previews, partner references, and gallery imagery.
+- Added short opacity/transform transitions to the mobile drawer and gallery lightbox.
+- Kept the implementation on native CSS and IntersectionObserver; no additional animation runtime dependency was added.
+
+### Validation
+- Added Playwright assertions for hero/drawer/lightbox motion and reduced-motion behavior.
+- Documented motion tokens, accessibility behavior, and progressive-enhancement rules in the design system.
+
 ## 2026-12-29 — Phase 2 editorial content experience
 
 ### Page system
