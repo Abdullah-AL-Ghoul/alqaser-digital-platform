@@ -253,6 +253,29 @@ test('homepage respects critical-image loading and client JavaScript budgets', a
     if (/fonts\.(googleapis|gstatic)\.com/i.test(url)) externalFontRequests.push(url);
   });
 
+  await page.addInitScript(() => {
+    const state: { value: number | null } = { value: null };
+    Object.defineProperty(window, '__alqLcpState', {
+      value: state,
+      configurable: false,
+      enumerable: false,
+      writable: false,
+    });
+
+    if (typeof PerformanceObserver === 'undefined') return;
+
+    try {
+      const observer = new PerformanceObserver((list) => {
+        const entries = list.getEntries();
+        const latest = entries[entries.length - 1];
+        if (latest) state.value = latest.startTime;
+      });
+      observer.observe({ type: 'largest-contentful-paint', buffered: true });
+    } catch {
+      // Browsers without buffered LCP observation are reported as unsupported below.
+    }
+  });
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/ar', { waitUntil: 'networkidle' });
 
@@ -269,13 +292,14 @@ test('homepage respects critical-image loading and client JavaScript budgets', a
         entry.name.includes('/_next/static/chunks/') &&
         entry.name.endsWith('.js'),
       ) as PerformanceResourceTiming[];
-    const lcpEntries = performance.getEntriesByType('largest-contentful-paint');
-    const lcp = lcpEntries.at(-1)?.startTime ?? null;
+    const lcpState = (
+      window as typeof window & { __alqLcpState?: { value: number | null } }
+    ).__alqLcpState;
 
     return {
       javascriptChunkCount: scripts.length,
       javascriptDecodedBytes: scripts.reduce((total, entry) => total + entry.decodedBodySize, 0),
-      lcpMs: lcp,
+      lcpMs: lcpState?.value ?? null,
     };
   });
 
