@@ -95,3 +95,13 @@ Motion is an enhancement only: it must not delay access to calls to action, conc
 - For future images, add the optimized derivative and a registry record, provide approved Arabic and English alt text/caption, specify dimensions and an optional reviewed focal point, then add a gallery entry. Do not publish an image by adding a bare path to a page component.
 - Keep `next/image` responsive `sizes` accurate, preload only the above-the-fold hero image, and avoid eager-loading gallery or below-the-fold assets.
 - Captions and category labels must remain visible on touch devices and with reduced motion enabled.
+
+## 9. Performance and technical SEO
+
+- Preload only the true above-the-fold critical imagery; keep student-space and gallery images lazy by default.
+- Preserve the 350 KB per-file optimized-image guardrail for the existing published media inventory.
+- Keep Arabic and English fonts self-hosted; avoid runtime Google Fonts requests.
+- Maintain unique canonical, hreflang, title, description, Open Graph, and Twitter metadata per localized route.
+- Exclude draft privacy content from the public sitemap. Preview deployments remain noindex and blocked in robots.txt.
+- Do not add sitemap last-modified dates until a content record provides a true modified timestamp.
+- Use the production build for browser smoke checks and retain bundle analysis/screenshots so performance regressions can be investigated.
