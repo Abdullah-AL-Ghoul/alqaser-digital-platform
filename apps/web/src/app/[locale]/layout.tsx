@@ -91,7 +91,7 @@ export default async function LocaleRootLayout({
             <SkipLink label={dict.skipToContent} />
             {previewUnapproved && <ReviewModeBanner dict={dict} />}
             <SiteHeader locale={locale} dict={dict} />
-            <main id="main-content" className="flex-1">
+            <main id="main-content" tabIndex={-1} className="flex-1">
               {children}
             </main>
             <SiteFooter locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
