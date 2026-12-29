@@ -260,3 +260,59 @@ test('programme catalogue presents its result count and registration state clear
   await expect(page.getByText('Programs shown: 1')).toBeVisible();
   await expect(page.getByText('Registration currently closed').first()).toBeVisible();
 });
+
+test('motion system stages the hero and gallery lightbox when motion is allowed', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar');
+
+  const heroAnimation = await page.locator('#home-title').evaluate((element) =>
+    window.getComputedStyle(element).animationName,
+  );
+  expect(heroAnimation).toBe('alq-hero-enter');
+
+  await page.getByRole('button', { name: 'فتح القائمة' }).click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toBeVisible();
+  const drawerAnimation = await drawer.evaluate((element) =>
+    window.getComputedStyle(element).animationName,
+  );
+  expect(drawerAnimation).toBe('alq-drawer-in-rtl');
+
+  await page.goto('/ar/gallery');
+  await page.getByRole('button', { name: /عرض الصورة بحجم كامل/ }).first().click();
+  const lightbox = page.getByRole('dialog');
+  await expect(lightbox).toBeVisible();
+  const lightboxAnimation = await lightbox.evaluate((element) =>
+    window.getComputedStyle(element).animationName,
+  );
+  expect(lightboxAnimation).toBe('alq-lightbox-in');
+});
+
+test('motion system honours reduced-motion preferences and keeps reveal content visible', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar');
+
+  const firstReveal = page.locator('.alq-reveal').first();
+  await expect(firstReveal).toHaveAttribute('data-reveal', 'visible');
+  const styles = await page.evaluate(() => {
+    const reveal = document.querySelector<HTMLElement>('.alq-reveal');
+    const hero = document.querySelector<HTMLElement>('#home-title');
+    if (!reveal || !hero) throw new Error('Expected reveal and hero elements to exist');
+    return {
+      revealOpacity: window.getComputedStyle(reveal).opacity,
+      revealTransform: window.getComputedStyle(reveal).transform,
+      heroAnimation: window.getComputedStyle(hero).animationName,
+    };
+  });
+  expect(styles).toEqual({ revealOpacity: '1', revealTransform: 'none', heroAnimation: 'none' });
+
+  await page.getByRole('button', { name: 'فتح القائمة' }).click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toBeVisible();
+  const drawerAnimation = await drawer.evaluate((element) =>
+    window.getComputedStyle(element).animationName,
+  );
+  expect(drawerAnimation).toBe('none');
+});
