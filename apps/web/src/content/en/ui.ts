@@ -134,6 +134,9 @@ export const enDictionary: UiDictionary = {
     heroSubtitle: 'An independent educational space in Gaza placing students at the center of its work and supporting steady conditions for learning and growth.',
     storyHeading: 'Our story',
     visionHeading: 'Our vision',
+    studentFirstLabel: 'Student first',
+    studentFirstHeadline: 'The student is the cornerstone',
+    studentFirstBody: 'This priority is reflected in Alqaser’s published services: study space, specialized education and training, digital skills, community events, and practical support that helps students continue their learning journey.',
     servicesHeading: 'What we do',
     servicesSubtitle: 'The core service groups that shape the space’s activities.',
     teamHeading: 'Our team',
@@ -163,6 +166,8 @@ export const enDictionary: UiDictionary = {
     registrationOpen: 'Open for applications',
     hoursUnverified: 'Training hours pending verification',
     hoursLabel: '{hours} training hours',
+    resultCount: 'Programs shown: {count}',
+    directoryLabel: 'Published and verified records',
     emptyTitle: 'No verified programs are published yet',
     emptyBody:
       'We do not publish fictional courses or unconfirmed schedules. Approved cohorts will appear here once finalized.',
@@ -203,11 +208,13 @@ export const enDictionary: UiDictionary = {
   partners: {
     metaTitle: 'Our Partners',
     metaDescription:
-      'Collaborations and institutional partnerships supporting students and youth at Alqaser Educational Space.',
-    eyebrow: 'Our partners',
-    heroHeadline: 'Partnerships that strengthen access to education',
+      'Organizations referenced in Alqaser Educational Space’s previously published materials, with documented collaboration references and no assumption of ongoing activity.',
+    eyebrow: 'Published collaboration references',
+    heroHeadline: 'Organizations in Alqaser’s published materials',
     heroSubtitle:
-      'Organizations collaborating with Alqaser.',
+      'A documentary overview of the organizations and collaboration areas named in the institution’s earlier public materials.',
+    referenceLabel: 'Published reference',
+    archiveNote: 'This list reflects organizations named in previously published materials. It does not, by itself, confirm that any collaboration is currently active.',
     emptyTitle: 'Organizations referenced in Alqaser’s published materials',
     emptyBody:
       'A clear overview of the organizations named in Alqaser’s published materials and the collaboration references recorded there.',
@@ -228,6 +235,8 @@ export const enDictionary: UiDictionary = {
     heroSubtitle:
       'A visual record from Alqaser’s published materials, documenting the space, study, workshops, team, and collaboration.',
     filterAll: 'All',
+    filterGroupAria: 'Filter gallery images by category',
+    resultCount: 'Images shown: {count}',
     catSpace: 'Space',
     catStudy: 'Study',
     catTraining: 'Training',
