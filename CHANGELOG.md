@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-29 — Preview validation and quality-gate hardening (`0.2.2`)
+
+### Correctness and test alignment
+- Replaced the stale application E2E expectation with the actual no-backend behavior: field validation followed by an intercepted WhatsApp handoff, without a fabricated website receipt.
+- Replaced the incorrect test that hid published metrics with assertions that all four approved source figures remain visible independently and no synthetic aggregate appears.
+- Configured Playwright to start and stop the Next.js development server automatically; CI gets one retry for transient browser timing failures.
+
+### CI and runtime
+- Added a GitHub Actions quality gate for TypeScript, ESLint, unit governance tests, Next.js production build, and Chromium browser E2E on `main`, `preview/**`, and pull requests to `main`.
+- Pinned GitHub Actions to immutable commit SHAs and Node.js to `26.13.0`.
+- Narrowed the package engine range to Node.js `>=24.0.0 <27.0.0`, avoiding an open-ended major-version range.
+
+### Preview verification
+- Public GitHub repository created and verified.
+- Vercel Git project linked to this repository with Root Directory `apps/web`, external monorepo source enabled, `npm ci`, and `npm run build`.
+- Preview deployment for commit `0bd9659` reached `READY`; Vercel completed the optimized Next.js 16.5.3 build in 29 seconds.
+- Automated browser workflow is added in this release; its first run is pending. Manual visual inspection across desktop/mobile remains outstanding.
+- Production deployment and custom-domain assignment remain intentionally not started.
+
 ## 2026-12-28 — Public source and creative refinement (`0.2.1`)
 
 ### Brand and experience

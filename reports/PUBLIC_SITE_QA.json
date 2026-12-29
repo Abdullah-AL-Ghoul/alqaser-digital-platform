@@ -1,18 +1,97 @@
 {
   "project": "Alqaser Digital Platform — Public Website",
-  "release": "0.2.1",
-  "reportDate": "2026-12-28",
+  "release": "0.2.2",
+  "reportDate": "2026-12-29",
   "target": "github-public-and-vercel-preview",
   "checks": [
-    { "id": "QA-LINT", "name": "ESLint", "status": "PASS", "evidence": "npm run lint exited 0" },
-    { "id": "QA-UNIT", "name": "Unit and content governance tests", "status": "PASS", "passed": 7, "failed": 0, "evidence": "npm run test:unit" },
-    { "id": "QA-TS", "name": "Direct TypeScript compiler check", "status": "PASS", "evidence": "npx tsc --noEmit --pretty false exited 0" },
-    { "id": "QA-ASSETS", "name": "Registered optimized image paths", "status": "PASS", "checked": 6, "missing": 0, "evidence": "Scripted filesystem verification" },
-    { "id": "QA-PREVIEW-ROBOTS", "name": "Preview noindex and robots disallow source policy", "status": "PASS", "evidence": "Unit regression test and source inspection" },
-    { "id": "QA-NEXT-BUILD", "name": "Next.js production build", "status": "BLOCKED", "evidence": "Linux SWC binary absent; npm registry DNS returned EAI_AGAIN" },
-    { "id": "QA-BROWSER", "name": "Browser E2E and visual regression", "status": "NOT_RUN", "evidence": "Next.js server could not start without Linux SWC" },
-    { "id": "QA-GITHUB", "name": "Public GitHub repository", "status": "PENDING", "evidence": "Local PowerShell publication script prepared; remote repo not created" },
-    { "id": "QA-VERCEL", "name": "Vercel Preview deployment", "status": "PENDING", "evidence": "Requires public GitHub repository link" },
-    { "id": "QA-PROD", "name": "Production deployment", "status": "NOT_STARTED", "evidence": "Production intentionally gated behind Preview QA and backend registration readiness" }
+    {
+      "id": "QA-LINT",
+      "name": "ESLint",
+      "status": "PASS",
+      "evidence": "Previously verified on the source release; included in the new GitHub Actions gate."
+    },
+    {
+      "id": "QA-UNIT",
+      "name": "Unit and content governance tests",
+      "status": "PASS",
+      "passed": 7,
+      "failed": 0,
+      "evidence": "7/7 unit tests passed on the source release; included in the new CI gate."
+    },
+    {
+      "id": "QA-TS",
+      "name": "TypeScript",
+      "status": "PASS",
+      "evidence": "Direct TypeScript check passed on the source release; Vercel Preview build completed its TypeScript phase."
+    },
+    {
+      "id": "QA-ASSETS",
+      "name": "Registered optimized image paths",
+      "status": "PASS",
+      "checked": 6,
+      "missing": 0,
+      "evidence": "Six unique optimized public image paths were verified in the source release."
+    },
+    {
+      "id": "QA-PREVIEW-ROBOTS",
+      "name": "Preview noindex and robots disallow policy",
+      "status": "PASS",
+      "evidence": "Regression test and source inspection passed; Preview metadata and robots rules are implemented."
+    },
+    {
+      "id": "QA-NEXT-BUILD",
+      "name": "Next.js production build on Vercel",
+      "status": "PASS",
+      "durationSeconds": 29,
+      "evidence": "Vercel Preview commit 0bd9659 completed optimized Next.js 16.5.3 build and deployment; state READY."
+    },
+    {
+      "id": "QA-E2E-FORM",
+      "name": "Registration WhatsApp handoff E2E assertion",
+      "status": "CORRECTED_PENDING_CI",
+      "evidence": "Test now asserts empty-field validation and intercepted WhatsApp URL/message; no real message is sent."
+    },
+    {
+      "id": "QA-E2E-METRICS",
+      "name": "Published metrics E2E assertion",
+      "status": "CORRECTED_PENDING_CI",
+      "evidence": "Test now asserts all four approved figures are visible and no combined total is invented."
+    },
+    {
+      "id": "QA-CI",
+      "name": "GitHub Actions quality gate",
+      "status": "ADDED_PENDING_FIRST_RUN",
+      "evidence": "Workflow added for Node 26.13.0: typecheck, lint, unit tests, build, and Chromium E2E."
+    },
+    {
+      "id": "QA-BROWSER-VISUAL",
+      "name": "Manual visual inspection across viewports",
+      "status": "NOT_RUN",
+      "evidence": "A live interactive browser inspection was unavailable in this session; no visual pass is claimed."
+    },
+    {
+      "id": "QA-GITHUB",
+      "name": "Public GitHub repository",
+      "status": "PASS",
+      "evidence": "Public repository verified at github.com/Abdullah-AL-Ghoul/alqaser-digital-platform."
+    },
+    {
+      "id": "QA-VERCEL",
+      "name": "Vercel Preview deployment",
+      "status": "PASS",
+      "evidence": "Project linked to GitHub; Preview branch preview/initial-public-site deployed and state READY."
+    },
+    {
+      "id": "QA-PROD",
+      "name": "Production deployment and custom domain",
+      "status": "NOT_STARTED",
+      "evidence": "Production intentionally gated behind Preview browser QA, institutional privacy review, and backend readiness."
+    },
+    {
+      "id": "QA-REGISTRATION-API",
+      "name": "Live NestJS registration endpoint",
+      "status": "NOT_AVAILABLE",
+      "evidence": "The public API is not deployed; current form hands off to WhatsApp and requires user confirmation in WhatsApp."
+    }
   ]
 }

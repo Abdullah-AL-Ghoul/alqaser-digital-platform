@@ -112,27 +112,44 @@ test('mobile navigation drawer opens, traps focus, closes with Escape, and close
   await expect(dialog).toBeHidden();
 });
 
-test('application form validates inputs and never shows fake success without backend API', async ({
+test('application form validates and hands off to WhatsApp when the backend is not configured', async ({
   page,
 }) => {
+  await page.route('https://wa.me/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><title>WhatsApp handoff intercepted by Playwright</title>',
+    });
+  });
+
   await page.goto('/ar/join');
-  // Trigger validation errors
-  await page.getByRole('button', { name: 'إرسال الطلب' }).click();
+  const submitButton = page.getByRole('button', { name: 'أرسل عبر واتساب' });
+
+  // Empty submission must remain on the page and expose field-level validation.
+  await submitButton.click();
   await expect(page.getByText('الاسم الكامل مطلوب.')).toBeVisible();
   await expect(page.getByText('رقم الجوال مطلوب.')).toBeVisible();
   await expect(page.getByText('يرجى تأكيد الإقرار قبل إرسال الطلب.')).toBeVisible();
 
-  // Fill valid input while backend endpoint is unconfigured
   await page.getByLabel(/الاسم الكامل/).fill('أحمد محمود');
   await page.getByLabel(/رقم الجوال/).fill('+970591234567');
-  await page.getByLabel(/تفاصيل الطلب/).fill('اختبار التحقق من عدم إظهار نجاح وهمي.');
+  await page.getByLabel(/تفاصيل الطلب/).fill('اختبار تسليم الطلب عبر واتساب.');
   await page.locator('#privacyAcknowledged').check();
-  await page.getByRole('button', { name: 'إرسال الطلب' }).click();
 
-  await expect(
-    page.getByRole('alert').filter({ hasText: /POST \/api\/v1\/public\/registration-requests/ }),
-  ).toBeVisible();
-  await expect(page.getByText('وصلنا طلبك بنجاح')).toHaveCount(0);
+  const handoffRequest = page.waitForRequest((request) =>
+    request.url().startsWith('https://wa.me/972567793668?text='),
+  );
+  await submitButton.click();
+  const request = await handoffRequest;
+  const destination = new URL(request.url());
+  const message = destination.searchParams.get('text') ?? '';
+
+  expect(destination.pathname).toBe('/972567793668');
+  expect(message).toContain('طلب التحاق طالب');
+  expect(message).toContain('أحمد محمود');
+  expect(message).toContain('+970591234567');
+  expect(message).toContain('اختبار تسليم الطلب عبر واتساب.');
 });
 
 test('404 page renders localized branded recovery UI', async ({ page }) => {
@@ -170,11 +187,14 @@ test('WCAG 2.2 AA automated audit passes on core Arabic and English pages', asyn
   }
 });
 
-test('production-safe mode keeps flagged numeric claims hidden', async ({ page }) => {
-  if (process.env.EXPECT_PREVIEW === 'true') test.skip();
+test('published impact indicators stay visible as separate source figures', async ({ page }) => {
   await page.goto('/ar');
-  const text = await page.textContent('body');
-  for (const fig of ['+31,000', '+18,500', '+45,000', '+140']) {
-    expect(text, `Unapproved metric ${fig} must not appear in production mode`).not.toContain(fig);
+  const homepageText = await page.locator('body').innerText();
+
+  for (const figure of ['+31,000', '+18,500', '+45,000', '+140']) {
+    expect(homepageText, `Published source metric ${figure} should be visible`).toContain(figure);
   }
+
+  // Never invent a total by summing indicators that measure different units.
+  expect(homepageText).not.toMatch(/94,?640|49,?500/);
 });
