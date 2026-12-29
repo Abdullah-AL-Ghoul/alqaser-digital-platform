@@ -97,6 +97,7 @@
 ### Task 4: Build the demo-only activation page
 
 **Files:**
+- Create: `apps/web/src/app/[locale]/(account)/layout.tsx`
 - Create: `apps/web/src/app/[locale]/(account)/activate/page.tsx`
 - Create: `apps/web/src/features/account-activation/AccountActivationForm.tsx`
 - Create: `apps/web/src/features/account-activation/ActivationStatePanel.tsx`
@@ -113,7 +114,7 @@
 
 - [ ] **Step 1: Add failing tests** for valid/expired/invalid/used visual states, required password fields, password mismatch, and absence of network/cookie/session side effects.
 - [ ] **Step 2: Run the targeted activation test**; expected: FAIL because the route does not exist.
-- [ ] **Step 3: Implement the noindex activation route** with a clear demo banner and query-controlled sample states only.
+- [ ] **Step 3: Implement the Account route-group layout** with a skip link and one main landmark, then implement the noindex activation route with a clear demo banner and query-controlled sample states only.
 - [ ] **Step 4: Implement password and confirmation fields** with accessible labels/errors; on submit, clear the password fields and show a non-account-creation demo acknowledgment.
 - [ ] **Step 5: Assert no fetch/XHR request, cookie write, or authentication redirect occurs** during activation form submission.
 - [ ] **Step 6: Run E2E and axe checks** in Arabic and English; expected: all four sample states and validation behaviors pass with no serious/critical accessibility violations.
