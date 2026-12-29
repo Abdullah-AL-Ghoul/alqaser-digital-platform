@@ -41,14 +41,14 @@
 - Test: `apps/web/tests/e2e/public-site.spec.ts`
 
 **Interfaces:**
-- Root locale layout continues to validate `params.locale`, render `<html lang dir>`, `DirectionShell`, `ToastProvider`, and the main landmark.
-- Public layout owns `SkipLink`, `ReviewModeBanner`, `SiteHeader`, and `SiteFooter`.
-- Admin/student/account layouts must not import or render `SiteHeader` or `SiteFooter`.
+- Root locale layout continues to validate `params.locale` and render `<html lang dir>`, `DirectionShell`, and `ToastProvider`; it does not render a route-specific `<main>` landmark.
+- Public layout owns `SkipLink`, `ReviewModeBanner`, `SiteHeader`, one `<main id="main-content">`, and `SiteFooter`.
+- Admin, Student, and Account layouts each own their own `SkipLink` and exactly one `<main id="main-content">`; they must not import or render `SiteHeader` or `SiteFooter`.
 
 - [ ] **Step 1: Add a route-shell regression test** asserting `/ar`, `/en`, `/ar/join`, and `/en/join` still return 200 with the expected language/direction and public navigation.
 - [ ] **Step 2: Run the targeted browser test** with `cd apps/web && npm run test:e2e -- --grep "root redirects|all public routes"`; capture any current baseline failure before moving files.
 - [ ] **Step 3: Move the public route modules into the `(public)` route group** without changing their route segments or page implementations.
-- [ ] **Step 4: Extract the public shell** into `(public)/layout.tsx`; reduce the locale root layout to HTML, direction, shared providers, and the main content landmark.
+- [ ] **Step 4: Extract the public shell** into `(public)/layout.tsx`; reduce the locale root layout to HTML, direction, and shared providers. Put the public header/footer around a single route-specific main landmark in the public layout.
 - [ ] **Step 5: Run the public route tests** with `cd apps/web && npm run test:e2e -- --grep "root redirects|all public routes|language switcher"`; expected: all targeted routes pass and URLs are unchanged.
 - [ ] **Step 6: Run `npm run typecheck && npm run lint`** from `apps/web`; expected: both pass.
 - [ ] **Step 7: Commit** the route-shell extraction with message `refactor: separate localized public route shell`.
@@ -130,7 +130,7 @@
 ## Completion check
 
 - [ ] All public routes still pass existing E2E, metadata, and sitemap tests.
-- [ ] Admin/student route groups can render their own shell without public navigation/footer.
+- [ ] Admin/student/account route groups can render their own shell, skip link, and main landmark without public navigation/footer.
 - [ ] Demo gate fails closed in production.
 - [ ] Demo store is typed, synthetic, in-memory only, and test-resettable.
 - [ ] No dependency was added.
