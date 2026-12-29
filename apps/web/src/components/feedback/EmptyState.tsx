@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils/cn';
 
 interface EmptyStateProps {
   title: string;
+  titleAs?: 'h2' | 'h3';
   description: string;
   action?: React.ReactNode;
   icon?: React.ReactNode;
@@ -12,12 +13,15 @@ interface EmptyStateProps {
 
 export function EmptyState({
   title,
+  titleAs = 'h3',
   description,
   action,
   icon,
   className,
   tone = 'light',
 }: EmptyStateProps) {
+  const TitleTag = titleAs;
+
   return (
     <div
       className={cn(
@@ -31,9 +35,9 @@ export function EmptyState({
       <div className="flex items-center gap-3">
         {icon ?? <FortressCrestRule className={tone === 'dark' ? 'text-cyan-luminous' : 'text-cyan-ink'} />}
       </div>
-      <h3 className={cn('font-display text-xl sm:text-2xl font-bold', tone === 'dark' ? 'text-ink-inverse' : 'text-ink')}>
+      <TitleTag className={cn('font-display text-xl sm:text-2xl font-bold', tone === 'dark' ? 'text-ink-inverse' : 'text-ink')}>
         {title}
-      </h3>
+      </TitleTag>
       <p className={cn('max-w-[54ch] text-base leading-relaxed', tone === 'dark' ? 'text-ink-inverse-muted' : 'text-ink-secondary')}>
         {description}
       </p>

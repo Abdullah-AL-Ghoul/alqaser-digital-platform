@@ -19,7 +19,7 @@ export function SiteFooter({
   dict: UiDictionary;
   previewUnapproved: boolean;
 }) {
-  const year = 2026;
+  const year = new Date().getFullYear();
   const visibleContacts = getVisibleContacts(previewUnapproved);
   const copyrightText = dict.footer.copyright.replace('{year}', String(year));
 

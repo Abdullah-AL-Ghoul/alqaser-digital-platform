@@ -48,10 +48,6 @@ export async function generateMetadata({
       icon: [{ url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
       apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     },
-    robots:
-      process.env.VERCEL_ENV === 'production'
-        ? { index: true, follow: true }
-        : { index: false, follow: false },
   };
 }
 

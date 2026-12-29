@@ -47,7 +47,10 @@ export function MetricsSection({
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            {metrics.map((metric, index) => (
+            {metrics.map((metric, index) => {
+              const label = pickText(metric.label, locale);
+              const unit = pickText(metric.unit, locale);
+              return (
               <MotionReveal key={metric.id} delay={Math.min(index * 65, 195)} distance={12} className="h-full">
               <div
                 className="alq-metric-card group h-full rounded-[1.35rem] border border-navy-border bg-navy-elevated p-6 sm:p-7 flex flex-col gap-3 transition-colors duration-300 hover:border-cyan-luminous/45 hover:bg-[#172a54]"
@@ -58,15 +61,18 @@ export function MetricsSection({
                   </span>
                 </div>
                 <p className="font-semibold text-base text-ink-inverse">
-                  {pickText(metric.label, locale)}
+                  {label}
                 </p>
-                <p className="text-xs text-ink-inverse-muted leading-relaxed">
-                  {pickText(metric.unit, locale)}
-                </p>
+                {unit !== label && (
+                  <p className="text-xs text-ink-inverse-muted leading-relaxed">
+                    {unit}
+                  </p>
+                )}
                 
               </div>
               </MotionReveal>
-            ))}
+              );
+            })}
           </div>
         )}
       </Container>

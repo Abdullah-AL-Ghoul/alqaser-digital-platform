@@ -74,6 +74,7 @@ export default async function NewsPage({
             <EmptyState
               icon={<Newspaper className="h-7 w-7 text-cyan-ink" aria-hidden="true" />}
               title={dict.news.emptyTitle}
+              titleAs="h2"
               description={dict.news.emptyBody}
               action={
                 <>

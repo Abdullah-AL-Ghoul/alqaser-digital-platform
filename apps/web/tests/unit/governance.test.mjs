@@ -69,7 +69,7 @@ test('Vercel Preview deployments are noindex and blocked from robots crawling', 
   const metadataSrc = await readFile(path.join(WEB_ROOT, 'src/lib/seo/metadata.ts'), 'utf8');
   assert.match(robotsSrc, /VERCEL_ENV === 'production'/);
   assert.ok(robotsSrc.includes("disallow: '/'"));
-  assert.match(layoutSrc, /index: false, follow: false/);
+  assert.doesNotMatch(layoutSrc, /\brobots\s*:/);
   assert.match(metadataSrc, /isPreviewDeployment = process\.env\.VERCEL_ENV === 'preview'/);
   assert.match(metadataSrc, /shouldNoIndex = noIndex \|\| isPreviewDeployment \|\| isNonProductionDeployment/);
 });
