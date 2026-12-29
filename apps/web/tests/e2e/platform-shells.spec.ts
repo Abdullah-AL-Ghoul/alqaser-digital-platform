@@ -57,7 +57,9 @@ for (const config of LOCALES) {
     const robots = (await page.locator('meta[name="robots"]').getAttribute('content')) ?? '';
     expect(robots).toContain('noindex');
     expect(robots).toContain('nofollow');
-    await expect(page.getByText(/بيئة تجريبية|Demo environment/i)).toBeVisible();
+    const demoBanner = page.getByRole('status');
+    await expect(demoBanner).toHaveCount(1);
+    await expect(demoBanner).toContainText(config.locale === 'ar' ? 'بيئة تجريبية' : 'Demo environment');
   });
 
   test(`/${config.locale}/student renders a limited student profile shell`, async ({ page }) => {
@@ -77,6 +79,8 @@ for (const config of LOCALES) {
     const robots = (await page.locator('meta[name="robots"]').getAttribute('content')) ?? '';
     expect(robots).toContain('noindex');
     expect(robots).toContain('nofollow');
-    await expect(page.getByText(/بيئة تجريبية|Demo environment/i)).toBeVisible();
+    const demoBanner = page.getByRole('status');
+    await expect(demoBanner).toHaveCount(1);
+    await expect(demoBanner).toContainText(config.locale === 'ar' ? 'بيئة تجريبية' : 'Demo environment');
   });
 }
