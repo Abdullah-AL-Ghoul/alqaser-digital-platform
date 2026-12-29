@@ -35,13 +35,12 @@
 **Files:**
 - Modify: `apps/web/src/app/sitemap.ts`
 - Modify: `apps/web/tests/e2e/public-site.spec.ts`
-- Modify: `apps/web/tests/unit/governance.test.mjs`
 
 **Interfaces:**
 - Consumes: `STATIC_SITEMAP_ROUTES`, `localePath`, `getVisiblePrograms()`, `getVisibleNews()`.
 - Produces: one sitemap row for each localized public URL, with locale alternates `ar` and `en`.
 
-- [ ] **Step 1: Add failing sitemap assertions.** Assert that the XML has independent `<loc>` entries for `/ar/about`, `/en/about`, `/ar/programs/digital-presence`, and `/en/programs/digital-presence`; retain privacy and lastmod exclusions.
+- [ ] **Step 1: Add failing sitemap assertions to the existing Playwright endpoint test.** Assert that the XML has independent `<loc>` entries for `/ar/about`, `/en/about`, `/ar/programs/digital-presence`, and `/en/programs/digital-presence`; retain privacy and lastmod exclusions.
 - [ ] **Step 2: Run the focused unit/E2E checks and confirm the new assertions fail against the current sitemap.**
 - [ ] **Step 3: Change sitemap generation to add both Arabic and English rows for each static route, visible programme, and visible news item. Keep each row's alternate-language map symmetrical and keep priorities/change frequencies consistent by content type.**
 - [ ] **Step 4: Run the focused checks again and confirm they pass.**
