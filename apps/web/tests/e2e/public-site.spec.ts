@@ -69,6 +69,26 @@ test('all public routes load with 0 console/page errors, correct dir/lang, and S
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical, `Canonical link on ${route}`).toContain(route);
 
+    const origin = new URL(canonical!).origin;
+    const routeWithoutLocale = route.replace(/^\/(?:ar|en)/, '');
+    const arHref = await page.locator('link[rel="alternate"][hreflang="ar"]').getAttribute('href');
+    const enHref = await page.locator('link[rel="alternate"][hreflang="en"]').getAttribute('href');
+    const defaultHref = await page.locator('link[rel="alternate"][hreflang="x-default"]').getAttribute('href');
+    expect(arHref).toBe(`${origin}/ar${routeWithoutLocale}`);
+    expect(enHref).toBe(`${origin}/en${routeWithoutLocale}`);
+    expect(defaultHref).toBe(`${origin}/ar${routeWithoutLocale}`);
+
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(description?.trim().length, `Meta description on ${route}`).toBeGreaterThan(30);
+    expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBeTruthy();
+    expect(await page.locator('meta[property="og:description"]').getAttribute('content')).toBeTruthy();
+    expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toContain('/images/alqaser/og-alqaser.jpg');
+    expect(await page.locator('meta[name="twitter:card"]').getAttribute('content')).toBe('summary_large_image');
+
+    const robotsContent = (await page.locator('meta[name="robots"]').getAttribute('content')) ?? '';
+    expect(robotsContent, `Preview noindex policy on ${route}`).toContain('noindex');
+    expect(robotsContent, `Preview nofollow policy on ${route}`).toContain('nofollow');
+
     // Force lazy images into the loading queue and wait for decode before checking integrity.
     const brokenImages = await page.evaluate(async () => {
       const images = Array.from(document.querySelectorAll('img'));
@@ -200,6 +220,76 @@ test('WCAG 2.2 AA automated audit passes across every Arabic and English public 
   }
 });
 
+
+
+test('preview sitemap and robots endpoints are correct and exclude draft-only pages', async ({ page }) => {
+  const [sitemapResponse, robotsResponse] = await Promise.all([
+    page.request.get('/sitemap.xml'),
+    page.request.get('/robots.txt'),
+  ]);
+
+  expect(sitemapResponse.status()).toBe(200);
+  expect(sitemapResponse.headers()['content-type']).toContain('application/xml');
+  const sitemapXml = await sitemapResponse.text();
+  expect(sitemapXml).toContain('<urlset');
+  expect(sitemapXml).toContain('/ar');
+  expect(sitemapXml).toContain('/en');
+  expect(sitemapXml).toContain('hreflang="ar"');
+  expect(sitemapXml).toContain('hreflang="en"');
+  expect(sitemapXml).not.toContain('/privacy');
+  expect(sitemapXml).not.toContain('<lastmod>');
+
+  expect(robotsResponse.status()).toBe(200);
+  const robotsText = await robotsResponse.text();
+  expect(robotsText).toContain('User-Agent: *');
+  expect(robotsText).toContain('Disallow: /');
+  expect(robotsText).not.toContain('Sitemap:');
+});
+
+test('homepage respects critical-image loading and client JavaScript budgets', async ({ page }) => {
+  const externalFontRequests: string[] = [];
+  page.on('request', (request) => {
+    const url = request.url();
+    if (/fonts\.(googleapis|gstatic)\.com/i.test(url)) externalFontRequests.push(url);
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar', { waitUntil: 'networkidle' });
+
+  const heroImage = page.locator('section[aria-labelledby="home-title"] img[data-photo-asset="focus"]');
+  await expect(heroImage).toHaveAttribute('fetchpriority', 'high');
+
+  const belowFoldStudyImage = page.locator('#student-first [data-photo-asset="hall"] img');
+  await expect(belowFoldStudyImage).toHaveAttribute('loading', 'lazy');
+
+  const measurements = await page.evaluate(() => {
+    const scripts = performance
+      .getEntriesByType('resource')
+      .filter((entry) =>
+        entry.name.includes('/_next/static/chunks/') &&
+        entry.name.endsWith('.js'),
+      ) as PerformanceResourceTiming[];
+    const lcpEntries = performance.getEntriesByType('largest-contentful-paint');
+    const lcp = lcpEntries.at(-1)?.startTime ?? null;
+
+    return {
+      javascriptChunkCount: scripts.length,
+      javascriptDecodedBytes: scripts.reduce((total, entry) => total + entry.decodedBodySize, 0),
+      lcpMs: lcp,
+    };
+  });
+
+  expect(measurements.javascriptChunkCount).toBeGreaterThan(0);
+  expect(measurements.javascriptDecodedBytes).toBeLessThan(1_500_000);
+  expect(measurements.lcpMs).not.toBeNull();
+  expect(measurements.lcpMs ?? Number.POSITIVE_INFINITY).toBeLessThan(5_000);
+  expect(externalFontRequests).toEqual([]);
+
+  test.info().annotations.push({
+    type: 'performance-budget',
+    description: JSON.stringify(measurements),
+  });
+});
 
 test('skip link moves keyboard focus to the main landmark in both locales', async ({ page }) => {
   for (const locale of ['ar', 'en'] as const) {
