@@ -4,7 +4,7 @@ All routes are served under `/[locale]` (`ar` default RTL, `en` LTR) using the N
 
 ## Homepage sequence
 
-Student-centred hero → student benefits and application journey → institutional story → services → published programmes → separate impact metrics → documentary gallery → published partner references → final student/contact call to action.
+Student-centred hero → student benefits and application journey → institutional story → services → published programmes → separate impact metrics → documentary gallery → published partner references → student FAQ → final student/contact call to action.
 
 ## Route inventory
 
@@ -20,7 +20,7 @@ Student-centred hero → student benefits and application journey → institutio
 | `/[locale]/news/[slug]` | Article detail | Article layout, metadata, sharing controls | Localized 404 for missing or unpublished records |
 | `/[locale]/join` | Applications | Form and transparent review/WhatsApp notice | No receipt or acceptance claim before a live backend exists |
 | `/[locale]/contact` | Contact | Location context, published channels, inquiry CTA | Previously published details; confirm opening hours before visiting |
-| `/[locale]/privacy` | Privacy information | Structured notice | Marked in preparation and kept noindex pending institutional approval |
+| `/[locale]/privacy` | Privacy information | Draft notice plus a clear explanation of the WhatsApp application handoff | Marked in preparation and kept noindex pending institutional approval; explains that the site does not currently store application details and the visitor must press Send in WhatsApp |
 | `/[locale]/[...notFound]` | Recovery | Branded localized recovery screen | Safe navigation back to useful content |
 
 ## Shared behaviour
@@ -28,6 +28,8 @@ Student-centred hero → student benefits and application journey → institutio
 - `/` redirects to `/ar`.
 - Language switching preserves equivalent routes where available.
 - All pages support RTL/LTR and logical CSS properties.
+- A keyboard-visible skip link targets the focusable main landmark on every locale route.
+- The homepage FAQ uses native `details`/`summary` disclosures with localized questions and answers.
 - Next.js Image serves optimized WebP media with stable aspect ratios and responsive `sizes`.
 - Motion is progressive enhancement and respects `prefers-reduced-motion`.
 - Registration uses the WhatsApp handoff until a verified backend endpoint is deployed.
