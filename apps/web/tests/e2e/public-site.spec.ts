@@ -187,8 +187,8 @@ test('no horizontal overflow across all 7 required viewports', async ({ page }) 
   }
 });
 
-test('WCAG 2.2 AA automated audit passes on core Arabic and English pages', async ({ page }) => {
-  for (const route of ['/ar', '/ar/about', '/ar/programs', '/ar/gallery', '/ar/partners', '/ar/join', '/ar/contact', '/en', '/en/gallery', '/en/partners', '/en/join']) {
+test('WCAG 2.2 AA automated audit passes across every Arabic and English public route', async ({ page }) => {
+  for (const route of PUBLIC_ROUTES) {
     await page.goto(route, { waitUntil: 'networkidle' });
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -197,6 +197,56 @@ test('WCAG 2.2 AA automated audit passes on core Arabic and English pages', asyn
       (v) => v.impact === 'serious' || v.impact === 'critical',
     );
     expect(serious, `Axe violations on ${route}: ${JSON.stringify(serious, null, 2)}`).toEqual([]);
+  }
+});
+
+
+test('skip link moves keyboard focus to the main landmark in both locales', async ({ page }) => {
+  for (const locale of ['ar', 'en'] as const) {
+    await page.goto(`/${locale}`);
+    const skipLink = page.locator('a[href="#main-content"]').first();
+    const main = page.locator('#main-content');
+
+    await expect(main).toHaveAttribute('tabindex', '-1');
+    await page.keyboard.press('Tab');
+    await expect(skipLink).toBeFocused();
+    await expect(skipLink).toBeVisible();
+    await page.keyboard.press('Enter');
+
+    await expect(page).toHaveURL(/#main-content$/);
+    await expect(main).toBeFocused();
+  }
+});
+
+test('student FAQ disclosures work with keyboard input in Arabic and English', async ({ page }) => {
+  for (const locale of ['ar', 'en'] as const) {
+    await page.goto(`/${locale}`);
+    const faqSection = page.locator('#student-faq');
+    await expect(faqSection).toBeVisible();
+
+    const firstItem = faqSection.locator('details').first();
+    const summary = firstItem.locator('summary');
+    await expect(firstItem).not.toHaveAttribute('open', '');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(firstItem).toHaveAttribute('open', '');
+    await expect(firstItem.locator('p')).toBeVisible();
+  }
+});
+
+test('privacy page explains the WhatsApp handoff without claiming website storage or receipt', async ({ page }) => {
+  for (const locale of ['ar', 'en'] as const) {
+    await page.goto(`/${locale}/privacy`);
+    const note = page.getByTestId('whatsapp-privacy-note');
+    await expect(note).toBeVisible();
+    await expect(note.getByRole('heading')).toBeVisible();
+    if (locale === 'ar') {
+      await expect(note).toContainText('لا تُحفظ تفاصيل الطلب داخل هذا الموقع حالياً');
+      await expect(note).toContainText('حتى تضغط بنفسك على «إرسال»');
+    } else {
+      await expect(note).toContainText('does not currently store the request details');
+      await expect(note).toContainText('until you press Send in WhatsApp');
+    }
   }
 });
 
