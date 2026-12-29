@@ -3,12 +3,15 @@ import Link from 'next/link';
 import { ArrowUpLeft, ArrowUpRight } from 'lucide-react';
 import type { Locale } from '@alqaser/contracts';
 import type { UiDictionary } from '@/content/ar/ui';
+import { getAssetIfAllowed } from '@/content/registry';
+import { pickText } from '@/content/types';
 import { localePath } from '@/lib/localization/routes';
 import { Container } from '@/components/layout/Container';
 
 export function HeroSection({
   locale,
   dict,
+  previewUnapproved,
 }: {
   locale: Locale;
   dict: UiDictionary;
@@ -16,17 +19,24 @@ export function HeroSection({
 }) {
   const ar = locale === 'ar';
   const ArrowIcon = ar ? ArrowUpLeft : ArrowUpRight;
+  const heroAsset = getAssetIfAllowed('focus', previewUnapproved);
 
   return (
     <section aria-labelledby="home-title" className="relative isolate overflow-hidden bg-[#101a4f] text-white">
-      <Image
-        src="/images/alqaser/focus.webp"
-        alt={ar ? 'طلاب يعملون على حواسيبهم في مساحة القصر' : 'Students working at computers inside Alqaser'}
-        fill
-        preload
-        sizes="100vw"
-        className="-z-20 object-cover object-center"
-      />
+      {heroAsset ? (
+        <Image
+          src={heroAsset.webpSrc}
+          alt={pickText(heroAsset.alt, locale)}
+          fill
+          preload
+          sizes="100vw"
+          data-photo-asset={heroAsset.id}
+          style={{ objectPosition: heroAsset.focalPoint ?? 'center center' }}
+          className="-z-20 object-cover"
+        />
+      ) : (
+        <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[#101a4f]" />
+      )}
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(16,26,79,.96)_0%,rgba(16,26,79,.86)_48%,rgba(16,26,79,.48)_100%)]"

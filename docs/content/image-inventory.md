@@ -12,3 +12,18 @@ All images below were supplied from the organization’s previously published we
 | PITA | `assets/source-media/pita.jpg` | `apps/web/public/images/alqaser/pita.webp` | Partners / documentation | Historical MOU graphic as published. |
 
 The optimizer is `apps/web/scripts/optimize-images.mjs`; it reads the source originals and writes responsive WebP derivatives.
+
+## Photography presentation metadata
+
+- `MEDIA_ASSETS` remains the source of truth for each public media path, intrinsic dimensions, localized alt text/caption, publication state, and optional `focalPoint`.
+- The `focus` image retains its existing `center 42%` hero crop. The `team` image retains `center top` from its established team framing. Other assets use the center unless a later visual review justifies a crop adjustment.
+- `MediaFrame` can render captions below the image or as a contrast-backed overlay with a localized category label; the overlay is used in the homepage's asymmetrical photo story.
+- The homepage story is built from the existing study, space, and training photographs. It does not add synthetic photography or invent new event context.
+
+## Adding a future photograph
+
+1. Place the original in `assets/source-media/` and create its optimized delivery derivative using `apps/web/scripts/optimize-images.mjs`.
+2. Add a typed record in `MEDIA_ASSETS` with source and delivery paths, intrinsic width/height, permission and approval status, localized alt text, and a concise factual caption.
+3. Add an optional `focalPoint` only after checking the crop at mobile and desktop sizes; otherwise leave it unset.
+4. Add the image to `GALLERY_ITEMS` with a truthful category and then include it in a page composition only where it adds distinct information.
+5. Add regression coverage for the image's localized alternative text, responsive frame, and category/caption treatment.

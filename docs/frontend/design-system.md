@@ -82,3 +82,14 @@ The public site uses a lightweight progressive-enhancement system built from CSS
 - If JavaScript or `IntersectionObserver` is unavailable, content stays visible rather than being left hidden.
 
 Motion is an enhancement only: it must not delay access to calls to action, conceal content from assistive technology, or add unnecessary movement to student-facing forms.
+
+## 8. Photography and visual storytelling
+
+- Institutional images are resolved from the typed media registry; page components must not duplicate public image paths or write new alt text when an approved localized description already exists.
+- The optional `focalPoint` metadata is a CSS object-position value for intentional cover crops. Keep it unset when no reliable focal point has been reviewed; `MediaFrame` falls back to the image center.
+- `MediaFrame` supports a caption below the image or a high-contrast bottom overlay, with an optional localized category label. Use overlay captions for editorial story compositions and below-image captions where the image needs more breathing room.
+- Build asymmetric compositions from the actual source ratios: give the lead student/study image visual priority and use supporting images for the space and training context. Keep mobile order linear and captions readable without hover.
+- Preserve the original pixels, embedded marks, aspect ratio, and meaning. Use object positioning and framing only; do not fabricate subjects, remove context, or present documentary material as a staged campaign photograph.
+- For future images, add the optimized derivative and a registry record, provide approved Arabic and English alt text/caption, specify dimensions and an optional reviewed focal point, then add a gallery entry. Do not publish an image by adding a bare path to a page component.
+- Keep `next/image` responsive `sizes` accurate, preload only the above-the-fold hero image, and avoid eager-loading gallery or below-the-fold assets.
+- Captions and category labels must remain visible on touch devices and with reduced motion enabled.

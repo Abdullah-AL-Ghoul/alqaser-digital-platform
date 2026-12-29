@@ -316,3 +316,21 @@ test('motion system honours reduced-motion preferences and keeps reveal content 
   );
   expect(drawerAnimation).toBe('none');
 });
+
+
+test('homepage documentary photo story uses registry-backed images and localized captions', async ({ page }) => {
+  await page.goto('/ar');
+
+  await expect(
+    page.locator('section[aria-labelledby="home-title"] img[data-photo-asset="focus"]'),
+  ).toBeVisible();
+
+  const story = page.locator('[data-photo-story="homepage"]');
+  for (const assetId of ['focus', 'hall', 'workshop']) {
+    await expect(story.locator(`figure[data-photo-asset="${assetId}"]`)).toBeVisible();
+  }
+
+  await expect(story.getByText('الدراسة', { exact: true })).toBeVisible();
+  await expect(story.getByText('المساحة', { exact: true })).toBeVisible();
+  await expect(story.getByText('التدريب', { exact: true })).toBeVisible();
+});

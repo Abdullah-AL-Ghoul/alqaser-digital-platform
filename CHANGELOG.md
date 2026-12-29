@@ -1,3 +1,19 @@
+## 2026-12-29 — Phase 4 photography and visual storytelling
+
+### Image system
+- Added optional per-asset focal-point metadata to the typed media registry, preserving the existing reviewed focus/team crops and using a centered fallback when no focal point is set.
+- Refactored the homepage hero and student-space image to resolve paths, alt text, and crop positions from the shared media registry.
+- Extended MediaFrame with overlay captions and localized category labels while retaining below-image captions and branded fallback modes.
+- Reworked the homepage image showcase into an asymmetric lead/supporting composition: student study, learning space, and practical training.
+- Preserved the original published image assets and their meaning; no synthetic image, event, or testimonial content was added.
+
+### Future media readiness
+- Documented a consistent path for adding optimized photos, localized descriptions, dimensions, focal points, and gallery entries.
+- Added Playwright coverage for the homepage photo story, the three registry-backed image assets, and localized photo labels.
+
+### Validation
+- Pending automated quality-gate run for this commit. Manual visual inspection remains outstanding because browser-based inspection is unavailable in the current session.
+
 # Changelog
 
 ## 2026-12-29 — Phase 3 motion system and micro-interactions

@@ -25,6 +25,8 @@ export interface MediaAssetRecord {
   width: number;
   height: number;
   aspectRatio: string;
+  /** Optional focal point for cover crops, e.g. center 42% or center top. */
+  focalPoint?: string;
   permissionStatus: ImagePermissionStatus;
   approvalStatus: ContentStatus;
   containsIdentifiablePeople: boolean;

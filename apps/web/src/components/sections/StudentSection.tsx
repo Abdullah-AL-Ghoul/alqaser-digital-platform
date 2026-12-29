@@ -9,6 +9,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { Locale } from '@alqaser/contracts';
+import { getAssetIfAllowed } from '@/content/registry';
+import { pickText } from '@/content/types';
 import { localePath } from '@/lib/localization/routes';
 import { Container } from '@/components/layout/Container';
 import { MotionReveal } from '@/components/feedback/MotionReveal';
@@ -75,6 +77,7 @@ const copy: Record<Locale, StudentCopy> = {
 export function StudentSection({ locale }: { locale: Locale }) {
   const c = copy[locale];
   const ArrowIcon = locale === 'ar' ? ArrowUpLeft : ArrowUpRight;
+  const hallAsset = getAssetIfAllowed('hall');
 
   return (
     <section id="student-first" aria-labelledby="student-first-title" className="relative overflow-hidden bg-[#fff8ea] py-20 sm:py-24 lg:py-28">
@@ -109,14 +112,22 @@ export function StudentSection({ locale }: { locale: Locale }) {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="relative isolate aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-[#101a4f]/10 bg-[#eceef2] shadow-[0_24px_60px_rgba(16,26,79,.13)] sm:rounded-[2.25rem]">
-              <Image
-                src="/images/alqaser/hall.webp"
-                alt={locale === 'ar' ? 'مساحة الدراسة داخل القصر' : 'Study space inside Alqaser'}
-                fill
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover object-center transition-transform duration-700 hover:scale-[1.025]"
-              />
+            <div
+              className="group relative isolate aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-[#101a4f]/10 bg-[#eceef2] shadow-[0_24px_60px_rgba(16,26,79,.13)] sm:rounded-[2.25rem]"
+              data-photo-asset={hallAsset?.id}
+            >
+              {hallAsset ? (
+                <Image
+                  src={hallAsset.webpSrc}
+                  alt={pickText(hallAsset.alt, locale)}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  style={{ objectPosition: hallAsset.focalPoint ?? 'center center' }}
+                  className="object-cover transition-transform duration-700 group-hover:scale-[1.025]"
+                />
+              ) : (
+                <div aria-hidden="true" className="absolute inset-0 bg-[#eceef2] alq-paper-grid" />
+              )}
               <div aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-[#101a4f]/75 via-transparent to-transparent" />
               <p className="absolute inset-x-5 bottom-5 font-display text-lg font-bold text-white sm:inset-x-8 sm:bottom-8 sm:text-2xl">
                 {c.photoCaption}
