@@ -188,7 +188,7 @@ test('no horizontal overflow across all 7 required viewports', async ({ page }) 
 });
 
 test('WCAG 2.2 AA automated audit passes on core Arabic and English pages', async ({ page }) => {
-  for (const route of ['/ar', '/ar/about', '/ar/programs', '/ar/join', '/ar/contact', '/en', '/en/join']) {
+  for (const route of ['/ar', '/ar/about', '/ar/programs', '/ar/gallery', '/ar/partners', '/ar/join', '/ar/contact', '/en', '/en/gallery', '/en/partners', '/en/join']) {
     await page.goto(route, { waitUntil: 'networkidle' });
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -225,4 +225,38 @@ test('student-first homepage keeps the seat request visible and explains the stu
     await expect(page.locator('#student-first').getByRole('heading', { level: 2 })).toBeVisible();
     await expect(page.locator('#student-first').getByRole('list').first()).toBeAttached();
   }
+});
+
+test('gallery filters expose pressed state and the RTL lightbox supports keyboard navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar/gallery');
+  const filters = page.getByRole('group', { name: 'تصفية صور المعرض حسب التصنيف' });
+  const all = filters.getByRole('button', { name: 'الكل' });
+  const training = filters.getByRole('button', { name: 'التدريب' });
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await training.click();
+  await expect(training).toHaveAttribute('aria-pressed', 'true');
+  await all.click();
+  await expect(page.getByText('صور معروضة: 5')).toBeVisible();
+  await page.getByRole('button', { name: /عرض الصورة بحجم كامل/ }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('صورة 1 من 5')).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await expect(dialog.getByText('صورة 2 من 5')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('partners page identifies historical published references without implying current activity', async ({ page }) => {
+  await page.goto('/en/partners');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('published materials');
+  await expect(page.getByText(/does not, by itself, confirm that any collaboration is currently active/i)).toBeVisible();
+  await expect(page.getByText('Published reference').first()).toBeVisible();
+});
+
+test('programme catalogue presents its result count and registration state clearly', async ({ page }) => {
+  await page.goto('/en/programs');
+  await expect(page.getByText('Programs shown: 1')).toBeVisible();
+  await expect(page.getByText('Registration currently closed').first()).toBeVisible();
 });
