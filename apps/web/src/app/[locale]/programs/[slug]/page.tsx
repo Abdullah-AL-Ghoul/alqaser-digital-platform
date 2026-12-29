@@ -210,10 +210,15 @@ export default async function ProgramDetailPage({
                 <dt className="text-xs font-semibold text-ink-muted">
                   {dict.programs.detailRegistration}
                 </dt>
-                <dd className="text-ink font-medium">
-                  {program.registrationOpen
-                    ? dict.programs.registrationOpen
-                    : dict.programs.registrationClosed}
+                <dd>
+                  <StatusBadge
+                    variant={program.registrationOpen ? 'success' : 'warning'}
+                    icon={program.registrationOpen ? 'check' : 'clock'}
+                  >
+                    {program.registrationOpen
+                      ? dict.programs.registrationOpen
+                      : dict.programs.registrationClosed}
+                  </StatusBadge>
                 </dd>
               </div>
             </dl>
