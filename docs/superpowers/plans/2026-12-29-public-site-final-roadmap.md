@@ -40,10 +40,10 @@
 - Consumes: `STATIC_SITEMAP_ROUTES`, `localePath`, `getVisiblePrograms()`, `getVisibleNews()`.
 - Produces: one sitemap row for each localized public URL, with locale alternates `ar` and `en`.
 
-- [ ] **Step 1: Add failing sitemap assertions to the existing Playwright endpoint test.** Assert that the XML has independent `<loc>` entries for `/ar/about`, `/en/about`, `/ar/programs/digital-presence`, and `/en/programs/digital-presence`; retain privacy and lastmod exclusions.
-- [ ] **Step 2: Run the focused unit/E2E checks and confirm the new assertions fail against the current sitemap.**
-- [ ] **Step 3: Change sitemap generation to add both Arabic and English rows for each static route, visible programme, and visible news item. Keep each row's alternate-language map symmetrical and keep priorities/change frequencies consistent by content type.**
-- [ ] **Step 4: Run the focused checks again and confirm they pass.**
+- [x] **Step 1: Add failing sitemap assertions to the existing Playwright endpoint test.** Assert that the XML has independent `<loc>` entries for `/ar/about`, `/en/about`, `/ar/programs/digital-presence`, and `/en/programs/digital-presence`; retain privacy and lastmod exclusions.
+- [x] **Step 2: Run the focused unit/E2E checks and confirm the new assertions fail against the current sitemap.**
+- [x] **Step 3: Change sitemap generation to add both Arabic and English rows for each static route, visible programme, and visible news item. Keep each row's alternate-language map symmetrical and keep priorities/change frequencies consistent by content type.**
+- [x] **Step 4: Run the focused checks again and confirm they pass.**
 
 ### Task 2: 404 indexing policy and route-matrix coverage
 
@@ -56,10 +56,10 @@
 - Consumes: Next.js metadata API and the existing `notFound()` route behavior.
 - Produces: a non-indexable localized 404 and explicit Arabic/English programme-detail coverage.
 
-- [ ] **Step 1: Add a failing Playwright assertion that the localized 404 has exactly one robots meta element containing noindex. Add both localized programme-detail routes to `PUBLIC_ROUTES`.**
-- [ ] **Step 2: Run the focused E2E test and confirm the robots assertion fails against the current response.**
-- [ ] **Step 3: Remove the duplicate robots declaration from the locale layout. Every valid page already receives robots policy through `buildPageMetadata`; Next.js supplies the noindex directive for a notFound response.**
-- [ ] **Step 4: Update the governance assertion to protect the centralized metadata policy, then run the 404 and full route sweep; confirm detail pages retain correct localized metadata and the 404 robots assertion passes.**
+- [x] **Step 1: Add a failing Playwright assertion that the localized 404 has exactly one robots meta element containing noindex. Add both localized programme-detail routes to `PUBLIC_ROUTES`.**
+- [x] **Step 2: Run the focused E2E test and confirm the robots assertion fails against the current response.**
+- [x] **Step 3: Remove the duplicate robots declaration from the locale layout. Every valid page already receives robots policy through `buildPageMetadata`; Next.js supplies the noindex directive for a notFound response.**
+- [x] **Step 4: Update the governance assertion to protect the centralized metadata policy, then run the 404 and full route sweep; confirm detail pages retain correct localized metadata and the 404 robots assertion passes.**
 
 ### Task 3: Semantic empty state, metric deduplication, and current copyright year
 
@@ -74,18 +74,31 @@
 - Consumes: existing `EmptyState`, `MetricRecord`, `pickText`, and footer dictionary format `{year}`.
 - Produces: opt-in empty-state heading level, localized label/unit de-duplication, and a dynamic footer year.
 
-- [ ] **Step 1: Add failing Playwright assertions for the News empty-state h2, a single exact label in the first metric card, and the current year in the footer.**
-- [ ] **Step 2: Run the focused E2E tests and confirm the new assertions fail against the existing presentation.**
-- [ ] **Step 3: Add an optional `titleAs?: 'h2' | 'h3'` prop to `EmptyState` with the current h3 as its default; pass h2 only from News. Render a metric unit only when its localized text differs from its label. Derive the footer year with `new Date().getFullYear()`.**
-- [ ] **Step 4: Run the focused E2E tests, then the complete unit, lint, typecheck, build, and browser suites.**
+- [x] **Step 1: Add failing Playwright assertions for the News empty-state h2, a single exact label in the first metric card, and the current year in the footer.**
+- [x] **Step 2: Run the focused E2E tests and confirm the new assertions fail against the existing presentation.**
+- [x] **Step 3: Add an optional `titleAs?: 'h2' | 'h3'` prop to `EmptyState` with the current h3 as its default; pass h2 only from News. Render a metric unit only when its localized text differs from its label. Derive the footer year with `new Date().getFullYear()`.**
+- [x] **Step 4: Run the focused E2E tests, then the complete unit, lint, typecheck, build, and browser suites.**
 
 ### Task 4: Final verification and review
 
 **Files:**
 - Review all changed files and the GitHub Actions quality report.
 
-- [ ] **Step 1: Verify the source diff is limited to the planned files and documentation.**
-- [ ] **Step 2: Confirm CI reports success for typecheck, lint, unit/governance, production build, bundle analysis, Playwright, and axe checks.**
-- [ ] **Step 3: Review the Preview deployment only; do not promote or merge it.**
-- [ ] **Step 4: Report the branch, commit, CI run, any unverified visual/manual items, and content dependencies that remain blocked on institutional input.**
+- [x] **Step 1: Verify the source diff is limited to the planned files and documentation.**
+- [x] **Step 2: Confirm CI reports success for typecheck, lint, unit/governance, production build, bundle analysis, Playwright, and axe checks.**
+- [x] **Step 3: Review the Preview deployment only; do not promote or merge it.**
+- [x] **Step 4: Report the branch, commit, CI run, any unverified visual/manual items, and content dependencies that remain blocked on institutional input.**
 
+
+
+## Execution Record
+
+**Status:** Complete  
+**Verified commit:** `160d562d64a18786a7b5a655f19807a7a04eec28`  
+**CI run:** [#61 — all checks passed](https://github.com/Abdullah-AL-Ghoul/alqaser-digital-platform/actions/runs/52608894131)  
+**Playwright:** 25 passed, 0 failed, no flaky retries.  
+**Preview:** Vercel deployment READY; access remains protected by Vercel SSO.  
+**Integration:** No merge, PR, or production promotion performed.  
+**Evidence bundle:** `alqaser-preview-qa-61.zip` (screenshots, Playwright report, Turbopack bundle analysis).
+
+All four tasks and sixteen implementation/verification steps in this plan are complete. The plan has no fifth task; the next phase must be separately scoped and approved.
