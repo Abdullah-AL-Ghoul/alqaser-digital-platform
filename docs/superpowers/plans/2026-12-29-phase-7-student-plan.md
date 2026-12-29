@@ -111,7 +111,7 @@
 - `AccountActivationForm` validates password and confirmation for presentation only. On submit it displays a demo completion acknowledgement such as `Demo only — no account was created`.
 - Do not send activation tokens/passwords over network, place secrets in query strings, set cookies, or persist the password.
 
-- [ ] **Step 1: Add failing tests** for valid/expired/invalid/used visual states, password mismatch, minimum UX validation, and absence of network/cookie/session side effects.
+- [ ] **Step 1: Add failing tests** for valid/expired/invalid/used visual states, required password fields, password mismatch, and absence of network/cookie/session side effects.
 - [ ] **Step 2: Run the targeted activation test**; expected: FAIL because the route does not exist.
 - [ ] **Step 3: Implement the noindex activation route** with a clear demo banner and query-controlled sample states only.
 - [ ] **Step 4: Implement password and confirmation fields** with accessible labels/errors; on submit, clear the password fields and show a non-account-creation demo acknowledgment.
