@@ -76,7 +76,7 @@ export default async function LocaleRootLayout({
   const siteSchema = buildWebSiteJsonLd(locale);
 
   return (
-    <html lang={locale} dir={dir}>
+    <html lang={locale} dir={dir} data-scroll-behavior="smooth">
       <body className="flex min-h-dvh flex-col bg-canvas text-ink">
         <script
           type="application/ld+json"

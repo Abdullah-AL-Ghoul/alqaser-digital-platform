@@ -210,19 +210,6 @@ html[lang='en'] h3 {
 
 /* Scroll reveal (progressive enhancement: content starts readable without JS) */
 @media (prefers-reduced-motion: no-preference) {
-  .alq-reveal[data-reveal='hidden'] {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-
-  .alq-reveal[data-reveal='visible'] {
-    opacity: 1;
-    transform: translateY(0);
-    transition-property: opacity, transform;
-    transition-duration: 360ms;
-    transition-timing-function: var(--alq-ease-out);
-  }
-
   .alq-hero-stagger {
     animation: alq-enter 380ms var(--alq-ease-out) both;
   }
@@ -345,17 +332,26 @@ html[lang='en'] h3 {
 }
 
 
-/* Progressive editorial reveal: content stays readable without JavaScript. */
-.alq-reveal[data-reveal='hidden'] {
-  opacity: 0;
-  transform: translateY(22px);
-  filter: blur(3px);
+/* Editorial reveal: animate only compositor-friendly properties. */
+@media (prefers-reduced-motion: no-preference) {
+  .alq-reveal[data-reveal='hidden'] {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  .alq-reveal[data-reveal='visible'] {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 420ms cubic-bezier(.2, 0, 0, 1), transform 460ms cubic-bezier(.2, 0, 0, 1);
+  }
 }
-.alq-reveal[data-reveal='visible'] {
-  opacity: 1;
-  transform: translateY(0);
-  filter: blur(0);
-  transition: opacity 650ms cubic-bezier(.2, 0, 0, 1), transform 750ms cubic-bezier(.2, 0, 0, 1), filter 650ms ease;
+@media (prefers-reduced-motion: reduce) {
+  .alq-reveal[data-reveal='hidden'],
+  .alq-reveal[data-reveal='visible'] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
+  }
 }
 
 /* Public launch visual refinement: documentary imagery, editorial depth, and brand-led detail. */
@@ -470,6 +466,6 @@ html[lang='en'] h3 {
   @keyframes alq-lamp { from { opacity: 0.15; box-shadow: none; } }
   @supports (animation-timeline: view()) {
     .alq-rise { animation: alq-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
-    @keyframes alq-rise { from { opacity: 0; translate: 0 32px; } }
+    @keyframes alq-rise { from { opacity: 0; translate: 0 20px; } }
   }
 }

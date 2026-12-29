@@ -48,9 +48,9 @@ export default async function HomePage({
       <HeroSection locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
       <StudentSection locale={locale} />
       <IntroSection locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
-      <MetricsSection locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
       <ServicesSection locale={locale} dict={dict} />
       <ProgramsPreviewSection locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
+      <MetricsSection locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
       <SpaceGallerySection locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
       <PartnersPreviewSection locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
       <FinalCtaSection locale={locale} dict={dict} />

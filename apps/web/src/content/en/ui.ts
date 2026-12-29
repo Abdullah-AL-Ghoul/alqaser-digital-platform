@@ -81,11 +81,11 @@ export const enDictionary: UiDictionary = {
     metaDescription:
       'Alqaser Educational Space in Gaza: quiet study environment, reliable power and internet, specialized training, and digital skills for university students and youth.',
     heroEyebrow: 'Alqaser Educational Space · Gaza, Palestine',
-    heroTitle: 'You Are Not Alone',
+    heroTitle: 'A space to keep your journey going.',
     heroSubtitle:
-      'A learning and community space in Gaza offering university students a quiet place to study, reliable electricity and internet, and practical training that opens pathways to work.',
-    heroPrimaryCta: 'Explore programs',
-    heroSecondaryCta: 'Apply now',
+      'Alqaser Educational Space in Gaza offers university students a quiet place to study, a seat, electricity and internet at no cost, alongside learning and development tracks.',
+    heroPrimaryCta: 'Request a seat',
+    heroSecondaryCta: 'Explore programs',
     heroImageCaption: 'Moments from Alqaser Educational Space',
     introEyebrow: 'About us',
     introHeadline: 'A place to keep learning, growing, and moving forward',

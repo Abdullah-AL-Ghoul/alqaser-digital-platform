@@ -211,3 +211,18 @@ test('published impact indicators stay visible as separate source figures', asyn
   // Never invent a total by summing indicators that measure different units.
   expect(homepageText).not.toMatch(/94,?640|49,?500/);
 });
+
+
+test('student-first homepage keeps the seat request visible and explains the student journey', async ({ page }) => {
+  for (const locale of ['ar', 'en'] as const) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
+
+    const requestLabel = locale === 'ar' ? 'اطلب مقعدك' : 'Request a seat';
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: requestLabel, exact: true }).first()).toBeVisible();
+    await expect(page.locator('#student-first')).toBeVisible();
+    await expect(page.locator('#student-first').getByRole('heading', { level: 2 })).toBeVisible();
+    await expect(page.locator('#student-first').getByRole('list').first()).toBeAttached();
+  }
+});
