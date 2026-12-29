@@ -1,3 +1,23 @@
+## 2026-12-29 — Final roadmap refinement and verification
+
+### SEO and route correctness
+- Added independent Arabic and English sitemap entries for static routes and visible programme/news records, retaining reciprocal hreflang alternates and excluding the draft privacy page.
+- Removed the inherited duplicate robots declaration from the locale layout; the localized 404 now emits one framework-managed `noindex` directive.
+- Added both localized programme detail routes to the production-build browser route sweep.
+
+### Content presentation and accessibility
+- Made the shared empty-state heading level configurable; the News empty state now uses a section-level `h2` while other uses retain the default `h3`.
+- Suppressed the repeated metric unit when it matches the metric label, without altering the source registry.
+- Made the footer copyright year derive from the current runtime year.
+- Expanded E2E coverage for sitemap locale entries, 404 robots metadata, heading hierarchy, metric de-duplication, current year, and mobile drawer focus/close behavior.
+
+### Final verification
+- GitHub Actions run #61 passed: TypeScript, ESLint, unit/governance tests, production build, Turbopack analysis, Chromium, and Playwright.
+- Playwright report: 25 passed, 0 failed, no flaky retries.
+- Responsive screenshots were retained for Arabic and English homepage desktop/mobile plus key Arabic page routes.
+- Preview deployment reached READY. Public visual access remains gated by Vercel SSO; no SSO, production, release-branch, or `main` settings were changed.
+- This refinement branch remains isolated; no merge or production promotion was performed.
+
 ## 2026-12-29 — Phase 6 performance and technical SEO
 
 ### Performance engineering
