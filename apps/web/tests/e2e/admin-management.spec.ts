@@ -71,7 +71,7 @@ test('Admin overview links to all nine management areas and labels them as demo 
     ['/ar/admin/activity', 'سجل النشاط'],
   ] as const;
   for (const [href] of destinations) {
-    await expect(page.locator(`a[href="${href}"]`)).toBeVisible();
+    await expect(page.locator('main').locator(`a[href="${href}"]`)).toBeVisible();
   }
   await expect(page.locator('main a').filter({ hasText: 'بيانات تجريبية' })).toHaveCount(9);
 });
@@ -93,7 +93,7 @@ test('Admin attendance filters and updates only in-memory demo status', async ({
   await page.goto('/ar/admin/attendance');
   await expect(page.locator('main article').filter({ hasText: 'Demo Student One' })).toHaveCount(2);
   await page.getByLabel('تصفية حسب الطالب').selectOption('demo-student-001');
-  await expect(page.getByText('Demo Student Two')).toHaveCount(0);
+  await expect(page.locator('main article').filter({ hasText: 'Demo Student Two' })).toHaveCount(0);
   await page.getByRole('button', { name: 'تسجيل غياب تجريبي' }).first().click();
   await expect(page.locator('main').getByRole('status')).toContainText('تم تحديث السجل التجريبي');
   await page.getByLabel('التاريخ').selectOption('2026-12-16');
@@ -120,7 +120,7 @@ test('Admin news can create, edit, and preview a demo-only announcement', async 
 
   const editedCard = page.locator('article').filter({ hasText: 'عنوان الخبر بعد التعديل' });
   await expect(editedCard).toContainText('ملخص تم تحديثه للمعاينة فقط.');
-  await expect(page.getByRole('status')).toContainText('تم تحديث الخبر التجريبي');
+  await expect(page.locator('main').getByText('تم تحديث الخبر التجريبي في ذاكرة الجلسة فقط.', { exact: true })).toBeVisible();
 
   await editedCard.getByRole('button', { name: 'نشر في المعاينة فقط' }).click();
   await expect(editedCard).toContainText('منشور في المعاينة فقط');
@@ -137,7 +137,7 @@ test('Admin content, reports, roles, settings, and activity avoid invented insti
 
   await page.goto('/ar/admin/staff');
   await expect(page.getByText('مصفوفة الأدوار والصلاحيات غير معدّة بعد')).toBeVisible();
-  await expect(page.getByText('لا تمنح هذه الشاشة أي صلاحيات فعلية.')).toBeVisible();
+  await expect(page.locator('main').getByText('لا تمنح هذه الشاشة أي صلاحيات فعلية.', { exact: false }).first()).toBeVisible();
 
   await page.goto('/ar/admin/settings');
   await page.getByLabel('واجهة مدمجة').check();

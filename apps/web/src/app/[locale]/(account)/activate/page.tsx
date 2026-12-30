@@ -34,7 +34,7 @@ export default async function ActivateAccountPage({
       />
       <ActivationStatePanel state={state} dict={dict} />
       {state === 'valid' && <AccountActivationForm dict={dict} />}
-      <Link href={`/${rawLocale}/student`} className="inline-flex min-h-11 items-center rounded-lg border border-line-strong px-4 py-2 text-sm font-semibold text-ink hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+      <Link prefetch={false} href={`/${rawLocale}/student`} className="inline-flex min-h-11 items-center rounded-lg border border-line-strong px-4 py-2 text-sm font-semibold text-ink hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
         {dict.platform.activationBackStudent}
       </Link>
     </div>
