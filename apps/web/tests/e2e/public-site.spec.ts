@@ -195,6 +195,55 @@ test('application form validates and hands off to WhatsApp when the backend is n
   expect(message).toContain('اختبار تسليم الطلب عبر واتساب.');
 });
 
+test('applicant email is required and validated in Arabic and English', async ({ page }) => {
+  const locales = [
+    {
+      locale: 'ar',
+      emailLabel: 'البريد الإلكتروني',
+      emailRequired: 'البريد الإلكتروني مطلوب.',
+      emailInvalid: 'أدخل عنوان بريد إلكتروني صحيحاً.',
+      submitLabel: 'أرسل عبر واتساب',
+    },
+    {
+      locale: 'en',
+      emailLabel: 'Email address',
+      emailRequired: 'Email address is required.',
+      emailInvalid: 'Enter a valid email address.',
+      submitLabel: 'Send via WhatsApp',
+    },
+  ] as const;
+
+  for (const item of locales) {
+    await page.goto(`/${item.locale}/join`);
+
+    const email = page.getByLabel(item.emailLabel, { exact: true });
+    const submit = page.getByRole('button', { name: item.submitLabel, exact: true });
+
+    await expect(email).toBeVisible();
+    await expect(email).toHaveAttribute('type', 'email');
+    await expect(email).toHaveAttribute('required', '');
+
+    await submit.click();
+    await expect(page.getByText(item.emailRequired, { exact: true })).toBeVisible();
+
+    await email.fill('   ');
+    await submit.click();
+    await expect(page.getByText(item.emailInvalid, { exact: true })).toBeVisible();
+
+    await email.fill('not-an-email');
+    await submit.click();
+    await expect(page.getByText(item.emailInvalid, { exact: true })).toBeVisible();
+
+    await email.fill('applicant@example.invalid');
+    await submit.click();
+    await expect(page.getByText(item.emailInvalid, { exact: true })).toHaveCount(0);
+    await expect(page.getByText(
+      item.locale === 'ar' ? 'الاسم الكامل مطلوب.' : 'Full name is required.',
+      { exact: true },
+    )).toBeVisible();
+  }
+});
+
 test('404 page renders localized branded recovery UI', async ({ page }) => {
   const res = await page.goto('/ar/does-not-exist-check');
   expect(res?.status()).toBe(404);
