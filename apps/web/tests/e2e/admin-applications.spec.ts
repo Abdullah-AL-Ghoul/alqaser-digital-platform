@@ -120,3 +120,66 @@ test('application approval updates only demo state and opens a not-sent email pr
 
   expect(sentRequests).toEqual([]);
 });
+
+
+test('partner inquiries remain distinct from student registration requests @demo', async ({ page }) => {
+  await page.goto('/ar/join');
+  await page.getByRole('radio', { name: /طلب شراكة أو تعاون/ }).check();
+  await page.getByLabel(/الاسم الكامل/).fill('Demo Partner Inquiry');
+  await page.getByLabel(/البريد الإلكتروني/).fill('partner@example.invalid');
+  await page.getByLabel(/رقم الجوال/).fill('+970591234567');
+  await page.getByLabel(/تفاصيل الطلب/).fill('Synthetic partnership inquiry for the demo flow.');
+  await page.locator('#privacyAcknowledged').check();
+  await page.getByRole('button', { name: 'إرسال الطلب', exact: true }).click();
+
+  await expect(page.getByText('DEMO-APP-0001', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }).click();
+
+  const partnerCard = page.locator('main article').filter({ hasText: 'Demo Partner Inquiry' });
+  await expect(partnerCard).toContainText('طلب شراكة أو تعاون');
+  await expect(partnerCard).not.toContainText('طلب التحاق طالب');
+  await expect(partnerCard).toContainText('partner@example.invalid');
+});
+
+test('Admin rejection changes only the demo status and does not show an acceptance email @demo', async ({ page }) => {
+  await page.goto('/ar/join');
+  await page.getByLabel(/الاسم الكامل/).fill('Demo Rejected Applicant');
+  await page.getByLabel(/البريد الإلكتروني/).fill('rejected@example.invalid');
+  await page.getByLabel(/رقم الجوال/).fill('+970591234567');
+  await page.getByLabel(/تفاصيل الطلب/).fill('Synthetic request for rejection-state verification.');
+  await page.locator('#privacyAcknowledged').check();
+  await page.getByRole('button', { name: 'إرسال الطلب', exact: true }).click();
+
+  await page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }).click();
+  await page.getByRole('link', { name: 'عرض التفاصيل' }).click();
+  await page.getByRole('button', { name: 'رفض الطلب' }).click();
+  await expect(page.getByRole('heading', { name: 'تأكيد القرار' })).toBeVisible();
+  await page.getByRole('button', { name: 'تأكيد القرار' }).click();
+
+  await expect(page.getByText('مرفوض تجريبياً')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'معاينة رسالة القبول' })).toHaveCount(0);
+});
+
+test('demo application data resets after a full reload instead of persisting in browser storage @demo', async ({ page }) => {
+  await page.goto('/ar/join');
+  await page.getByLabel(/الاسم الكامل/).fill('Demo Reload Applicant');
+  await page.getByLabel(/البريد الإلكتروني/).fill('reload@example.invalid');
+  await page.getByLabel(/رقم الجوال/).fill('+970591234567');
+  await page.getByLabel(/تفاصيل الطلب/).fill('Synthetic request used to verify memory-only behavior.');
+  await page.locator('#privacyAcknowledged').check();
+  await page.getByRole('button', { name: 'إرسال الطلب', exact: true }).click();
+  await expect(page.getByText('DEMO-APP-0001', { exact: true })).toBeVisible();
+
+  await page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }).click();
+  await expect(page.getByText('Demo Reload Applicant')).toBeVisible();
+  await page.reload();
+
+  await expect(page.getByRole('heading', { name: 'لا توجد طلبات حالياً' })).toBeVisible();
+  await expect(page.getByText('Demo Reload Applicant')).toHaveCount(0);
+  const storage = await page.evaluate(() => ({
+    local: Object.keys(localStorage),
+    session: Object.keys(sessionStorage),
+  }));
+  expect(storage.local).toEqual([]);
+  expect(storage.session).toEqual([]);
+});
