@@ -2,10 +2,10 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 async function readDemoReference(page: Page): Promise<string> {
-  const referenceText = page.getByText(/DEMO-APP-\\d{4}/).first();
+  const referenceText = page.getByText(/DEMO-APP-[0-9]{4}/).first();
   await expect(referenceText).toBeVisible();
   const text = await referenceText.textContent();
-  const reference = text?.match(/DEMO-APP-\\d{4}/)?.[0];
+  const reference = text?.match(/DEMO-APP-[0-9]{4}/)?.[0];
   if (!reference) {
     throw new Error('The demo receipt did not expose an application reference.');
   }
