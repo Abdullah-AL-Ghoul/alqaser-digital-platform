@@ -28,6 +28,7 @@ import { cn } from '@/lib/utils/cn';
 
 interface FormErrors {
   fullName?: string;
+  email?: string;
   phone?: string;
   details?: string;
   privacyAcknowledged?: string;
@@ -51,6 +52,7 @@ export function ApplicationFormClient({
   const mode = getApplicationSubmissionMode();
   const [type, setType] = React.useState<ApplicationRequestType>(initialType);
   const [fullName, setFullName] = React.useState('');
+  const [email, setEmail] = React.useState('');
   const [phone, setPhone] = React.useState('');
   const [details, setDetails] = React.useState('');
   const [programSlug, setProgramSlug] = React.useState(initialProgramSlug ?? '');
@@ -73,6 +75,11 @@ export function ApplicationFormClient({
           .min(1, dict.join.errors.fullNameRequired)
           .min(APPLICATION_VALIDATION.fullNameMin, dict.join.errors.fullNameShort)
           .max(APPLICATION_VALIDATION.fullNameMax, dict.join.errors.fullNameLong),
+        email: z
+          .string()
+          .trim()
+          .min(1, dict.join.errors.emailRequired)
+          .email(dict.join.errors.emailInvalid),
         phone: z
           .string()
           .trim()
@@ -92,6 +99,7 @@ export function ApplicationFormClient({
   const validate = (): boolean => {
     const parsed = schema.safeParse({
       fullName,
+      email,
       phone,
       details,
       privacyAcknowledged,
@@ -139,6 +147,7 @@ export function ApplicationFormClient({
       const res = await submitApplicationRequest({
         type,
         fullName: fullName.trim(),
+        email: email.trim(),
         phone: phone.trim(),
         details: details.trim(),
         ...(type === 'student' && programSlug ? { programSlug } : {}),
@@ -177,6 +186,7 @@ export function ApplicationFormClient({
   const handleReset = () => {
     setReceipt(null);
     setFullName('');
+    setEmail('');
     setPhone('');
     setDetails('');
     setPrivacyAcknowledged(false);
@@ -342,6 +352,31 @@ export function ApplicationFormClient({
               onChange={(e) => {
                 setFullName(e.target.value);
                 if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
+              }}
+            />
+          )}
+        </FormField>
+
+        <FormField
+          id="email"
+          label={dict.join.emailLabel}
+          required
+          hint={dict.join.emailHint}
+          error={errors.email}
+        >
+          {(props) => (
+            <TextInput
+              {...props}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              dir="ltr"
+              value={email}
+              placeholder={dict.join.emailPlaceholder}
+              hasError={Boolean(errors.email)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
               }}
             />
           )}

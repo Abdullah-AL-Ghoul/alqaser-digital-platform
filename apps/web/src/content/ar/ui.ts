@@ -306,6 +306,9 @@ export const arDictionary = {
     fullNameLabel: 'الاسم الكامل',
     fullNamePlaceholder: 'أدخل اسمك الثلاثي أو الرباعي',
     fullNameHint: 'بين 3 و80 حرفاً.',
+    emailLabel: 'البريد الإلكتروني',
+    emailPlaceholder: 'name@example.com',
+    emailHint: 'سنستخدم هذا البريد للتواصل بشأن حالة طلبك ونتيجة المراجعة.',
     phoneLabel: 'رقم الجوال',
     phonePlaceholder: '+970590000000',
     phoneHint: 'من 9 إلى 15 رقماً، مع إمكانية البدء بعلامة +.',
@@ -319,9 +322,9 @@ export const arDictionary = {
     privacyLinkText: 'الاطّلاع على مسودة معلومات الخصوصية',
     submitButton: 'إرسال الطلب',
     submittingButton: 'جارٍ إرسال الطلب…',
-    apiUnconfiguredTitle: 'التسجيل عبر واتساب',
+    apiUnconfiguredTitle: 'خدمة التسجيل الإلكتروني غير متاحة حالياً',
     apiUnconfiguredBody:
-      'عند الإرسال يُفتح واتساب برسالة جاهزة تحتوي بياناتك. لا يصلنا الطلب حتى تضغط «إرسال» داخل واتساب.',
+      'لم تُربط خدمة إرسال الطلبات بعد. لن تُرسل بياناتك أو تُسجّل عند الإرسال حالياً. يمكنك العودة لاحقاً بعد تفعيل الخدمة.',
     apiDevMockTitle: 'وضع المحاكاة التطويرية مفعّل (Dev Mock فقط)',
     apiDevMockBody:
       'الطلبات المرسلة في هذا الوضع التطويري لا تُحفظ في قاعدة بيانات حقيقية. يُعطَّل هذا الوضع تلقائياً في بيئة الإنتاج.',
@@ -334,6 +337,8 @@ export const arDictionary = {
     submitAnother: 'إرسال طلب آخر',
     errors: {
       fullNameRequired: 'الاسم الكامل مطلوب.',
+      emailRequired: 'البريد الإلكتروني مطلوب.',
+      emailInvalid: 'أدخل عنوان بريد إلكتروني صحيحاً.',
       fullNameShort: 'الاسم الكامل لا يقل عن 3 أحرف.',
       fullNameLong: 'الاسم الكامل لا يتجاوز 80 حرفاً.',
       phoneRequired: 'رقم الجوال مطلوب.',

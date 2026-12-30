@@ -228,7 +228,7 @@ test('applicant email is required and validated in Arabic and English', async ({
 
     await email.fill('   ');
     await submit.click();
-    await expect(page.getByText(item.emailInvalid, { exact: true })).toBeVisible();
+    await expect(page.getByText(item.emailRequired, { exact: true })).toBeVisible();
 
     await email.fill('not-an-email');
     await submit.click();

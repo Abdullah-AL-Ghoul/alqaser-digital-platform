@@ -312,6 +312,9 @@ export const enDictionary: UiDictionary = {
     fullNameLabel: 'Full name',
     fullNamePlaceholder: 'Enter your full name',
     fullNameHint: 'Between 3 and 80 characters.',
+    emailLabel: 'Email address',
+    emailPlaceholder: 'name@example.com',
+    emailHint: 'We will use this address for updates about your request and its review outcome.',
     phoneLabel: 'Phone number',
     phonePlaceholder: '+970590000000',
     phoneHint: '9 to 15 digits, optionally prefixed with +.',
@@ -325,9 +328,9 @@ export const enDictionary: UiDictionary = {
     privacyLinkText: 'Read draft privacy information',
     submitButton: 'Submit request',
     submittingButton: 'Submitting request…',
-    apiUnconfiguredTitle: 'Apply via WhatsApp',
+    apiUnconfiguredTitle: 'Online registration is not available yet',
     apiUnconfiguredBody:
-      'Submitting opens WhatsApp with a prepared message containing your details. We only receive it after you press Send in WhatsApp.',
+      'The application submission service is not connected yet. Your details will not be sent or submitted at this time. Please return after the service is enabled.',
     apiDevMockTitle: 'Development mock adapter active (Dev Mock only)',
     apiDevMockBody:
       'Submissions in this development mode are not persisted to any live database. This mode is disabled automatically in production.',
@@ -340,6 +343,8 @@ export const enDictionary: UiDictionary = {
     submitAnother: 'Submit another request',
     errors: {
       fullNameRequired: 'Full name is required.',
+      emailRequired: 'Email address is required.',
+      emailInvalid: 'Enter a valid email address.',
       fullNameShort: 'Full name must be at least 3 characters.',
       fullNameLong: 'Full name must not exceed 80 characters.',
       phoneRequired: 'Phone number is required.',
