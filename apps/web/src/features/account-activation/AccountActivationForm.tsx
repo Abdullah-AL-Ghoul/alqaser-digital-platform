@@ -20,10 +20,6 @@ export function AccountActivationForm({ dict }: { dict: UiDictionary }) {
       setPasswordError(dict.platform.activationPasswordRequired);
       return;
     }
-    if (password.length < 10) {
-      setPasswordError(dict.platform.activationPasswordShort);
-      return;
-    }
     if (password !== confirmation) {
       setConfirmationError(dict.platform.activationPasswordMismatch);
       return;

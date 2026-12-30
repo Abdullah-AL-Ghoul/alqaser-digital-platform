@@ -140,5 +140,5 @@
 - GitHub Actions run [#148](https://github.com/Abdullah-AL-Ghoul/alqaser-digital-platform/actions/runs/52743166400) passed TypeScript, ESLint, unit/governance tests, production build, bundle analysis, 51 standard browser E2E tests, 6 demo browser E2E tests, and QA artifact upload.
 - Verified student scope is limited to profile, attendance/absence, and latest news; no LMS surfaces are included.
 - Verified the profile contains only one synthetic student, attendance displays present/absent states without invented policy scores, and published news is visibly marked demo-only.
-- Verified activation sample states and local password confirmation/validation; no token validation, account creation, password persistence, or network submission occurs.
+- Verified activation sample states and local required-field/password-match checks without inventing a length policy; no token validation, account creation, password persistence, or network submission occurs. Real password policy remains for the deferred account service.
 - **Remaining test coverage:** the profile/attendance UI includes an empty-attendance branch and the news feed includes an empty-feed branch, but browser-level assertions for those two empty states are not yet present. Their implementation is visible in `StudentViews.tsx`; the related plan checkboxes remain intentionally open.
