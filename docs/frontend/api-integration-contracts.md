@@ -19,7 +19,7 @@
 
 | Method & Path | Status in Repo | Frontend Adapter / Dependency | Notes |
 |---|---|---|---|
-| `POST /api/v1/public/registration-requests` | **Not implemented** (backend dependency) | `apps/web/src/lib/api/applicationsApi.ts` | Requires `Idempotency-Key` header, rate limiting, server-side Zod/DTO validation (`name: 3..80`, `phone: /^\+?\d{9,15}$/`, `details: <=600`, `privacyAcknowledged: true`). Returns `201 Created` with `{ data: { id, referenceCode, status: "PENDING", submittedAt }, meta: { requestId } }`. |
+| `POST /api/v1/public/registration-requests` | **Not implemented** (backend dependency) | `apps/web/src/lib/api/applicationsApi.ts` | Requires `Idempotency-Key` header, rate limiting, server-side Zod/DTO validation (`name: 3..80`, required applicant `email` with server-side email validation, `phone: /^\+?\d{9,15}$/`, `details: <=600`, `privacyAcknowledged: true`). Returns `201 Created` with `{ data: { id, referenceCode, status: "PENDING", submittedAt }, meta: { requestId } }`. |
 | `GET /api/v1/public/programs` | **Not implemented** | `packages/contracts/src/content.ts` | Returns published & approved programs only (`FR-PUB-002`). |
 | `GET /api/v1/public/programs/:slug` | **Not implemented** | `ProgramSummaryDto` | Returns `404` for drafts/archived items. |
 | `GET /api/v1/public/news` | **Not implemented** | `NewsPostSummaryDto` | Paginated (`?page=1&limit=20`). |
@@ -27,14 +27,14 @@
 | `GET /api/v1/public/content/:slug` | **Not implemented** | CMS pages (`privacy`, `about`) | Published locale translations only. |
 
 ### Production Safety Behavior for `POST /api/v1/public/registration-requests`
-- When `NEXT_PUBLIC_API_BASE_URL` is unset and demo mode is disabled, submitting a valid form throws `ApiClientError(503, 'ENDPOINT_UNAVAILABLE', ...)`, stays on the website, and displays a localized unavailable state. No WhatsApp handoff, browser-storage fallback, or fake receipt is used.
+- Until Task 3 removes the legacy WhatsApp fallback, an unconfigured valid submission still follows that existing handoff. The approved end state for this frontend phase is a localized unavailable state, with no WhatsApp handoff, browser-storage fallback, or fake receipt; Task 3 implements that behavior.
 - When `NEXT_PUBLIC_ENABLE_DEV_MOCK_API=true` in local development or an explicitly opted-in Vercel Preview environment, the frontend may create a synthetic in-memory request and show a clearly labelled demo receipt. These records reset on reload and must never contain real applicant information.
 - Vercel Production is fail-closed even when the public demo flag is accidentally set to `true`.
 - The applicant email is part of the future API contract. It will be the destination for the backend-managed acceptance email after administrative approval. Email delivery, retries, and activation-token issuance are not implemented in this frontend-only phase.
 
 ## 3. Required Applicant Email & Future Acceptance Notification
 
-- `CreateRegistrationRequestDto.email` is required and validated by the website form before submission.
+- `CreateRegistrationRequestDto.email` is required and validated by the website form before submission. The client and future API contract both require email validation.
 - The supplied email is the future notification destination after an administrator approves a student application.
 - The future backend is responsible for sending an acceptance email containing a secure, single-use, time-limited activation link. It must never send a preset/default password.
 - The frontend phase may display a localized acceptance-email preview labelled **not sent**. It does not connect an email provider or claim that a message was delivered.

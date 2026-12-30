@@ -176,6 +176,7 @@ test('application form validates and hands off to WhatsApp when the backend is n
   await expect(page.getByText('يرجى تأكيد الإقرار قبل إرسال الطلب.')).toBeVisible();
 
   await page.getByLabel(/الاسم الكامل/).fill('أحمد محمود');
+  await page.getByLabel(/البريد الإلكتروني/).fill('applicant@example.invalid');
   await page.getByLabel(/رقم الجوال/).fill('+970591234567');
   await page.getByLabel(/تفاصيل الطلب/).fill('اختبار تسليم الطلب عبر واتساب.');
   await page.locator('#privacyAcknowledged').check();
