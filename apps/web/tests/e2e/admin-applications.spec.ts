@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test('localized Admin applications route renders an honest empty inbox', async ({ page }) => {
   for (const item of [
@@ -31,6 +32,20 @@ test('localized Admin applications route renders an honest empty inbox', async (
     const robots = (await page.locator('meta[name="robots"]').getAttribute('content')) ?? '';
     expect(robots).toContain('noindex');
     expect(robots).toContain('nofollow');
+    const audit = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      audit.violations.filter((item) => item.impact === 'serious' || item.impact === 'critical'),
+      `Serious/critical accessibility violations on /${item.locale}/admin/applications`,
+    ).toEqual([]);
+    for (const width of [390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > window.innerWidth + 1,
+      );
+      expect(overflow, `Horizontal overflow at ${width}px for ${item.locale}`).toBe(false);
+    }
   }
 });
 
@@ -81,6 +96,11 @@ test('application approval updates only demo state and opens a not-sent email pr
 
   await expect(page.getByRole('heading', { name: 'تفاصيل الطلب' })).toBeVisible();
   await page.getByText('approved@example.invalid').waitFor();
+  await page.getByRole('button', { name: 'طلب معلومات إضافية' }).click();
+  await expect(page.getByRole('heading', { name: 'تأكيد القرار' })).toBeVisible();
+  await page.getByRole('button', { name: 'تأكيد القرار' }).click();
+  await expect(page.getByText('بحاجة إلى معلومات')).toBeVisible();
+
   await page.getByRole('button', { name: 'قبول الطلب' }).click();
   await expect(page.getByRole('heading', { name: 'تأكيد القرار' })).toBeVisible();
   await page.getByRole('button', { name: 'تأكيد القرار' }).click();

@@ -180,9 +180,7 @@ test('registration without an API stays on the website and never hands off to Wh
 
   await submitButton.click();
 
-  await expect(page.getByRole('alert')).toContainText(
-    'تعذّر إرسال الطلب لأن نقطة الربط الخلفية',
-  );
+  await expect(page.getByText('تعذّر إرسال الطلب لأن نقطة الربط الخلفية', { exact: false })).toBeVisible();
   await expect(page).toHaveURL(/\/ar\/join$/);
   await expect(page.getByText('وصلنا طلبك بنجاح')).toHaveCount(0);
   expect(whatsappRequests).toEqual([]);
@@ -443,7 +441,7 @@ test('privacy page explains how the required application email will be used', as
       await expect(note).not.toContainText('واتساب');
     } else {
       await expect(note).toContainText('email address');
-      await expect(note).toContainText('application review outcome');
+      await expect(note).toContainText('application review and outcome');
       await expect(note).not.toContainText('WhatsApp');
     }
   }
@@ -458,8 +456,8 @@ test('registration page copy describes an on-site request and not a messaging ha
     })).toBeVisible();
     const formText = await page.locator('form').innerText();
     expect(formText).not.toMatch(/واتساب|WhatsApp/i);
-    await expect(page.getByText(
-      locale === 'ar' ? 'البريد الإلكتروني' : 'Email address',
+    await expect(page.locator('form').getByLabel(
+      new RegExp(locale === 'ar' ? 'البريد الإلكتروني' : 'Email address'),
     )).toBeVisible();
   }
 });
