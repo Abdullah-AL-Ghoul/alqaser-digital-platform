@@ -1,20 +1,19 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CalendarDays, Newspaper } from 'lucide-react';
+import { AtSign, CalendarDays, MessageCircle, Newspaper } from 'lucide-react';
 import { isLocale } from '@/lib/localization/locales';
 import { getDictionary } from '@/lib/localization/getDictionary';
 import { formatDate } from '@/lib/localization/formatters';
 import { isPreviewUnapprovedEnabled } from '@/lib/config/env';
-import { getVisibleNews } from '@/content/registry';
+import { getVisibleContacts, getVisibleNews } from '@/content/registry';
 import { pickText } from '@/content/types';
 import { localePath } from '@/lib/localization/routes';
 import { buildPageMetadata } from '@/lib/seo/metadata';
 import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
-import { SectionHeading } from '@/components/typography/SectionHeading';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { EditorialPageHeader } from '@/components/layout/EditorialPageHeader';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { LinkButton } from '@/components/buttons/Button';
 import { StatusBadge } from '@/components/brand/StatusBadge';
@@ -43,8 +42,13 @@ export default async function NewsPage({
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale;
+  const ar = locale === 'ar';
   const dict = getDictionary(locale);
-  const posts = getVisibleNews(isPreviewUnapprovedEnabled());
+  const previewUnapproved = isPreviewUnapprovedEnabled();
+  const posts = getVisibleNews(previewUnapproved);
+  const socialChannels = getVisibleContacts(previewUnapproved).filter(
+    (c) => (c.id === 'whatsapp' || c.id === 'instagram') && Boolean(c.href),
+  );
 
   const breadcrumbSchema = buildBreadcrumbJsonLd([
     { name: dict.nav.home, path: localePath(locale, 'home') },
@@ -57,39 +61,48 @@ export default async function NewsPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <Section surface="canvas" spacing="compact" className="border-b border-line alq-paper-grid">
-        <Container size="wide" className="space-y-6">
-          <Breadcrumbs
-            locale={locale}
-            ariaLabel={dict.common.breadcrumbAria}
-            items={[
-              { label: dict.nav.home, href: localePath(locale, 'home') },
-              { label: dict.nav.news },
-            ]}
-          />
-          <SectionHeading
-            as="h1"
-            eyebrow={dict.news.eyebrow}
-            title={dict.news.heroHeadline}
-            description={dict.news.heroSubtitle}
-          />
-        </Container>
-      </Section>
+      <EditorialPageHeader
+        locale={locale}
+        ariaLabel={dict.common.breadcrumbAria}
+        items={[
+          { label: dict.nav.home, href: localePath(locale, 'home') },
+          { label: dict.nav.news },
+        ]}
+        eyebrow={dict.news.eyebrow}
+        title={dict.news.heroHeadline}
+        description={dict.news.heroSubtitle}
+      />
 
       <Section surface="stone" spacing="default">
         <Container size="wide">
           {posts.length === 0 ? (
             <EmptyState
-              icon={<Newspaper className="h-7 w-7 text-cyan-ink" aria-hidden="true" />}
+              icon={<Newspaper className="h-7 w-7 text-gold-ink" aria-hidden="true" />}
               title={dict.news.emptyTitle}
               description={dict.news.emptyBody}
               action={
                 <>
-                  <LinkButton href={localePath(locale, 'programs')} variant="primary">
+                  {socialChannels.map((ch) => (
+                    <LinkButton
+                      key={ch.id}
+                      href={ch.href!}
+                      external
+                      variant={ch.id === 'whatsapp' ? 'primary' : 'outline'}
+                    >
+                      {ch.id === 'whatsapp' ? (
+                        <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <AtSign className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>
+                        {ch.id === 'whatsapp'
+                          ? ar ? 'تابع عبر واتساب' : 'Follow via WhatsApp'
+                          : ar ? 'تابع عبر إنستغرام' : 'Follow on Instagram'}
+                      </span>
+                    </LinkButton>
+                  ))}
+                  <LinkButton href={localePath(locale, 'programs')} variant="outline">
                     {dict.common.explorePrograms}
-                  </LinkButton>
-                  <LinkButton href={localePath(locale, 'about')} variant="outline">
-                    {dict.nav.about}
                   </LinkButton>
                 </>
               }
@@ -99,7 +112,7 @@ export default async function NewsPage({
               {posts.map((post) => (
                 <article
                   key={post.id}
-                  className="rounded-2xl border border-line bg-surface p-6 shadow-xs flex flex-col justify-between gap-4"
+                  className="rounded-2xl border border-line bg-surface p-6 shadow-xs flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md"
                 >
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">

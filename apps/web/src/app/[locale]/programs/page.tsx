@@ -11,8 +11,7 @@ import { buildPageMetadata } from '@/lib/seo/metadata';
 import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
-import { SectionHeading } from '@/components/typography/SectionHeading';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { EditorialPageHeader } from '@/components/layout/EditorialPageHeader';
 import { ProgramCatalogClient } from '@/features/programs/ProgramCatalogClient';
 
 export async function generateMetadata({
@@ -58,28 +57,22 @@ export default async function ProgramsPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
-      <Section surface="canvas" spacing="compact" className="border-b border-line alq-paper-grid">
-        <Container size="wide" className="space-y-6">
-          <Breadcrumbs
-            locale={locale}
-            ariaLabel={dict.common.breadcrumbAria}
-            items={[
-              { label: dict.nav.home, href: localePath(locale, 'home') },
-              { label: dict.nav.programs },
-            ]}
-          />
-          <SectionHeading
-            as="h1"
-            eyebrow={dict.programs.eyebrow}
-            title={dict.programs.heroHeadline}
-            description={dict.programs.heroSubtitle}
-          />
-          <div className="inline-flex items-start gap-2.5 rounded-xl border border-info-border bg-info-bg px-4 py-3 text-sm text-info-fg max-w-3xl">
-            <ShieldCheck className="h-4 w-4 shrink-0 mt-1" aria-hidden="true" />
-            <p className="leading-relaxed">{dict.programs.enrollmentRule}</p>
-          </div>
-        </Container>
-      </Section>
+      <EditorialPageHeader
+        locale={locale}
+        ariaLabel={dict.common.breadcrumbAria}
+        items={[
+          { label: dict.nav.home, href: localePath(locale, 'home') },
+          { label: dict.nav.programs },
+        ]}
+        eyebrow={dict.programs.eyebrow}
+        title={dict.programs.heroHeadline}
+        description={dict.programs.heroSubtitle}
+      >
+        <div className="inline-flex items-start gap-2.5 rounded-xl border border-info-border bg-info-bg px-4 py-3 text-sm text-info-fg">
+          <ShieldCheck className="h-4 w-4 shrink-0 mt-1" aria-hidden="true" />
+          <p className="leading-relaxed">{dict.programs.enrollmentRule}</p>
+        </div>
+      </EditorialPageHeader>
 
       <Section surface="stone" spacing="default">
         <Container size="wide">

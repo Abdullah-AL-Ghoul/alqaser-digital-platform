@@ -22,6 +22,7 @@ import { SectionHeading } from '@/components/typography/SectionHeading';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { StatusBadge } from '@/components/brand/StatusBadge';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { CopyButton } from '@/components/feedback/CopyButton';
 import { LinkButton } from '@/components/buttons/Button';
 
 export async function generateMetadata({
@@ -41,7 +42,7 @@ export async function generateMetadata({
 }
 
 function ChannelIcon({ id }: { id: ContactChannelRecord['id'] }) {
-  const cls = 'h-5 w-5 text-brand';
+  const cls = 'h-5 w-5 text-navy';
   switch (id) {
     case 'address':
       return <MapPin className={cls} aria-hidden="true" />;
@@ -64,6 +65,7 @@ export default async function ContactPage({
   const { locale: rawLocale } = await params;
   if (!isLocale(rawLocale)) notFound();
   const locale = rawLocale;
+  const ar = locale === 'ar';
   const dict = getDictionary(locale);
   const previewUnapproved = isPreviewUnapprovedEnabled();
   const contacts = getVisibleContacts(previewUnapproved);
@@ -100,10 +102,9 @@ export default async function ContactPage({
 
       <Section surface="stone" spacing="default">
         <Container size="wide" className="space-y-8">
-          {/* Confirmed regional context card */}
           <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
             <div className="flex items-center gap-4">
-              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand border border-info-border">
+              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-navy border border-gold/30">
                 <MapPin className="h-6 w-6" aria-hidden="true" />
               </span>
               <div>
@@ -129,47 +130,64 @@ export default async function ContactPage({
             />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {contacts.map((channel) => (
-                <article
-                  key={channel.id}
-                  className="rounded-2xl border border-line bg-surface p-6 space-y-4 shadow-xs"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-brand-soft border border-info-border">
-                      <ChannelIcon id={channel.id} />
-                    </span>
-                    {channel.status !== 'approved' && (
-                      <StatusBadge variant="warning" icon="clock">
-                        {dict.reviewMode.badgePending}
-                      </StatusBadge>
-                    )}
-                  </div>
-                  <div className="space-y-1.5">
-                    <h2 className="text-xs font-semibold text-ink-muted">
-                      {pickText(channel.label, locale)}
-                    </h2>
-                    {channel.href ? (
-                      <a
-                        href={channel.href}
-                        target={channel.isExternal ? '_blank' : undefined}
-                        rel={channel.isExternal ? 'noopener noreferrer' : undefined}
-                        className="inline-flex items-center gap-1.5 font-medium text-base text-brand hover:underline underline-offset-4 break-all"
-                      >
-                        <span className={channel.isLtr ? 'alq-ltr alq-tabular' : undefined}>
-                          {pickText(channel.value, locale)}
-                        </span>
-                        {channel.isExternal && (
-                          <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {contacts.map((channel) => {
+                const valueText = pickText(channel.value, locale);
+                const isCopyable = channel.id === 'whatsapp' || channel.id === 'email';
+                return (
+                  <article
+                    key={channel.id}
+                    className="group rounded-2xl border border-line bg-surface p-6 space-y-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gold-soft border border-gold/30 transition-colors group-hover:bg-gold">
+                        <ChannelIcon id={channel.id} />
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {isCopyable && (
+                          <CopyButton
+                            compact
+                            value={valueText}
+                            label={ar ? 'نسخ' : 'Copy'}
+                            copiedLabel={ar ? 'تم النسخ' : 'Copied'}
+                            toastTitle={
+                              ar ? `تم نسخ ${pickText(channel.label, locale)}` : `${pickText(channel.label, locale)} copied`
+                            }
+                          />
                         )}
-                      </a>
-                    ) : (
-                      <p className="text-base font-medium text-ink leading-relaxed">
-                        {pickText(channel.value, locale)}
-                      </p>
-                    )}
-                  </div>
-                </article>
-              ))}
+                        {channel.status !== 'approved' && (
+                          <StatusBadge variant="warning" icon="clock">
+                            {dict.reviewMode.badgePending}
+                          </StatusBadge>
+                        )}
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <h2 className="text-xs font-semibold text-ink-muted">
+                        {pickText(channel.label, locale)}
+                      </h2>
+                      {channel.href ? (
+                        <a
+                          href={channel.href}
+                          target={channel.isExternal ? '_blank' : undefined}
+                          rel={channel.isExternal ? 'noopener noreferrer' : undefined}
+                          className="inline-flex items-center gap-1.5 font-medium text-base text-brand hover:underline underline-offset-4 break-all"
+                        >
+                          <span className={channel.isLtr ? 'alq-ltr alq-tabular' : undefined}>
+                            {valueText}
+                          </span>
+                          {channel.isExternal && (
+                            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          )}
+                        </a>
+                      ) : (
+                        <p className="text-base font-medium text-ink leading-relaxed">
+                          {valueText}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           )}
 

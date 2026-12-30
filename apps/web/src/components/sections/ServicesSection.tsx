@@ -1,3 +1,12 @@
+import {
+  BookOpen,
+  Briefcase,
+  Cpu,
+  GraduationCap,
+  Printer,
+  Wifi,
+  Zap,
+} from 'lucide-react';
 import type { Locale } from '@alqaser/contracts';
 import type { UiDictionary } from '@/content/ar/ui';
 import { CORE_SERVICES } from '@/content/registry';
@@ -5,6 +14,10 @@ import { pickText } from '@/content/types';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { SectionHeading } from '@/components/typography/SectionHeading';
+import { AlqaserAccordion } from '@/components/ui/Accordion';
+import { MotionReveal } from '@/components/feedback/MotionReveal';
+
+const SERVICE_ICONS = [BookOpen, Zap, Wifi, Printer, GraduationCap, Briefcase, Cpu] as const;
 
 export function ServicesSection({
   locale,
@@ -13,26 +26,32 @@ export function ServicesSection({
   locale: Locale;
   dict: UiDictionary;
 }) {
-  const accordionItems = CORE_SERVICES.map((svc) => ({
-    id: svc.id,
-    index: svc.index,
-    title: pickText(svc.title, locale),
-    content: pickText(svc.description, locale),
-  }));
+  const accordionItems = CORE_SERVICES.slice(1).map((svc, idx) => {
+    const Icon = SERVICE_ICONS[idx % SERVICE_ICONS.length] ?? BookOpen;
+    return {
+      id: svc.id,
+      index: svc.index,
+      icon: <Icon className="h-5 w-5" aria-hidden="true" />,
+      title: pickText(svc.title, locale),
+      content: pickText(svc.description, locale),
+    };
+  });
 
   return (
     <Section id="services" surface="canvas" spacing="default">
       <Container size="wide">
-        <SectionHeading eyebrow={dict.home.servicesEyebrow} title={dict.home.servicesHeadline} />
-        <ul className="mt-10">
-          {accordionItems.map((item) => (
-            <li key={item.id} className="alq-rise grid gap-3 border-t-2 border-ink py-8 md:grid-cols-[6rem_1fr_1.3fr] md:items-baseline">
-              <span aria-hidden="true" className="h-2 w-10 bg-[#ffc233]" />
-              <h3 className="font-display text-2xl font-bold text-ink sm:text-3xl">{item.title}</h3>
-              <p className="leading-relaxed text-ink-secondary">{item.content}</p>
-            </li>
-          ))}
-        </ul>
+        <MotionReveal className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="lg:col-span-5 lg:sticky lg:top-28">
+            <SectionHeading
+              eyebrow={dict.home.servicesEyebrow}
+              title={dict.home.servicesHeadline}
+              description={dict.home.servicesDescription}
+            />
+          </div>
+          <div className="lg:col-span-7">
+            <AlqaserAccordion items={accordionItems} defaultValue={CORE_SERVICES[0]?.id} />
+          </div>
+        </MotionReveal>
       </Container>
     </Section>
   );

@@ -90,7 +90,15 @@ export function ProgramCatalogClient({
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+        <p aria-live="polite" className="text-sm font-semibold text-ink">
+          {dict.programs.resultCount.replace('{count}', String(filtered.length))}
+        </p>
+        <span className="inline-flex items-center rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted">
+          {dict.programs.directoryLabel}
+        </span>
+      </div>
       {(categories.length > 1 || statuses.length > 1) && (
         <div className="flex flex-wrap items-end gap-4 rounded-xl border border-line bg-surface p-4">
           {categories.length > 1 && (
@@ -151,7 +159,7 @@ export function ProgramCatalogClient({
           {filtered.map(({ program, asset }) => (
             <article
               key={program.id}
-              className="lg:col-span-12 rounded-2xl border border-line bg-surface shadow-xs overflow-hidden grid grid-cols-1 md:grid-cols-12"
+              className="lg:col-span-12 grid grid-cols-1 overflow-hidden rounded-[1.75rem] border border-line bg-surface shadow-xs transition-shadow duration-300 hover:shadow-md md:grid-cols-12"
             >
               <div className="md:col-span-5 p-4 sm:p-5 flex items-stretch">
                 <MediaFrame
@@ -227,11 +235,14 @@ export function ProgramCatalogClient({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-line">
-                  <span className="text-xs font-medium text-ink-muted">
+                  <StatusBadge
+                    variant={program.registrationOpen ? 'success' : 'warning'}
+                    icon={program.registrationOpen ? 'check' : 'clock'}
+                  >
                     {program.registrationOpen
                       ? dict.programs.registrationOpen
                       : dict.programs.registrationClosed}
-                  </span>
+                  </StatusBadge>
                   <div className="flex flex-wrap items-center gap-3">
                     <LinkButton
                       href={localePath(locale, 'programs', program.slug)}

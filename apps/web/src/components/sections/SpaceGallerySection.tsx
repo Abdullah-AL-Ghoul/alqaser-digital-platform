@@ -19,9 +19,9 @@ export function SpaceGallerySection({
   dict: UiDictionary;
   previewUnapproved: boolean;
 }) {
+  const focus = getAssetIfAllowed('focus', previewUnapproved);
   const hall = getAssetIfAllowed('hall', previewUnapproved);
   const workshop = getAssetIfAllowed('workshop', previewUnapproved);
-  const focus = getAssetIfAllowed('focus', previewUnapproved);
   const ArrowIcon = locale === 'ar' ? ArrowUpLeft : ArrowUpRight;
 
   return (
@@ -39,44 +39,52 @@ export function SpaceGallerySection({
           }
         />
 
-        <MotionReveal className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="contents">
-            <MediaFrame
-              asset={hall}
-              locale={locale}
-              aspectClassName="aspect-[4/3]"
-              sizes="(max-width: 768px) 100vw, 58vw"
-              showCaption={Boolean(hall)}
-              showPendingBadge={previewUnapproved}
-              pendingBadgeLabel={dict.reviewMode.badgeConsentPending}
-              placeholderTitle={dict.gallery.catSpace}
-              placeholderNote={dict.common.placeholderFrameNote}
-            />
-            <MediaFrame
-              asset={focus}
-              locale={locale}
-              aspectClassName="aspect-[4/3]"
-              sizes="(max-width: 768px) 100vw, 58vw"
-              showCaption={Boolean(focus)}
-              showPendingBadge={previewUnapproved}
-              pendingBadgeLabel={dict.reviewMode.badgeConsentPending}
-              placeholderTitle={dict.gallery.catStudy}
-              placeholderNote={dict.common.placeholderFrameNote}
-              objectPosition="center top"
-            />
-          </div>
-          <div className="md:col-span-2">
-            <MediaFrame
-              asset={workshop}
-              locale={locale}
-              aspectClassName="aspect-[16/9]"
-              sizes="(max-width: 768px) 100vw, 40vw"
-              showCaption={Boolean(workshop)}
-              showPendingBadge={previewUnapproved}
-              pendingBadgeLabel={dict.reviewMode.badgeConsentPending}
-              placeholderTitle={dict.gallery.catTraining}
-              placeholderNote={dict.common.placeholderFrameNote}
-            />
+        <MotionReveal className="grid grid-cols-1 items-start gap-5 md:grid-cols-12 md:gap-6">
+          <div data-photo-story="homepage" className="contents">
+            <div className="md:col-span-7">
+              <MediaFrame
+                asset={focus}
+                locale={locale}
+                aspectClassName="aspect-[4/3] md:aspect-[1.08/1]"
+                sizes="(max-width: 768px) 100vw, 58vw"
+                showCaption={Boolean(focus)}
+                captionPlacement="overlay"
+                categoryLabel={dict.gallery.catStudy}
+                showPendingBadge={previewUnapproved}
+                pendingBadgeLabel={dict.reviewMode.badgeConsentPending}
+                placeholderTitle={dict.gallery.catStudy}
+                placeholderNote={dict.common.placeholderFrameNote}
+              />
+            </div>
+
+            <div className="grid gap-5 md:col-span-5 md:gap-6">
+              <MediaFrame
+                asset={hall}
+                locale={locale}
+                aspectClassName="aspect-[16/10]"
+                sizes="(max-width: 768px) 100vw, 40vw"
+                showCaption={Boolean(hall)}
+                captionPlacement="overlay"
+                categoryLabel={dict.gallery.catSpace}
+                showPendingBadge={previewUnapproved}
+                pendingBadgeLabel={dict.reviewMode.badgeConsentPending}
+                placeholderTitle={dict.gallery.catSpace}
+                placeholderNote={dict.common.placeholderFrameNote}
+              />
+              <MediaFrame
+                asset={workshop}
+                locale={locale}
+                aspectClassName="aspect-[16/10]"
+                sizes="(max-width: 768px) 100vw, 40vw"
+                showCaption={Boolean(workshop)}
+                captionPlacement="overlay"
+                categoryLabel={dict.gallery.catTraining}
+                showPendingBadge={previewUnapproved}
+                pendingBadgeLabel={dict.reviewMode.badgeConsentPending}
+                placeholderTitle={dict.gallery.catTraining}
+                placeholderNote={dict.common.placeholderFrameNote}
+              />
+            </div>
           </div>
         </MotionReveal>
       </Container>

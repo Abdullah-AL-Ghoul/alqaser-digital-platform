@@ -47,7 +47,7 @@ export function ToastProvider({
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:inset-inline-end-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none"
+        className="fixed bottom-20 md:bottom-5 inset-x-4 sm:inset-x-auto sm:inset-inline-end-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none"
       >
         {items.map((item) => {
           const tone =
@@ -55,7 +55,7 @@ export function ToastProvider({
               ? 'bg-success-bg border-success-border text-success-fg'
               : item.variant === 'error'
                 ? 'bg-danger-bg border-danger-border text-danger-fg'
-                : 'bg-surface border-line text-ink';
+                : 'bg-navy border-navy-border text-ink-inverse';
           const Icon =
             item.variant === 'success'
               ? CheckCircle2
@@ -68,7 +68,7 @@ export function ToastProvider({
               key={item.id}
               role="status"
               className={cn(
-                'pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-md',
+                'alq-toast-in pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-md backdrop-blur-sm',
                 tone,
               )}
             >
@@ -81,7 +81,7 @@ export function ToastProvider({
                 type="button"
                 onClick={() => dismiss(item.id)}
                 aria-label={dismissLabel}
-                className="p-1 rounded hover:bg-black/5 cursor-pointer shrink-0"
+                className="p-1 rounded hover:bg-black/10 cursor-pointer shrink-0 transition-colors"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

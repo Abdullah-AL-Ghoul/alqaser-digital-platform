@@ -2,7 +2,7 @@ import { cn } from '@/lib/utils/cn';
 
 /**
  * Restrained architectural divider inspired by the fortress battlements (شرفات القصر)
- * in the official Alqaser crest. Used sparingly as an authentic brand signature.
+ * in the official Alqaser crest. Animated via subtle SVG stroke-draw on mount.
  */
 export function FortressDivider({
   className,
@@ -23,8 +23,8 @@ export function FortressDivider({
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className={cn(
-          'shrink-0',
-          tone === 'dark' ? 'text-cyan-luminous' : 'text-brand',
+          'alq-fortress-draw shrink-0',
+          tone === 'dark' ? 'text-gold' : 'text-navy',
         )}
       >
         <path
@@ -56,7 +56,7 @@ export function FortressCrestRule({ className }: { className?: string }) {
       viewBox="0 0 48 16"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={cn('text-cyan-ink', className)}
+      className={cn('alq-fortress-draw text-gold-ink', className)}
     >
       <path
         d="M2 14H10V8H18V14H24V2H30V14H38V8H46V14"

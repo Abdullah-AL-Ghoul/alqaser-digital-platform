@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Handshake } from 'lucide-react';
+import { FileText, Handshake } from 'lucide-react';
 import { isLocale } from '@/lib/localization/locales';
 import { getDictionary } from '@/lib/localization/getDictionary';
 import { isPreviewUnapprovedEnabled } from '@/lib/config/env';
@@ -11,8 +11,7 @@ import { buildPageMetadata } from '@/lib/seo/metadata';
 import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
-import { SectionHeading } from '@/components/typography/SectionHeading';
-import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { EditorialPageHeader } from '@/components/layout/EditorialPageHeader';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { StatusBadge } from '@/components/brand/StatusBadge';
 import { MediaFrame } from '@/components/feedback/MediaFrame';
@@ -59,24 +58,17 @@ export default async function PartnersPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <Section surface="canvas" spacing="compact" className="border-b border-line alq-paper-grid">
-        <Container size="wide" className="space-y-6">
-          <Breadcrumbs
-            locale={locale}
-            ariaLabel={dict.common.breadcrumbAria}
-            items={[
-              { label: dict.nav.home, href: localePath(locale, 'home') },
-              { label: dict.nav.partners },
-            ]}
-          />
-          <SectionHeading
-            as="h1"
-            eyebrow={dict.partners.eyebrow}
-            title={dict.partners.heroHeadline}
-            description={dict.partners.heroSubtitle}
-          />
-        </Container>
-      </Section>
+      <EditorialPageHeader
+        locale={locale}
+        ariaLabel={dict.common.breadcrumbAria}
+        items={[
+          { label: dict.nav.home, href: localePath(locale, 'home') },
+          { label: dict.nav.partners },
+        ]}
+        eyebrow={dict.partners.eyebrow}
+        title={dict.partners.heroHeadline}
+        description={dict.partners.heroSubtitle}
+      />
 
       <Section surface="surface" spacing="default">
         <Container size="wide" className="space-y-12">
@@ -93,23 +85,37 @@ export default async function PartnersPage({
             />
           ) : (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {partners.map((partner) => (
+              <div className="mb-7 flex items-start gap-3 rounded-2xl border border-info-border bg-info-bg p-5 text-info-fg">
+                <FileText className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                <div className="space-y-1">
+                  <p className="text-sm font-bold">{dict.partners.referenceLabel}</p>
+                  <p className="text-sm leading-7">{dict.partners.archiveNote}</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                {partners.map((partner, index) => (
                   <article
                     key={partner.id}
-                    className="rounded-2xl border border-line bg-canvas p-6 sm:p-7 space-y-4"
+                    className="group rounded-[1.5rem] border border-line bg-canvas p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#ffc233]/70 hover:shadow-md sm:p-7"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h2 className="font-display text-xl font-bold text-ink">
-                        {pickText(partner.name, locale)}
-                      </h2>
-                      {partner.approvalStatus !== 'approved' && (
+                    <div className="mb-6 flex items-center justify-between gap-3">
+                      <span className="font-mono text-sm font-bold tracking-[0.18em] text-cyan-ink">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      {partner.approvalStatus === 'approved' ? (
+                        <StatusBadge variant="info" icon="none">
+                          {dict.partners.referenceLabel}
+                        </StatusBadge>
+                      ) : (
                         <StatusBadge variant="warning" icon="clock">
                           {dict.reviewMode.badgeRightsPending}
                         </StatusBadge>
                       )}
                     </div>
-                    <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
+                    <h2 className="font-display text-xl font-bold leading-snug text-ink transition-colors group-hover:text-brand sm:text-2xl">
+                      {pickText(partner.name, locale)}
+                    </h2>
+                    <p className="mt-4 text-sm leading-7 text-ink-secondary sm:text-base">
                       {pickText(partner.relationshipSummary, locale)}
                     </p>
                   </article>

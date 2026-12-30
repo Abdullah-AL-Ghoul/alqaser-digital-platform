@@ -7,7 +7,7 @@
 - Public website in Arabic (`/ar`) and English (`/en`).
 - About, programs, program details, news, news details, partners, gallery, applications, contact, and privacy information pages.
 - Public institutional content and the original photographs supplied from the organization’s previously published website are included. Source metrics remain separate by their original labels and units; no aggregated total is inferred.
-- Public registration remains unavailable until the NestJS registration endpoint is deployed and verified. The UI must never fabricate a successful submission.
+- When no public API endpoint is configured, the application form prepares a WhatsApp handoff. The visitor must press Send in WhatsApp; the website does not claim that a backend saved or received the request.
 
 ## Repository layout
 
@@ -22,7 +22,7 @@ The legacy Express/SQLite prototype and its local database are excluded because 
 
 ## Requirements
 
-- Node.js 26.x (recommended; package engine accepts Node.js 24.x and newer)
+- Node.js 26.x (recommended; package engine accepts Node.js 24.x through 26.x)
 - npm 11.x recommended
 - Git
 
@@ -48,7 +48,7 @@ npm run test:unit
 npm run build
 ```
 
-Playwright browser tests require installed browser binaries. See `apps/web/playwright.config.ts` and the E2E test files.
+Playwright browser tests start the Next.js development server automatically. Install Chromium once with `npx playwright install chromium`, then run `npm run test:e2e`. The GitHub Actions quality gate runs typecheck, lint, unit tests, production build, and Chromium E2E on pushes to `main` / `preview/**` and pull requests targeting `main`.
 
 ## Vercel Preview configuration
 
@@ -80,4 +80,4 @@ The public source photographs (focus, hall, workshop, team, and PITA documentati
 
 ## Registration integration
 
-The student application interface is present, but the public NestJS endpoint is not yet connected. Production submissions therefore return an honest unavailable state rather than fake success. See `docs/frontend/api-integration-contracts.md`.
+The student application interface is present. Until the public NestJS endpoint is deployed and verified, the form prepares a message and redirects to the institution's published WhatsApp channel; the visitor must explicitly send it in WhatsApp. No backend receipt or database save is claimed. See `docs/frontend/api-integration-contracts.md`.

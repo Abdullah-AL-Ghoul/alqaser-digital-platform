@@ -12,6 +12,7 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { LinkButton } from '@/components/buttons/Button';
 import { StatusBadge } from '@/components/brand/StatusBadge';
 import { MediaFrame } from '@/components/feedback/MediaFrame';
+import { MotionReveal } from '@/components/feedback/MotionReveal';
 
 export function ProgramsPreviewSection({
   locale,
@@ -51,13 +52,13 @@ export function ProgramsPreviewSection({
           />
         ) : (
           <div className="space-y-6">
-            {programs.map((program) => {
+            {programs.map((program, index) => {
               const asset = program.imageId
                 ? getAssetIfAllowed(program.imageId as 'workshop', previewUnapproved)
                 : null;
               return (
+                <MotionReveal key={program.id} delay={Math.min(index * 75, 225)} distance={14}>
                 <article
-                  key={program.id}
                   className="rounded-2xl border border-line bg-surface p-5 sm:p-7 shadow-xs grid grid-cols-1 md:grid-cols-12 gap-6 items-center"
                 >
                   <div className="md:col-span-4">
@@ -114,6 +115,7 @@ export function ProgramsPreviewSection({
                     </div>
                   </div>
                 </article>
+                </MotionReveal>
               );
             })}
           </div>

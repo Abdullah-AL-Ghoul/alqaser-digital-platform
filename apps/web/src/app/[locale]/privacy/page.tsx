@@ -88,14 +88,18 @@ export default async function PrivacyPage({
             </div>
           </div>
 
-          <section className="space-y-3">
-            <h2 className="font-display text-xl font-bold text-ink">
+          <section
+            aria-labelledby="whatsapp-privacy-title"
+            className="space-y-3 rounded-2xl border border-line bg-canvas p-5 sm:p-6"
+            data-testid="whatsapp-privacy-note"
+          >
+            <h2 id="whatsapp-privacy-title" className="font-display text-xl font-bold text-ink">
               {locale === 'ar' ? 'طلبات الالتحاق عبر واتساب' : 'Applications via WhatsApp'}
             </h2>
             <p className="leading-relaxed text-ink-secondary">
               {locale === 'ar'
-                ? 'عند إرسال النموذج يُفتح تطبيق واتساب برسالة تحتوي اسمك ورقم جوالك وما كتبته من تفاصيل. لا يخزن هذا الموقع طلبك. تصل الرسالة إلى فريق القصر فقط بعد أن تضغط «إرسال»، وتخضع أيضاً لسياسة خصوصية واتساب. لا تكتب معلومات حساسة. لطلب حذف رسالتك تواصل معنا على alqaserstu@gmail.com.'
-                : 'Submitting the form opens WhatsApp with your name, phone number and the details you typed. This website does not store your request. The Alqaser team receives it only after you press Send, and WhatsApp’s privacy policy also applies. Do not include sensitive information. To ask for your message to be deleted, email alqaserstu@gmail.com.'}
+                ? 'عند استخدام نموذج الالتحاق، يفتح الموقع واتساب برسالة تحتوي البيانات التي أدخلتها. لا تُحفظ تفاصيل الطلب داخل هذا الموقع حالياً، ولا تصل الرسالة إلى فريق القصر حتى تضغط بنفسك على «إرسال» في واتساب. تخضع الرسالة أيضاً لسياسة خصوصية واتساب؛ لذلك لا تكتب معلومات حساسة في نموذج الطلب.'
+                : 'When you use the application form, the site opens WhatsApp with a message containing the details you entered. This website does not currently store the request details, and the message does not reach the Alqaser team until you press Send in WhatsApp. The message is also subject to WhatsApp’s privacy policy, so do not include sensitive information in the form.'}
             </p>
           </section>
 

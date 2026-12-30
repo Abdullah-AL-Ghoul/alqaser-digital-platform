@@ -11,6 +11,7 @@ import type { UiDictionary } from '@/content/ar/ui';
 import { StatusBadge } from '@/components/brand/StatusBadge';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { cn } from '@/lib/utils/cn';
+import { MotionReveal } from '@/components/feedback/MotionReveal';
 
 export interface ResolvedGalleryEntry {
   item: GalleryItemDto;
@@ -30,6 +31,7 @@ export function GalleryClient({
 }) {
   const [selectedCategory, setSelectedCategory] = React.useState<string>('all');
   const [activeIndex, setActiveIndex] = React.useState<number | null>(null);
+  const touchStartX = React.useRef<number | null>(null);
   const isRtl = locale === 'ar';
 
   const categories = React.useMemo(() => {
@@ -80,6 +82,24 @@ export function GalleryClient({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeIndex, isRtl, goPrev, goNext]);
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || filtered.length <= 1) return;
+    const deltaX = (e.changedTouches[0]?.clientX ?? touchStartX.current) - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(deltaX) < 48) return;
+    if (deltaX > 0) {
+      if (isRtl) goNext();
+      else goPrev();
+    } else {
+      if (isRtl) goPrev();
+      else goNext();
+    }
+  };
+
   if (entries.length === 0) {
     return (
       <EmptyState
@@ -93,8 +113,8 @@ export function GalleryClient({
     <div>
       {categories.length > 2 && (
         <div
-          role="tablist"
-          aria-label={dict.gallery.eyebrow}
+          role="group"
+          aria-label={dict.gallery.filterGroupAria}
           className="mb-8 flex flex-wrap gap-2"
         >
           {categories.map((cat) => {
@@ -102,18 +122,17 @@ export function GalleryClient({
             return (
               <button
                 key={cat.id}
-                role="tab"
                 type="button"
-                aria-selected={active}
+                aria-pressed={active}
                 onClick={() => {
                   setSelectedCategory(cat.id);
                   setActiveIndex(null);
                 }}
                 className={cn(
-                  'alq-pressable min-h-10 rounded-lg border px-4 text-sm font-medium cursor-pointer',
+                  'alq-pressable min-h-10 rounded-full border px-4 text-sm font-semibold cursor-pointer transition-colors',
                   active
-                    ? 'bg-navy text-ink-inverse border-navy'
-                    : 'bg-surface text-ink-secondary border-line-strong hover:bg-stone hover:text-ink',
+                    ? 'bg-navy text-ink-inverse border-navy shadow-xs'
+                    : 'bg-surface text-ink-secondary border-line-strong hover:bg-gold-soft/60 hover:border-gold/70 hover:text-navy',
                 )}
               >
                 {cat.label}
@@ -123,7 +142,14 @@ export function GalleryClient({
         </div>
       )}
 
-      <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 space-y-6">
+      <p aria-live="polite" className="mb-5 text-sm font-semibold text-ink-muted">
+        {dict.gallery.resultCount.replace('{count}', String(filtered.length))}
+      </p>
+
+      <div
+        key={selectedCategory}
+        className="alq-filter-fade grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3"
+      >
         {filtered.map((entry, idx) => {
           const alt = pickText(entry.item.alt, locale);
           const ratioClass =
@@ -134,52 +160,59 @@ export function GalleryClient({
                 : 'aspect-[4/3]';
 
           return (
-            <figure
+            <MotionReveal
               key={entry.item.id}
-              className="break-inside-avoid rounded-2xl border border-line bg-surface overflow-hidden shadow-xs group"
+              delay={Math.min(idx * 55, 220)}
+              distance={12}
+              className="h-full w-full"
             >
-              <button
-                type="button"
-                onClick={() => setActiveIndex(idx)}
-                aria-label={dict.gallery.openLightboxAria.replace('{alt}', alt)}
-                className={cn(
-                  'relative block w-full overflow-hidden bg-stone cursor-pointer text-start focus-visible:outline-2 focus-visible:outline-offset-[-3px]',
-                  ratioClass,
-                )}
-              >
-                <Image
-                  src={entry.asset.webpSrc}
-                  alt={alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                />
-                <span className="absolute inset-x-3 top-3 flex justify-end opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-navy/85 text-ink-inverse">
-                    <Expand className="h-4 w-4" aria-hidden="true" />
+              <figure className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-md">
+                <button
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  aria-label={dict.gallery.openLightboxAria.replace('{alt}', alt)}
+                  className={cn(
+                    'relative block w-full overflow-hidden bg-stone cursor-pointer text-start focus-visible:outline-2 focus-visible:outline-offset-[-3px]',
+                    ratioClass,
+                  )}
+                >
+                  <Image
+                    src={entry.asset.webpSrc}
+                    alt={alt}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
+                  <span className="absolute inset-x-3 top-3 flex justify-end opacity-100 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-navy/85 text-white backdrop-blur-xs shadow-sm">
+                      <Expand className="h-4 w-4" aria-hidden="true" />
+                    </span>
                   </span>
-                </span>
-              </button>
-              <figcaption className="p-4 space-y-2">
-                {entry.item.caption && (
-                  <p className="text-sm text-ink-secondary leading-relaxed">
-                    {pickText(entry.item.caption, locale)}
+                </button>
+                <figcaption className="flex-1 p-4 sm:p-5 space-y-2">
+                  <p className="text-[11px] font-bold tracking-[0.12em] text-gold-ink">
+                    {categories.find((category) => category.id === entry.item.category)?.label ?? entry.item.category}
                   </p>
-                )}
-                {previewUnapproved && entry.item.approvalStatus !== 'approved' && (
-                  <div className="space-y-1.5">
-                    <StatusBadge variant="warning" icon="clock">
-                      {entry.item.permissionStatus === 'pending_third_party_rights'
-                        ? dict.reviewMode.badgeRightsPending
-                        : dict.reviewMode.badgeConsentPending}
-                    </StatusBadge>
-                    <p className="text-xs text-ink-muted leading-relaxed">
-                      {locale === 'ar' ? entry.asset.reviewNoteAr : entry.asset.reviewNoteEn}
+                  {entry.item.caption && (
+                    <p className="text-sm text-ink-secondary leading-relaxed">
+                      {pickText(entry.item.caption, locale)}
                     </p>
-                  </div>
-                )}
-              </figcaption>
-            </figure>
+                  )}
+                  {previewUnapproved && entry.item.approvalStatus !== 'approved' && (
+                    <div className="space-y-1.5">
+                      <StatusBadge variant="warning" icon="clock">
+                        {entry.item.permissionStatus === 'pending_third_party_rights'
+                          ? dict.reviewMode.badgeRightsPending
+                          : dict.reviewMode.badgeConsentPending}
+                      </StatusBadge>
+                      <p className="text-xs text-ink-muted leading-relaxed">
+                        {locale === 'ar' ? entry.asset.reviewNoteAr : entry.asset.reviewNoteEn}
+                      </p>
+                    </div>
+                  )}
+                </figcaption>
+              </figure>
+            </MotionReveal>
           );
         })}
       </div>
@@ -191,15 +224,17 @@ export function GalleryClient({
         }}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[80] bg-navy/92 backdrop-blur-sm" />
+          <Dialog.Overlay className="alq-lightbox-overlay fixed inset-0 z-[80] bg-navy/92 backdrop-blur-sm" />
           <Dialog.Content
             dir={isRtl ? 'rtl' : 'ltr'}
-            className="fixed inset-0 z-[90] flex flex-col justify-between p-4 sm:p-6 md:p-8 focus:outline-none"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="alq-lightbox-content fixed inset-0 z-[90] flex flex-col justify-between p-4 sm:p-6 md:p-8 focus:outline-none"
           >
             {activeEntry && activeIndex !== null && (
               <>
                 <div className="flex items-center justify-between gap-4 text-ink-inverse">
-                  <Dialog.Title className="text-sm font-medium alq-tabular">
+                  <Dialog.Title className="text-sm font-semibold alq-tabular text-gold">
                     {dict.gallery.lightboxCounter
                       .replace('{current}', String(activeIndex + 1))
                       .replace('{total}', String(filtered.length))}
@@ -208,7 +243,7 @@ export function GalleryClient({
                     <button
                       type="button"
                       aria-label={dict.gallery.lightboxClose}
-                      className="alq-pressable inline-flex h-11 w-11 items-center justify-center rounded-lg border border-navy-border bg-navy-elevated text-ink-inverse hover:bg-white/15 cursor-pointer"
+                      className="alq-pressable inline-flex h-11 w-11 items-center justify-center rounded-xl border border-navy-border bg-navy-elevated text-ink-inverse hover:bg-white/15 cursor-pointer"
                     >
                       <X className="h-5 w-5" aria-hidden="true" />
                     </button>
@@ -218,11 +253,12 @@ export function GalleryClient({
                 <div className="relative flex-1 my-4 min-h-0 flex items-center justify-center w-full">
                   <div className="relative w-full max-w-5xl h-[64dvh] sm:h-[72dvh]">
                     <Image
+                      key={activeEntry.item.id}
                       src={activeEntry.asset.webpSrc}
                       alt={pickText(activeEntry.item.alt, locale)}
                       fill
                       sizes="(max-width: 1024px) 95vw, 1024px"
-                      className="object-contain"
+                      className="alq-filter-fade object-contain"
                       priority
                     />
                   </div>
@@ -236,7 +272,7 @@ export function GalleryClient({
                         : pickText(activeEntry.item.alt, locale)}
                     </Dialog.Description>
                     {previewUnapproved && activeEntry.item.approvalStatus !== 'approved' && (
-                      <p className="text-xs text-cyan-luminous">
+                      <p className="text-xs text-gold">
                         {locale === 'ar'
                           ? activeEntry.asset.reviewNoteAr
                           : activeEntry.asset.reviewNoteEn}
@@ -249,7 +285,7 @@ export function GalleryClient({
                         type="button"
                         onClick={goPrev}
                         aria-label={dict.gallery.lightboxPrev}
-                        className="alq-pressable inline-flex h-11 items-center gap-1.5 rounded-lg border border-navy-border bg-navy-elevated px-4 text-sm font-medium text-ink-inverse hover:bg-white/15 cursor-pointer"
+                        className="alq-pressable inline-flex h-11 items-center gap-1.5 rounded-xl border border-navy-border bg-navy-elevated px-4 text-sm font-medium text-ink-inverse hover:bg-white/15 cursor-pointer"
                       >
                         {isRtl ? (
                           <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -262,7 +298,7 @@ export function GalleryClient({
                         type="button"
                         onClick={goNext}
                         aria-label={dict.gallery.lightboxNext}
-                        className="alq-pressable inline-flex h-11 items-center gap-1.5 rounded-lg border border-navy-border bg-navy-elevated px-4 text-sm font-medium text-ink-inverse hover:bg-white/15 cursor-pointer"
+                        className="alq-pressable inline-flex h-11 items-center gap-1.5 rounded-xl border border-navy-border bg-navy-elevated px-4 text-sm font-medium text-ink-inverse hover:bg-white/15 cursor-pointer"
                       >
                         <span>{dict.common.next}</span>
                         {isRtl ? (

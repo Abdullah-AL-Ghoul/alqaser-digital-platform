@@ -69,12 +69,45 @@ test('all public routes load with 0 console/page errors, correct dir/lang, and S
     const canonical = await page.locator('link[rel="canonical"]').getAttribute('href');
     expect(canonical, `Canonical link on ${route}`).toContain(route);
 
-    // Verify no broken images
-    const brokenImages = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('img'))
+    const origin = new URL(canonical!).origin;
+    const routeWithoutLocale = route.replace(/^\/(?:ar|en)/, '');
+    const arHref = await page.locator('link[rel="alternate"][hreflang="ar"]').getAttribute('href');
+    const enHref = await page.locator('link[rel="alternate"][hreflang="en"]').getAttribute('href');
+    const defaultHref = await page.locator('link[rel="alternate"][hreflang="x-default"]').getAttribute('href');
+    expect(arHref).toBe(`${origin}/ar${routeWithoutLocale}`);
+    expect(enHref).toBe(`${origin}/en${routeWithoutLocale}`);
+    expect(defaultHref).toBe(`${origin}/ar${routeWithoutLocale}`);
+
+    const description = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(description?.trim().length, `Meta description on ${route}`).toBeGreaterThan(30);
+    expect(await page.locator('meta[property="og:title"]').getAttribute('content')).toBeTruthy();
+    expect(await page.locator('meta[property="og:description"]').getAttribute('content')).toBeTruthy();
+    expect(await page.locator('meta[property="og:image"]').getAttribute('content')).toContain('/images/alqaser/og-alqaser.jpg');
+    expect(await page.locator('meta[name="twitter:card"]').getAttribute('content')).toBe('summary_large_image');
+
+    const robotsContent = (await page.locator('meta[name="robots"]').getAttribute('content')) ?? '';
+    expect(robotsContent, `Preview noindex policy on ${route}`).toContain('noindex');
+    expect(robotsContent, `Preview nofollow policy on ${route}`).toContain('nofollow');
+
+    // Force lazy images into the loading queue and wait for decode before checking integrity.
+    const brokenImages = await page.evaluate(async () => {
+      const images = Array.from(document.querySelectorAll('img'));
+      images.forEach((img) => {
+        img.loading = 'eager';
+      });
+      await Promise.all(
+        images.map(async (img) => {
+          try {
+            await img.decode();
+          } catch {
+            // Decode failures are reported by the integrity assertion below.
+          }
+        }),
+      );
+      return images
         .filter((img) => !img.complete || img.naturalWidth === 0)
-        .map((img) => img.getAttribute('src')),
-    );
+        .map((img) => img.currentSrc || img.getAttribute('src'));
+    });
     expect(brokenImages, `Broken images on ${route}`).toEqual([]);
   }
 
@@ -112,27 +145,44 @@ test('mobile navigation drawer opens, traps focus, closes with Escape, and close
   await expect(dialog).toBeHidden();
 });
 
-test('application form validates inputs and never shows fake success without backend API', async ({
+test('application form validates and hands off to WhatsApp when the backend is not configured', async ({
   page,
 }) => {
+  await page.route('https://wa.me/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><title>WhatsApp handoff intercepted by Playwright</title>',
+    });
+  });
+
   await page.goto('/ar/join');
-  // Trigger validation errors
-  await page.getByRole('button', { name: 'إرسال الطلب' }).click();
+  const submitButton = page.getByRole('button', { name: 'أرسل عبر واتساب' });
+
+  // Empty submission must remain on the page and expose field-level validation.
+  await submitButton.click();
   await expect(page.getByText('الاسم الكامل مطلوب.')).toBeVisible();
   await expect(page.getByText('رقم الجوال مطلوب.')).toBeVisible();
   await expect(page.getByText('يرجى تأكيد الإقرار قبل إرسال الطلب.')).toBeVisible();
 
-  // Fill valid input while backend endpoint is unconfigured
   await page.getByLabel(/الاسم الكامل/).fill('أحمد محمود');
   await page.getByLabel(/رقم الجوال/).fill('+970591234567');
-  await page.getByLabel(/تفاصيل الطلب/).fill('اختبار التحقق من عدم إظهار نجاح وهمي.');
+  await page.getByLabel(/تفاصيل الطلب/).fill('اختبار تسليم الطلب عبر واتساب.');
   await page.locator('#privacyAcknowledged').check();
-  await page.getByRole('button', { name: 'إرسال الطلب' }).click();
 
-  await expect(
-    page.getByRole('alert').filter({ hasText: /POST \/api\/v1\/public\/registration-requests/ }),
-  ).toBeVisible();
-  await expect(page.getByText('وصلنا طلبك بنجاح')).toHaveCount(0);
+  const handoffRequest = page.waitForRequest((request) =>
+    request.url().startsWith('https://wa.me/972567793668?text='),
+  );
+  await submitButton.click();
+  const request = await handoffRequest;
+  const destination = new URL(request.url());
+  const message = destination.searchParams.get('text') ?? '';
+
+  expect(destination.pathname).toBe('/972567793668');
+  expect(message).toContain('طلب التحاق طالب');
+  expect(message).toContain('أحمد محمود');
+  expect(message).toContain('+970591234567');
+  expect(message).toContain('اختبار تسليم الطلب عبر واتساب.');
 });
 
 test('404 page renders localized branded recovery UI', async ({ page }) => {
@@ -157,8 +207,8 @@ test('no horizontal overflow across all 7 required viewports', async ({ page }) 
   }
 });
 
-test('WCAG 2.2 AA automated audit passes on core Arabic and English pages', async ({ page }) => {
-  for (const route of ['/ar', '/ar/about', '/ar/programs', '/ar/join', '/ar/contact', '/en', '/en/join']) {
+test('WCAG 2.2 AA automated audit passes across every Arabic and English public route', async ({ page }) => {
+  for (const route of PUBLIC_ROUTES) {
     await page.goto(route, { waitUntil: 'networkidle' });
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -170,11 +220,281 @@ test('WCAG 2.2 AA automated audit passes on core Arabic and English pages', asyn
   }
 });
 
-test('production-safe mode keeps flagged numeric claims hidden', async ({ page }) => {
-  if (process.env.EXPECT_PREVIEW === 'true') test.skip();
-  await page.goto('/ar');
-  const text = await page.textContent('body');
-  for (const fig of ['+31,000', '+18,500', '+45,000', '+140']) {
-    expect(text, `Unapproved metric ${fig} must not appear in production mode`).not.toContain(fig);
+
+
+test('preview sitemap and robots endpoints are correct and exclude draft-only pages', async ({ page }) => {
+  const [sitemapResponse, robotsResponse] = await Promise.all([
+    page.request.get('/sitemap.xml'),
+    page.request.get('/robots.txt'),
+  ]);
+
+  expect(sitemapResponse.status()).toBe(200);
+  expect(sitemapResponse.headers()['content-type']).toContain('application/xml');
+  const sitemapXml = await sitemapResponse.text();
+  expect(sitemapXml).toContain('<urlset');
+  expect(sitemapXml).toContain('/ar');
+  expect(sitemapXml).toContain('/en');
+  expect(sitemapXml).toContain('hreflang="ar"');
+  expect(sitemapXml).toContain('hreflang="en"');
+  expect(sitemapXml).not.toContain('/privacy');
+  expect(sitemapXml).not.toContain('<lastmod>');
+
+  expect(robotsResponse.status()).toBe(200);
+  const robotsText = await robotsResponse.text();
+  expect(robotsText).toContain('User-Agent: *');
+  expect(robotsText).toContain('Disallow: /');
+  expect(robotsText).not.toContain('Sitemap:');
+});
+
+test('homepage respects critical-image loading and client JavaScript budgets', async ({ page }) => {
+  const externalFontRequests: string[] = [];
+  page.on('request', (request) => {
+    const url = request.url();
+    if (/fonts\.(googleapis|gstatic)\.com/i.test(url)) externalFontRequests.push(url);
+  });
+
+  await page.addInitScript(() => {
+    const state: { value: number | null } = { value: null };
+    Object.defineProperty(window, '__alqLcpState', {
+      value: state,
+      configurable: false,
+      enumerable: false,
+      writable: false,
+    });
+
+    if (typeof PerformanceObserver === 'undefined') return;
+
+    try {
+      const observer = new PerformanceObserver((list) => {
+        const entries = list.getEntries();
+        const latest = entries[entries.length - 1];
+        if (latest) state.value = latest.startTime;
+      });
+      observer.observe({ type: 'largest-contentful-paint', buffered: true });
+    } catch {
+      // Browsers without buffered LCP observation are reported as unsupported below.
+    }
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar', { waitUntil: 'networkidle' });
+
+  const heroImage = page.locator('section[aria-labelledby="home-title"] img[data-photo-asset="focus"]');
+  await expect(heroImage).toHaveAttribute('fetchpriority', 'high');
+
+  const belowFoldStudyImage = page.locator('#student-first [data-photo-asset="hall"] img');
+  await expect(belowFoldStudyImage).toHaveAttribute('loading', 'lazy');
+
+  const measurements = await page.evaluate(() => {
+    const scripts = performance
+      .getEntriesByType('resource')
+      .filter((entry) =>
+        entry.name.includes('/_next/static/chunks/') &&
+        entry.name.endsWith('.js'),
+      ) as PerformanceResourceTiming[];
+    const lcpState = (
+      window as typeof window & { __alqLcpState?: { value: number | null } }
+    ).__alqLcpState;
+
+    return {
+      javascriptChunkCount: scripts.length,
+      javascriptDecodedBytes: scripts.reduce((total, entry) => total + entry.decodedBodySize, 0),
+      lcpMs: lcpState?.value ?? null,
+    };
+  });
+
+  expect(measurements.javascriptChunkCount).toBeGreaterThan(0);
+  expect(measurements.javascriptDecodedBytes).toBeLessThan(1_500_000);
+  expect(measurements.lcpMs).not.toBeNull();
+  expect(measurements.lcpMs ?? Number.POSITIVE_INFINITY).toBeLessThan(5_000);
+  expect(externalFontRequests).toEqual([]);
+
+  test.info().annotations.push({
+    type: 'performance-budget',
+    description: JSON.stringify(measurements),
+  });
+});
+
+test('skip link moves keyboard focus to the main landmark in both locales', async ({ page }) => {
+  for (const locale of ['ar', 'en'] as const) {
+    await page.goto(`/${locale}`);
+    const skipLink = page.locator('a[href="#main-content"]').first();
+    const main = page.locator('#main-content');
+
+    await expect(main).toHaveAttribute('tabindex', '-1');
+    await page.keyboard.press('Tab');
+    await expect(skipLink).toBeFocused();
+    await expect(skipLink).toBeVisible();
+    await page.keyboard.press('Enter');
+
+    await expect(page).toHaveURL(/#main-content$/);
+    await expect(main).toBeFocused();
   }
+});
+
+test('student FAQ disclosures work with keyboard input in Arabic and English', async ({ page }) => {
+  for (const locale of ['ar', 'en'] as const) {
+    await page.goto(`/${locale}`);
+    const faqSection = page.locator('#student-faq');
+    await expect(faqSection).toBeVisible();
+
+    const firstItem = faqSection.locator('details').first();
+    const summary = firstItem.locator('summary');
+    await expect(firstItem).not.toHaveAttribute('open', '');
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await expect(firstItem).toHaveAttribute('open', '');
+    await expect(firstItem.locator('p')).toBeVisible();
+  }
+});
+
+test('privacy page explains the WhatsApp handoff without claiming website storage or receipt', async ({ page }) => {
+  for (const locale of ['ar', 'en'] as const) {
+    await page.goto(`/${locale}/privacy`);
+    const note = page.getByTestId('whatsapp-privacy-note');
+    await expect(note).toBeVisible();
+    await expect(note.getByRole('heading')).toBeVisible();
+    if (locale === 'ar') {
+      await expect(note).toContainText('لا تُحفظ تفاصيل الطلب داخل هذا الموقع حالياً');
+      await expect(note).toContainText('حتى تضغط بنفسك على «إرسال»');
+    } else {
+      await expect(note).toContainText('does not currently store the request details');
+      await expect(note).toContainText('until you press Send in WhatsApp');
+    }
+  }
+});
+
+test('published impact indicators stay visible as separate source figures', async ({ page }) => {
+  await page.goto('/ar');
+  const homepageText = await page.locator('body').innerText();
+
+  for (const figure of ['+31,000', '+18,500', '+45,000', '+140']) {
+    expect(homepageText, `Published source metric ${figure} should be visible`).toContain(figure);
+  }
+
+  // Never invent a total by summing indicators that measure different units.
+  expect(homepageText).not.toMatch(/94,?640|49,?500/);
+});
+
+
+test('student-first homepage keeps the seat request visible and explains the student journey', async ({ page }) => {
+  for (const locale of ['ar', 'en'] as const) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
+
+    const requestLabel = locale === 'ar' ? 'اطلب مقعدك' : 'Request a seat';
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: requestLabel, exact: true }).first()).toBeVisible();
+    await expect(page.locator('#student-first')).toBeVisible();
+    await expect(page.locator('#student-first').getByRole('heading', { level: 2 })).toBeVisible();
+    await expect(page.locator('#student-first').getByRole('list').first()).toBeAttached();
+  }
+});
+
+test('gallery filters expose pressed state and the RTL lightbox supports keyboard navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar/gallery');
+  const filters = page.getByRole('group', { name: 'تصفية صور المعرض حسب التصنيف' });
+  const all = filters.getByRole('button', { name: 'الكل' });
+  const training = filters.getByRole('button', { name: 'التدريب' });
+  await expect(all).toHaveAttribute('aria-pressed', 'true');
+  await training.click();
+  await expect(training).toHaveAttribute('aria-pressed', 'true');
+  await all.click();
+  await expect(page.getByText('صور معروضة: 5')).toBeVisible();
+  await page.getByRole('button', { name: /عرض الصورة بحجم كامل/ }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('صورة 1 من 5')).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await expect(dialog.getByText('صورة 2 من 5')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+});
+
+test('partners page identifies historical published references without implying current activity', async ({ page }) => {
+  await page.goto('/en/partners');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('published materials');
+  await expect(page.getByText(/does not, by itself, confirm that any collaboration is currently active/i)).toBeVisible();
+  await expect(page.getByText('Published reference').first()).toBeVisible();
+});
+
+test('programme catalogue presents its result count and registration state clearly', async ({ page }) => {
+  await page.goto('/en/programs');
+  await expect(page.getByText('Programs shown: 1')).toBeVisible();
+  await expect(page.getByText('Registration currently closed').first()).toBeVisible();
+});
+
+test('motion system stages the hero and gallery lightbox when motion is allowed', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar');
+
+  const heroAnimation = await page.locator('#home-title').evaluate((element) =>
+    window.getComputedStyle(element).animationName,
+  );
+  expect(heroAnimation).toBe('alq-hero-enter');
+
+  await page.getByRole('button', { name: 'فتح القائمة' }).click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toBeVisible();
+  const drawerAnimation = await drawer.evaluate((element) =>
+    window.getComputedStyle(element).animationName,
+  );
+  expect(drawerAnimation).toBe('alq-drawer-in-rtl');
+
+  await page.goto('/ar/gallery');
+  await page.getByRole('button', { name: /عرض الصورة بحجم كامل/ }).first().click();
+  const lightbox = page.getByRole('dialog');
+  await expect(lightbox).toBeVisible();
+  const lightboxAnimation = await lightbox.evaluate((element) =>
+    window.getComputedStyle(element).animationName,
+  );
+  expect(lightboxAnimation).toBe('alq-lightbox-in');
+});
+
+test('motion system honours reduced-motion preferences and keeps reveal content visible', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar');
+
+  const firstReveal = page.locator('.alq-reveal').first();
+  await expect(firstReveal).toHaveAttribute('data-reveal', 'visible');
+  const styles = await page.evaluate(() => {
+    const reveal = document.querySelector<HTMLElement>('.alq-reveal');
+    const hero = document.querySelector<HTMLElement>('#home-title');
+    if (!reveal || !hero) throw new Error('Expected reveal and hero elements to exist');
+    return {
+      revealOpacity: window.getComputedStyle(reveal).opacity,
+      revealTransform: window.getComputedStyle(reveal).transform,
+      heroAnimation: window.getComputedStyle(hero).animationName,
+    };
+  });
+  expect(styles).toEqual({ revealOpacity: '1', revealTransform: 'none', heroAnimation: 'none' });
+
+  await page.getByRole('button', { name: 'فتح القائمة' }).click();
+  const drawer = page.getByRole('dialog');
+  await expect(drawer).toBeVisible();
+  const drawerAnimation = await drawer.evaluate((element) =>
+    window.getComputedStyle(element).animationName,
+  );
+  expect(drawerAnimation).toBe('none');
+});
+
+
+test('homepage documentary photo story uses registry-backed images and localized captions', async ({ page }) => {
+  await page.goto('/ar');
+
+  await expect(
+    page.locator('section[aria-labelledby="home-title"] img[data-photo-asset="focus"]'),
+  ).toBeVisible();
+
+  const story = page.locator('[data-photo-story="homepage"]');
+  for (const assetId of ['focus', 'hall', 'workshop']) {
+    await expect(story.locator(`figure[data-photo-asset="${assetId}"]`)).toBeVisible();
+  }
+
+  await expect(story.getByText('الدراسة', { exact: true })).toBeVisible();
+  await expect(story.getByText('المساحة', { exact: true })).toBeVisible();
+  await expect(story.getByText('التدريب', { exact: true })).toBeVisible();
 });

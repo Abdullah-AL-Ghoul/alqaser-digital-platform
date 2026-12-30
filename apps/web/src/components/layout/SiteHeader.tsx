@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { Locale } from '@alqaser/contracts';
@@ -10,6 +11,7 @@ import { Container } from '@/components/layout/Container';
 import { LinkButton } from '@/components/buttons/Button';
 import { LanguageSwitcher } from '@/components/navigation/LanguageSwitcher';
 import { MobileNavDrawer, type NavItem } from '@/components/navigation/MobileNavDrawer';
+import { ScrollProgressBar } from '@/components/feedback/ScrollProgressBar';
 import { cn } from '@/lib/utils/cn';
 
 export function SiteHeader({
@@ -20,6 +22,14 @@ export function SiteHeader({
   dict: UiDictionary;
 }) {
   const pathname = usePathname() || `/${locale}`;
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const navItems: NavItem[] = [
     { label: dict.nav.home, href: localePath(locale, 'home'), matchExact: true },
@@ -34,8 +44,21 @@ export function SiteHeader({
   const joinHref = localePath(locale, 'join');
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/92 backdrop-blur-md">
-      <Container size="wide" className="h-[68px] md:h-[76px] flex items-center justify-between gap-4">
+    <header
+      className={cn(
+        'sticky top-0 z-40 border-b backdrop-blur-md transition-all duration-200',
+        scrolled
+          ? 'border-line-strong/80 bg-canvas/96 shadow-xs'
+          : 'border-line bg-canvas/90',
+      )}
+    >
+      <Container
+        size="wide"
+        className={cn(
+          'flex items-center justify-between gap-4 transition-[height] duration-200',
+          scrolled ? 'h-[62px] md:h-[66px]' : 'h-[68px] md:h-[76px]',
+        )}
+      >
         <Link
           href={localePath(locale, 'home')}
           className="inline-flex items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4"
@@ -54,13 +77,19 @@ export function SiteHeader({
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'px-3 py-2 rounded-lg text-[14px] font-medium transition-colors duration-150 whitespace-nowrap',
+                  'relative px-3 py-2 rounded-lg text-[14px] font-medium transition-colors duration-150 whitespace-nowrap',
                   active
-                    ? 'text-brand bg-brand-soft font-semibold'
+                    ? 'text-navy bg-gold-soft/90 font-semibold'
                     : 'text-ink-secondary hover:text-ink hover:bg-stone/70',
                 )}
               >
                 {item.label}
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-3 bottom-0.5 h-[2px] rounded-full bg-gold"
+                  />
+                )}
               </Link>
             );
           })}
@@ -99,6 +128,7 @@ export function SiteHeader({
           />
         </div>
       </Container>
+      <ScrollProgressBar locale={locale} />
     </header>
   );
 }

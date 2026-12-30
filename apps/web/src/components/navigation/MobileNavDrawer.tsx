@@ -64,11 +64,11 @@ export function MobileNavDrawer({
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[60] bg-navy/55 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out" />
+        <Dialog.Overlay className="alq-dialog-overlay fixed inset-0 z-[60] bg-navy/55 backdrop-blur-[2px]" />
         <Dialog.Content
           dir={isRtl ? 'rtl' : 'ltr'}
           className={cn(
-            'fixed inset-y-0 z-[70] w-[min(340px,88vw)] bg-surface border-line shadow-lg flex flex-col focus:outline-none',
+            'alq-drawer-panel fixed inset-y-0 z-[70] w-[min(340px,88vw)] bg-surface border-line shadow-lg flex flex-col focus:outline-none',
             isRtl ? 'right-0 border-l' : 'left-0 border-r',
           )}
         >

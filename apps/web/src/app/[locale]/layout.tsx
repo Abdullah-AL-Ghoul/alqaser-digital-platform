@@ -16,6 +16,7 @@ import '@/app/globals.css';
 import { LOCALES, getDirection, isLocale } from '@/lib/localization/locales';
 import { getDictionary } from '@/lib/localization/getDictionary';
 import { isPreviewUnapprovedEnabled, getSiteUrl } from '@/lib/config/env';
+import { getVisibleContacts } from '@/content/registry';
 import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/seo/jsonLd';
 import { DirectionShell } from '@/components/layout/DirectionShell';
 import { SkipLink } from '@/components/layout/SkipLink';
@@ -23,6 +24,7 @@ import { ReviewModeBanner } from '@/components/layout/ReviewModeBanner';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ToastProvider } from '@/components/feedback/Toast';
+import { MobileActionBar } from '@/components/navigation/MobileActionBar';
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -71,12 +73,13 @@ export default async function LocaleRootLayout({
   const dir = getDirection(locale);
   const dict = getDictionary(locale);
   const previewUnapproved = isPreviewUnapprovedEnabled();
+  const whatsappChannel = getVisibleContacts(previewUnapproved).find((c) => c.id === 'whatsapp');
 
   const orgSchema = buildOrganizationJsonLd(locale);
   const siteSchema = buildWebSiteJsonLd(locale);
 
   return (
-    <html lang={locale} dir={dir}>
+    <html lang={locale} dir={dir} data-scroll-behavior="smooth">
       <body className="flex min-h-dvh flex-col bg-canvas text-ink">
         <script
           type="application/ld+json"
@@ -91,10 +94,11 @@ export default async function LocaleRootLayout({
             <SkipLink label={dict.skipToContent} />
             {previewUnapproved && <ReviewModeBanner dict={dict} />}
             <SiteHeader locale={locale} dict={dict} />
-            <main id="main-content" className="flex-1">
+            <main id="main-content" tabIndex={-1} className="flex-1">
               {children}
             </main>
             <SiteFooter locale={locale} dict={dict} previewUnapproved={previewUnapproved} />
+            <MobileActionBar locale={locale} whatsappHref={whatsappChannel?.href} />
           </ToastProvider>
         </DirectionShell>
       </body>

@@ -135,12 +135,12 @@ export default async function AboutPage({
               <GraduationCap className="h-6 w-6" aria-hidden="true" />
             </span>
             <div className="space-y-3">
-              <p className="text-xs font-bold tracking-[0.16em] text-cyan-ink">{locale === 'ar' ? 'جوهر الحكاية' : 'THE HEART OF THE STORY'}</p>
+              <p className="text-xs font-bold tracking-[0.16em] text-cyan-ink">{dict.about.studentFirstLabel}</p>
               <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-ink">
-                {locale === 'ar' ? 'الطالب هو حجر الأساس' : 'The student is the cornerstone'}
+                {dict.about.studentFirstHeadline}
               </h2>
               <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
-                {pickText(INSTITUTION_IDENTITY.storyBody, locale)}
+                {dict.about.studentFirstBody}
               </p>
             </div>
           </article>

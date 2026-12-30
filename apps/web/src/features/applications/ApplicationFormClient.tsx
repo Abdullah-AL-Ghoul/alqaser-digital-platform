@@ -3,7 +3,18 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { z } from 'zod';
-import { AlertTriangle, CheckCircle2, Info, ShieldCheck } from 'lucide-react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  GraduationCap,
+  Handshake,
+  Info,
+  MessageCircle,
+  MessageSquareText,
+  Phone,
+  ShieldCheck,
+  User,
+} from 'lucide-react';
 import {
   APPLICATION_VALIDATION,
   type ApplicationRequestType,
@@ -18,6 +29,7 @@ import {
 import { isApiClientError } from '@/lib/api/errors';
 import { Button } from '@/components/buttons/Button';
 import { StatusBadge } from '@/components/brand/StatusBadge';
+import { CopyButton } from '@/components/feedback/CopyButton';
 import {
   CheckboxField,
   FormField,
@@ -41,6 +53,8 @@ interface ApplicationFormClientProps {
   availablePrograms?: Array<{ slug: string; title: string }>;
 }
 
+const WHATSAPP_NUMBER = '972567793668';
+
 export function ApplicationFormClient({
   locale,
   dict,
@@ -49,6 +63,7 @@ export function ApplicationFormClient({
   availablePrograms = [],
 }: ApplicationFormClientProps) {
   const mode = getApplicationSubmissionMode();
+  const ar = locale === 'ar';
   const [type, setType] = React.useState<ApplicationRequestType>(initialType);
   const [fullName, setFullName] = React.useState('');
   const [phone, setPhone] = React.useState('');
@@ -59,10 +74,27 @@ export function ApplicationFormClient({
   const [errors, setErrors] = React.useState<FormErrors>({});
   const [submitError, setSubmitError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
+  const [whatsappOpened, setWhatsappOpened] = React.useState(false);
   const [receipt, setReceipt] = React.useState<{
     referenceCode: string;
     mode: 'live' | 'dev_mock';
   } | null>(null);
+
+  const preparedMessage = React.useMemo(() => {
+    const program = availablePrograms.find((p) => p.slug === programSlug);
+    const lines = [
+      type === 'student'
+        ? ar ? 'طلب التحاق طالب' : 'Student application'
+        : ar ? 'طلب شراكة' : 'Partnership request',
+      fullName.trim() ? `${ar ? 'الاسم' : 'Name'}: ${fullName.trim()}` : '',
+      phone.trim() ? `${ar ? 'الجوال' : 'Phone'}: ${phone.trim()}` : '',
+      type === 'student' && programSlug
+        ? `${ar ? 'البرنامج' : 'Programme'}: ${program?.title ?? programSlug}`
+        : '',
+      details.trim() ? `${ar ? 'التفاصيل' : 'Details'}: ${details.trim()}` : '',
+    ].filter(Boolean);
+    return lines.join('\n');
+  }, [type, fullName, phone, programSlug, details, availablePrograms, ar]);
 
   const schema = React.useMemo(
     () =>
@@ -114,23 +146,17 @@ export function ApplicationFormClient({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
+    setWhatsappOpened(false);
     if (!validate()) return;
 
-    // No API configured yet: hand the request to WhatsApp with a prefilled message.
-    if (!process.env.NEXT_PUBLIC_API_BASE_URL) {
-      const ar = locale === 'ar';
-      const program = availablePrograms.find((p) => p.slug === programSlug);
-      const title = program ? (program as { title?: unknown }).title : undefined;
-      const lines = [
-        type === 'student' ? (ar ? 'طلب التحاق طالب' : 'Student application') : (ar ? 'طلب شراكة' : 'Partnership request'),
-        `${ar ? 'الاسم' : 'Name'}: ${fullName.trim()}`,
-        `${ar ? 'الجوال' : 'Phone'}: ${phone.trim()}`,
-        type === 'student' && programSlug
-          ? `${ar ? 'البرنامج' : 'Programme'}: ${typeof title === 'string' ? title : programSlug}`
-          : '',
-        details.trim() ? `${ar ? 'التفاصيل' : 'Details'}: ${details.trim()}` : '',
-      ].filter(Boolean);
-      window.location.href = `https://wa.me/972567793668?text=${encodeURIComponent(lines.join('\n'))}`;
+    // Consistent mode check: when no public API is configured, hand off via WhatsApp.
+    if (mode === 'unconfigured') {
+      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(preparedMessage)}`;
+      const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+      setWhatsappOpened(true);
+      if (!opened) {
+        window.location.href = waUrl;
+      }
       return;
     }
 
@@ -176,6 +202,7 @@ export function ApplicationFormClient({
 
   const handleReset = () => {
     setReceipt(null);
+    setWhatsappOpened(false);
     setFullName('');
     setPhone('');
     setDetails('');
@@ -190,7 +217,7 @@ export function ApplicationFormClient({
       <div
         role="status"
         aria-live="polite"
-        className="rounded-2xl border border-success-border bg-surface p-6 sm:p-8 shadow-sm space-y-5"
+        className="alq-filter-fade rounded-2xl border border-success-border bg-surface p-6 sm:p-8 shadow-sm space-y-5"
       >
         <div className="flex items-start gap-3">
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-success-bg text-success-fg border border-success-border">
@@ -224,7 +251,6 @@ export function ApplicationFormClient({
 
   return (
     <div className="space-y-6">
-      {/* Integration honesty banner (never pretends backend exists when unconfigured) */}
       {mode === 'unconfigured' && (
         <div
           role="note"
@@ -256,7 +282,6 @@ export function ApplicationFormClient({
         onSubmit={handleSubmit}
         className="rounded-2xl border border-line bg-surface p-6 sm:p-8 shadow-sm space-y-6"
       >
-        {/* Request type selector */}
         <fieldset className="space-y-3">
           <legend className="text-sm font-semibold text-ink">{dict.join.typeLabel}</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -266,22 +291,25 @@ export function ApplicationFormClient({
                   value: 'student' as const,
                   title: dict.join.typeStudent,
                   hint: dict.join.typeStudentHint,
+                  icon: GraduationCap,
                 },
                 {
                   value: 'partner' as const,
                   title: dict.join.typePartner,
                   hint: dict.join.typePartnerHint,
+                  icon: Handshake,
                 },
               ] as const
             ).map((option) => {
               const selected = type === option.value;
+              const Icon = option.icon;
               return (
                 <label
                   key={option.value}
                   className={cn(
-                    'flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition-colors duration-150',
+                    'flex items-start gap-3 rounded-xl border p-4 cursor-pointer transition-all duration-150',
                     selected
-                      ? 'border-brand bg-brand-soft/60 text-ink'
+                      ? 'border-navy bg-gold-soft/75 text-ink shadow-xs'
                       : 'border-line-strong bg-canvas/60 text-ink-secondary hover:bg-stone/70',
                   )}
                 >
@@ -291,10 +319,13 @@ export function ApplicationFormClient({
                     value={option.value}
                     checked={selected}
                     onChange={() => setType(option.value)}
-                    className="mt-1 h-4 w-4 accent-brand shrink-0 cursor-pointer"
+                    className="mt-1 h-4 w-4 accent-navy shrink-0 cursor-pointer"
                   />
-                  <span className="flex flex-col gap-0.5">
-                    <span className="text-sm font-semibold text-ink">{option.title}</span>
+                  <span className="flex flex-col gap-0.5 flex-1">
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold text-navy">
+                      <Icon className="h-4 w-4 shrink-0 text-gold-ink" aria-hidden="true" />
+                      {option.title}
+                    </span>
                     <span className="text-xs text-ink-muted leading-relaxed">{option.hint}</span>
                   </span>
                 </label>
@@ -331,19 +362,26 @@ export function ApplicationFormClient({
           error={errors.fullName}
         >
           {(props) => (
-            <TextInput
-              {...props}
-              type="text"
-              autoComplete="name"
-              value={fullName}
-              maxLength={APPLICATION_VALIDATION.fullNameMax}
-              placeholder={dict.join.fullNamePlaceholder}
-              hasError={Boolean(errors.fullName)}
-              onChange={(e) => {
-                setFullName(e.target.value);
-                if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
-              }}
-            />
+            <div className="relative">
+              <User
+                className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
+                aria-hidden="true"
+              />
+              <TextInput
+                {...props}
+                type="text"
+                autoComplete="name"
+                value={fullName}
+                maxLength={APPLICATION_VALIDATION.fullNameMax}
+                placeholder={dict.join.fullNamePlaceholder}
+                hasError={Boolean(errors.fullName)}
+                className="ps-10"
+                onChange={(e) => {
+                  setFullName(e.target.value);
+                  if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: undefined }));
+                }}
+              />
+            </div>
           )}
         </FormField>
 
@@ -355,22 +393,28 @@ export function ApplicationFormClient({
           error={errors.phone}
         >
           {(props) => (
-            <TextInput
-              {...props}
-              type="tel"
-              dir="ltr"
-              autoComplete="tel"
-              inputMode="tel"
-              value={phone}
-              maxLength={16}
-              placeholder={dict.join.phonePlaceholder}
-              hasError={Boolean(errors.phone)}
-              className="alq-tabular text-start"
-              onChange={(e) => {
-                setPhone(e.target.value);
-                if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
-              }}
-            />
+            <div className="relative">
+              <Phone
+                className="pointer-events-none absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
+                aria-hidden="true"
+              />
+              <TextInput
+                {...props}
+                type="tel"
+                dir="ltr"
+                autoComplete="tel"
+                inputMode="tel"
+                value={phone}
+                maxLength={16}
+                placeholder={dict.join.phonePlaceholder}
+                hasError={Boolean(errors.phone)}
+                className="alq-tabular text-start ps-10"
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }));
+                }}
+              />
+            </div>
           )}
         </FormField>
 
@@ -382,24 +426,52 @@ export function ApplicationFormClient({
           meta={dict.join.charCount.replace('{count}', String(details.length))}
         >
           {(props) => (
-            <TextArea
-              {...props}
-              rows={4}
-              value={details}
-              maxLength={APPLICATION_VALIDATION.detailsMax}
-              placeholder={
-                type === 'student'
-                  ? dict.join.detailsStudentPlaceholder
-                  : dict.join.detailsPartnerPlaceholder
-              }
-              hasError={Boolean(errors.details)}
-              onChange={(e) => {
-                setDetails(e.target.value);
-                if (errors.details) setErrors((prev) => ({ ...prev, details: undefined }));
-              }}
-            />
+            <div className="relative">
+              <MessageSquareText
+                className="pointer-events-none absolute start-3.5 top-3.5 h-4 w-4 text-ink-muted"
+                aria-hidden="true"
+              />
+              <TextArea
+                {...props}
+                rows={4}
+                value={details}
+                maxLength={APPLICATION_VALIDATION.detailsMax}
+                placeholder={
+                  type === 'student'
+                    ? dict.join.detailsStudentPlaceholder
+                    : dict.join.detailsPartnerPlaceholder
+                }
+                hasError={Boolean(errors.details)}
+                className="ps-10"
+                onChange={(e) => {
+                  setDetails(e.target.value);
+                  if (errors.details) setErrors((prev) => ({ ...prev, details: undefined }));
+                }}
+              />
+            </div>
           )}
         </FormField>
+
+        {/* Live WhatsApp message preview when backend API is unconfigured */}
+        {mode === 'unconfigured' && (fullName.trim() || phone.trim() || details.trim()) && (
+          <div className="alq-filter-fade rounded-xl border border-gold/40 bg-gold-soft/45 p-4 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-navy">
+                <MessageCircle className="h-4 w-4 text-gold-ink" aria-hidden="true" />
+                {ar ? 'معاينة رسالة واتساب الجاهزة' : 'WhatsApp message preview'}
+              </p>
+              <CopyButton
+                value={preparedMessage}
+                label={ar ? 'نسخ الرسالة' : 'Copy message'}
+                copiedLabel={ar ? 'تم النسخ' : 'Copied'}
+                toastTitle={ar ? 'تم نسخ نص الرسالة إلى الحافظة' : 'Message copied to clipboard'}
+              />
+            </div>
+            <pre className="whitespace-pre-wrap break-words rounded-lg border border-navy/10 bg-surface p-3 font-sans text-sm leading-relaxed text-ink-secondary">
+              {preparedMessage}
+            </pre>
+          </div>
+        )}
 
         <CheckboxField
           id="privacyAcknowledged"
@@ -424,6 +496,21 @@ export function ApplicationFormClient({
           }
         />
 
+        {whatsappOpened && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="alq-filter-fade rounded-xl border border-success-border bg-success-bg p-4 flex items-start gap-3 text-sm text-success-fg"
+          >
+            <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="leading-relaxed">
+              {ar
+                ? 'تم تجهيز رسالتك وفتح واتساب. لا يصل الطلب إلى الفريق حتى تضغط زر «إرسال» داخل واتساب.'
+                : 'Your message is ready in WhatsApp. The team only receives it after you press Send in WhatsApp.'}
+            </p>
+          </div>
+        )}
+
         {submitError && (
           <div
             role="alert"
@@ -434,17 +521,27 @@ export function ApplicationFormClient({
           </div>
         )}
 
-        <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-line">
+        <div className="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-line">
           <p className="inline-flex items-center gap-2 text-xs text-ink-muted">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-cyan-ink" aria-hidden="true" />
+            <ShieldCheck className="h-4 w-4 shrink-0 text-gold-ink" aria-hidden="true" />
             <span>{dict.join.ruleTitle}</span>
           </p>
-          <Button type="submit" size="lg" loading={submitting} className="sm:min-w-48">
+          <Button
+            type="submit"
+            size="lg"
+            loading={submitting}
+            className="alq-shimmer sm:min-w-52"
+          >
+            {mode === 'unconfigured' && !submitting && (
+              <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            )}
             {submitting
               ? dict.join.submittingButton
-              : process.env.NEXT_PUBLIC_API_BASE_URL
+              : mode !== 'unconfigured'
                 ? dict.join.submitButton
-                : locale === 'ar' ? 'أرسل عبر واتساب' : 'Send via WhatsApp'}
+                : ar
+                  ? 'أرسل عبر واتساب'
+                  : 'Send via WhatsApp'}
           </Button>
         </div>
       </form>
