@@ -195,12 +195,40 @@ export function NewsManagement({ locale, dict }: { locale: Locale; dict: UiDicti
   const [summaryEn, setSummaryEn] = useState('');
   const [date, setDate] = useState('2026-12-30');
   const [notice, setNotice] = useState(false);
+  const [editNotice, setEditNotice] = useState(false);
+  const [editingNewsId, setEditingNewsId] = useState<string | null>(null);
+  const [editTitleAr, setEditTitleAr] = useState('');
+  const [editTitleEn, setEditTitleEn] = useState('');
+  const [editSummaryAr, setEditSummaryAr] = useState('');
+  const [editSummaryEn, setEditSummaryEn] = useState('');
 
   const create = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!titleAr.trim() || !titleEn.trim() || !summaryAr.trim() || !summaryEn.trim() || !date) return;
     createDemoNews({ title: { ar: titleAr.trim(), en: titleEn.trim() }, summary: { ar: summaryAr.trim(), en: summaryEn.trim() }, publishedAt: date, status: 'draft' });
     setTitleAr(''); setTitleEn(''); setSummaryAr(''); setSummaryEn(''); setNotice(true);
+  };
+
+  const beginEdit = (item: DemoNewsItem) => {
+    setEditingNewsId(item.id);
+    setEditTitleAr(item.title.ar);
+    setEditTitleEn(item.title.en);
+    setEditSummaryAr(item.summary.ar);
+    setEditSummaryEn(item.summary.en);
+    setEditNotice(false);
+  };
+
+  const cancelEdit = () => setEditingNewsId(null);
+
+  const saveEdit = (event: React.FormEvent<HTMLFormElement>, itemId: string) => {
+    event.preventDefault();
+    if (!editTitleAr.trim() || !editTitleEn.trim() || !editSummaryAr.trim() || !editSummaryEn.trim()) return;
+    updateDemoNews(itemId, {
+      title: { ar: editTitleAr.trim(), en: editTitleEn.trim() },
+      summary: { ar: editSummaryAr.trim(), en: editSummaryEn.trim() },
+    });
+    setEditingNewsId(null);
+    setEditNotice(true);
   };
 
   const toggle = (item: DemoNewsItem) => updateDemoNews(item.id, { status: item.status === 'published' ? 'draft' : 'published' });
@@ -210,6 +238,7 @@ export function NewsManagement({ locale, dict }: { locale: Locale; dict: UiDicti
       <RecordNotice>{dict.platform.applicationDemoDataLabel}</RecordNotice>
       <PlatformPageHeader eyebrow={dict.platform.adminNewsEyebrow} title={dict.platform.adminNewsTitle} description={dict.platform.adminNewsDescription} />
       {notice && <p role="status" className="rounded-xl border border-success-border bg-success-bg p-3 text-sm text-success-fg">{dict.platform.adminNewsCreated}</p>}
+      {editNotice && <p role="status" className="rounded-xl border border-success-border bg-success-bg p-3 text-sm text-success-fg">{dict.platform.adminNewsUpdated}</p>}
       <form onSubmit={create} className="space-y-4 rounded-2xl border border-line bg-canvas/60 p-4 sm:p-5">
         <h2 className="font-display font-bold text-ink">{dict.platform.adminNewsCreateTitle}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -231,9 +260,39 @@ export function NewsManagement({ locale, dict }: { locale: Locale; dict: UiDicti
             </div>
             <h2 className="font-display font-bold text-ink">{item.title[locale]}</h2>
             <p className="text-sm leading-7 text-ink-secondary">{item.summary[locale]}</p>
-            <button type="button" onClick={() => toggle(item)} className="min-h-11 rounded-lg border border-line-strong px-4 py-2 text-sm font-semibold hover:bg-brand-soft">
-              {item.status === 'published' ? dict.platform.adminNewsUnpublish : dict.platform.adminNewsPublish}
-            </button>
+            {editingNewsId === item.id ? (
+              <form onSubmit={(event) => saveEdit(event, item.id)} className="space-y-4 rounded-xl border border-line bg-canvas/60 p-4">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label htmlFor={`edit-news-title-ar-${item.id}`} className="text-sm font-semibold text-ink">{dict.platform.adminNewsEditTitleAr}</label>
+                    <TextInput id={`edit-news-title-ar-${item.id}`} required value={editTitleAr} onChange={(event) => setEditTitleAr(event.target.value)} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor={`edit-news-title-en-${item.id}`} className="text-sm font-semibold text-ink">{dict.platform.adminNewsEditTitleEn}</label>
+                    <TextInput id={`edit-news-title-en-${item.id}`} required value={editTitleEn} onChange={(event) => setEditTitleEn(event.target.value)} dir="ltr" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor={`edit-news-summary-ar-${item.id}`} className="text-sm font-semibold text-ink">{dict.platform.adminNewsEditSummaryAr}</label>
+                    <TextArea id={`edit-news-summary-ar-${item.id}`} required rows={3} value={editSummaryAr} onChange={(event) => setEditSummaryAr(event.target.value)} />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor={`edit-news-summary-en-${item.id}`} className="text-sm font-semibold text-ink">{dict.platform.adminNewsEditSummaryEn}</label>
+                    <TextArea id={`edit-news-summary-en-${item.id}`} required rows={3} value={editSummaryEn} onChange={(event) => setEditSummaryEn(event.target.value)} dir="ltr" />
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="submit" className="min-h-11 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-ink-inverse">{dict.platform.adminNewsSave}</button>
+                  <button type="button" onClick={cancelEdit} className="min-h-11 rounded-lg border border-line-strong px-4 py-2 text-sm font-semibold text-ink">{dict.platform.adminNewsCancel}</button>
+                </div>
+              </form>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <button type="button" onClick={() => beginEdit(item)} className="min-h-11 rounded-lg border border-line-strong px-4 py-2 text-sm font-semibold hover:bg-brand-soft">{dict.platform.adminNewsEdit}</button>
+                <button type="button" onClick={() => toggle(item)} className="min-h-11 rounded-lg border border-line-strong px-4 py-2 text-sm font-semibold hover:bg-brand-soft">
+                  {item.status === 'published' ? dict.platform.adminNewsUnpublish : dict.platform.adminNewsPublish}
+                </button>
+              </div>
+            )}
           </article>
         ))}
       </div>

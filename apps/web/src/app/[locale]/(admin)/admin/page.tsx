@@ -1,5 +1,5 @@
 import {
-  Activity, ClipboardList, FileText, Newspaper, Settings2, Users,
+  Activity, ClipboardList, FileText, Newspaper, Settings2, Users, UserRoundCog,
 } from 'lucide-react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -14,7 +14,10 @@ const CARDS = [
   { key: 'attendance', href: '/attendance', icon: Activity },
   { key: 'news', href: '/news', icon: Newspaper },
   { key: 'content', href: '/content', icon: FileText },
+  { key: 'reports', href: '/reports', icon: Activity },
+  { key: 'staff', href: '/staff', icon: UserRoundCog },
   { key: 'settings', href: '/settings', icon: Settings2 },
+  { key: 'activity', href: '/activity', icon: Activity },
 ] as const;
 
 export default async function AdminOverviewPage({ params }: { params: Promise<{ locale: string }> }) {

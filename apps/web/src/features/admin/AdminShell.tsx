@@ -1,5 +1,8 @@
+'use client';
+
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   Activity, ClipboardList, FileText, LayoutDashboard, Newspaper, Settings2, Users, UserRoundCog,
 } from 'lucide-react';
@@ -7,6 +10,7 @@ import type { Locale } from '@alqaser/contracts';
 import type { UiDictionary } from '@/content/ar/ui';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { DemoModeBanner } from '@/components/platform/DemoModeBanner';
+import { cn } from '@/lib/utils/cn';
 
 const ITEMS = [
   { key: 'overview', path: '', icon: LayoutDashboard },
@@ -28,6 +32,8 @@ export function AdminShell({
   dict: UiDictionary;
   children: ReactNode;
 }) {
+  const pathname = usePathname();
+
   return (
     <div className="min-h-dvh bg-canvas">
       <SkipLink label={dict.skipToContent} />
@@ -54,10 +60,25 @@ export function AdminShell({
                   const Icon = item.icon;
                   return (
                     <li key={item.key}>
-                      <Link href={`/${locale}/admin${item.path}`} className="group flex min-h-11 items-center gap-2.5 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium text-ink-secondary transition-colors hover:border-line hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
-                        <Icon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
-                        <span>{dict.platform.adminNav[item.key]}</span>
-                      </Link>
+                      {(() => {
+                        const href = `/${locale}/admin${item.path}`;
+                        const active = pathname === href;
+                        return (
+                          <Link
+                            href={href}
+                            aria-current={active ? 'page' : undefined}
+                            className={cn(
+                              'group flex min-h-11 items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
+                              active
+                                ? 'border-brand/30 bg-brand-soft text-brand'
+                                : 'border-transparent text-ink-secondary hover:border-line hover:bg-canvas hover:text-ink',
+                            )}
+                          >
+                            <Icon className="h-4 w-4 shrink-0 opacity-80" aria-hidden="true" />
+                            <span>{dict.platform.adminNav[item.key]}</span>
+                          </Link>
+                        );
+                      })()}
                     </li>
                   );
                 })}

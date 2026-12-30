@@ -28,6 +28,8 @@ test('all Admin management routes are localized, noindex, responsive, and axe-cl
     await expect(page.locator('html')).toHaveAttribute('lang', item.locale);
     await expect(page.locator('html')).toHaveAttribute('dir', item.direction);
     await expect(page.getByRole('heading', { level: 1, name: item.title })).toBeVisible();
+    const activeLink = page.getByRole('navigation', { name: item.locale === 'ar' ? 'تنقل الإدارة' : 'Administration navigation' }).getByRole('link', { name: item.title === 'Student Records' || item.title === 'ملفات الطلاب' ? (item.locale === 'ar' ? 'الطلاب' : 'Students') : item.title === 'Attendance Management' || item.title === 'إدارة الحضور والغياب' ? (item.locale === 'ar' ? 'الحضور والغياب' : 'Attendance') : item.title === 'News & Announcements' || item.title === 'إدارة الأخبار والإعلانات' ? (item.locale === 'ar' ? 'الأخبار والإعلانات' : 'News & Announcements') : item.title === 'Website Content Management' || item.title === 'إدارة محتوى الموقع' ? (item.locale === 'ar' ? 'إدارة المحتوى' : 'Content Management') : item.title === 'Reports & Metrics' || item.title === 'التقارير والمؤشرات' ? (item.locale === 'ar' ? 'التقارير' : 'Reports') : item.title === 'Staff & Roles' || item.title === 'الموظفون والصلاحيات' ? (item.locale === 'ar' ? 'الموظفون والصلاحيات' : 'Staff & Roles') : item.title === 'Platform Settings' || item.title === 'إعدادات المنصة' ? (item.locale === 'ar' ? 'الإعدادات' : 'Settings') : (item.locale === 'ar' ? 'سجل النشاط' : 'Activity Log') });
+    await expect(activeLink).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('status')).toContainText(
       item.locale === 'ar' ? 'بيئة تجريبية' : 'Demo environment',
     );
@@ -77,7 +79,7 @@ test('Admin attendance filters and updates only in-memory demo status', async ({
   await expect(page.getByText('لا توجد سجلات تطابق عوامل التصفية.')).toBeVisible();
 });
 
-test('Admin news creates and changes a demo-only announcement', async ({ page }) => {
+test('Admin news can create, edit, and preview a demo-only announcement', async ({ page }) => {
   await page.goto('/ar/admin/news');
   await page.getByLabel('العنوان بالعربية').fill('عنوان خبر معاينة جديد');
   await page.getByLabel('العنوان بالإنجليزية').fill('New preview news title');
@@ -86,10 +88,22 @@ test('Admin news creates and changes a demo-only announcement', async ({ page })
   await page.getByRole('button', { name: 'إنشاء مسودة تجريبية' }).click();
   await expect(page.getByRole('status')).toContainText('تم إنشاء مسودة تجريبية');
   await expect(page.getByRole('heading', { name: 'عنوان خبر معاينة جديد' })).toBeVisible();
+
   const draftCard = page.locator('article').filter({ hasText: 'عنوان خبر معاينة جديد' });
-  await draftCard.getByRole('button', { name: 'نشر في المعاينة فقط' }).click();
-  await expect(draftCard).toContainText('منشور في المعاينة فقط');
-  await expect(draftCard).toContainText('بيانات تجريبية');
+  await draftCard.getByRole('button', { name: 'تعديل الخبر التجريبي' }).click();
+  await page.getByLabel('تعديل العنوان بالعربية').fill('عنوان الخبر بعد التعديل');
+  await page.getByLabel('تعديل العنوان بالإنجليزية').fill('Edited preview news title');
+  await page.getByLabel('تعديل الملخص بالعربية').fill('ملخص تم تحديثه للمعاينة فقط.');
+  await page.getByLabel('تعديل الملخص بالإنجليزية').fill('Summary updated for preview only.');
+  await page.getByRole('button', { name: 'حفظ التعديلات التجريبية' }).click();
+
+  const editedCard = page.locator('article').filter({ hasText: 'عنوان الخبر بعد التعديل' });
+  await expect(editedCard).toContainText('ملخص تم تحديثه للمعاينة فقط.');
+  await expect(page.getByRole('status')).toContainText('تم تحديث الخبر التجريبي');
+
+  await editedCard.getByRole('button', { name: 'نشر في المعاينة فقط' }).click();
+  await expect(editedCard).toContainText('منشور في المعاينة فقط');
+  await expect(editedCard).toContainText('بيانات تجريبية');
 });
 
 test('Admin content, reports, roles, settings, and activity avoid invented institutional data', async ({ page }) => {
