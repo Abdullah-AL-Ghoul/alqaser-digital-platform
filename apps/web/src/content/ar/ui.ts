@@ -180,8 +180,7 @@ export const arDictionary = {
     adminActivityDescription: 'لا نسجل أحداثًا مؤسسية أو نشاط موظفين في النموذج التجريبي.',
     adminActivityEmptyTitle: 'لا يوجد سجل نشاط تجريبي',
     adminActivityEmptyBody: 'ستبقى هذه القائمة فارغة حتى تتوفر أحداث موثوقة أو سجل تجريبي صريح.',
-    adminNav: {
-
+    adminCards: {
       applications: { title: 'طلبات التسجيل', description: 'مراجعة الطلبات الواردة ومتابعة حالاتها وقرارات القبول.' },
       students: { title: 'ملفات الطلاب', description: 'استعراض الملفات الطلابية والبيانات المرتبطة بها.' },
       attendance: { title: 'الحضور والغياب', description: 'متابعة سجلات الحضور والغياب وإدارتها.' },

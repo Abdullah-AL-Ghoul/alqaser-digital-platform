@@ -186,8 +186,7 @@ export const enDictionary: UiDictionary = {
     adminActivityDescription: 'No institutional events or staff activity are recorded in this demo prototype.',
     adminActivityEmptyTitle: 'No demo activity log',
     adminActivityEmptyBody: 'This list remains empty until verified events or explicitly synthetic sample events are available.',
-    adminNav: {
-
+    adminCards: {
       applications: { title: 'Registration Requests', description: 'Review incoming requests and follow their status and admission decisions.' },
       students: { title: 'Student Records', description: 'Browse student profiles and their related administrative information.' },
       attendance: { title: 'Attendance', description: 'Review and manage attendance and absence records.' },
