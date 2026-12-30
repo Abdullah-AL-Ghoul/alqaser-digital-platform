@@ -98,9 +98,15 @@ test('shared platform demo store supports applications, student profile, attenda
     assert.equal(updatedNews?.status, 'draft');
     assert.equal(store.updateDemoNews('missing-news', { status: 'published' }), null);
 
+    const notificationsBeforeUnsubscribe = notificationCount;
+    assert.ok(notificationsBeforeUnsubscribe > 1, 'all demo-store mutations notify subscribed views');
     unsubscribe();
     store.resetPlatformDemoStoreForTests();
-    assert.equal(notificationCount, 1, 'unsubscribed views receive no later notifications');
+    assert.equal(
+      notificationCount,
+      notificationsBeforeUnsubscribe,
+      'unsubscribed views receive no later notifications',
+    );
     assert.equal(store.listDemoApplications().length, initialApplications.length);
     assert.equal(store.listDemoStudents().length, initialStudents.length);
     assert.equal(store.listDemoAttendance().length, initialAttendance.length);
