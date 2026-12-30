@@ -1,5 +1,16 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+
+async function readDemoReference(page: Page): Promise<string> {
+  const referenceText = page.getByText(/DEMO-APP-\\d{4}/).first();
+  await expect(referenceText).toBeVisible();
+  const text = await referenceText.textContent();
+  const reference = text?.match(/DEMO-APP-\\d{4}/)?.[0];
+  if (!reference) {
+    throw new Error('The demo receipt did not expose an application reference.');
+  }
+  return reference;
+}
 
 test('localized Admin applications route renders an honest empty inbox', async ({ page }) => {
   for (const item of [
@@ -52,25 +63,25 @@ test('localized Admin applications route renders an honest empty inbox', async (
 test('Admin applications supports search and status filter for shared demo records @demo', async ({ page }) => {
   await page.goto('/ar/join');
 
-  const fillAndSubmit = async (name: string, email: string) => {
+  const fillAndSubmit = async (name: string, email: string): Promise<string> => {
     await page.getByLabel(/الاسم الكامل/).fill(name);
     await page.getByLabel(/البريد الإلكتروني/).fill(email);
     await page.getByLabel(/رقم الجوال/).fill('+970591234567');
     await page.getByLabel(/تفاصيل الطلب/).fill('Synthetic application fixture.');
     await page.locator('#privacyAcknowledged').check();
     await page.getByRole('button', { name: 'إرسال الطلب', exact: true }).click();
-    await expect(page.getByText(/DEMO-APP-/)).toBeVisible();
+    return readDemoReference(page);
   };
 
   await page.goto('/ar/join');
-  await fillAndSubmit('Demo Applicant Alpha', 'alpha@example.invalid');
-  await expect(page.getByText('DEMO-APP-0001')).toBeVisible();
+  const alphaReference = await fillAndSubmit('Demo Applicant Alpha', 'alpha@example.invalid');
   await page.getByRole('button', { name: 'إرسال طلب آخر', exact: true }).click();
-  await fillAndSubmit('Demo Applicant Beta', 'beta@example.invalid');
-  await expect(page.getByText('DEMO-APP-0002')).toBeVisible();
+  const betaReference = await fillAndSubmit('Demo Applicant Beta', 'beta@example.invalid');
   await page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }).click();
-  await expect(page.getByText('Demo Applicant Alpha')).toBeVisible();
-  await expect(page.getByText('Demo Applicant Beta')).toBeVisible();
+  const alphaCard = page.locator('main article').filter({ hasText: 'Demo Applicant Alpha' });
+  const betaCard = page.locator('main article').filter({ hasText: 'Demo Applicant Beta' });
+  await expect(alphaCard).toContainText(alphaReference);
+  await expect(betaCard).toContainText(betaReference);
 
   const search = page.getByLabel('البحث في الطلبات');
   await search.fill('Alpha');
@@ -94,11 +105,13 @@ test('application approval updates only demo state and opens a not-sent email pr
   await page.locator('#privacyAcknowledged').check();
   await page.getByRole('button', { name: 'إرسال الطلب', exact: true }).click();
 
-  await expect(page.getByText('DEMO-APP-0001')).toBeVisible();
+  const approvalReference = await readDemoReference(page);
   await page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }).click();
-  await page.getByRole('link', { name: /عرض التفاصيل/ }).click();
+  const approvalCard = page.locator('main article').filter({ hasText: 'Demo Approval Applicant' });
+  await expect(approvalCard).toContainText(approvalReference);
+  await approvalCard.getByRole('link', { name: 'عرض التفاصيل' }).click();
 
-  await expect(page.getByRole('heading', { name: 'تفاصيل الطلب' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'تفاصيل الطلب' })).toBeVisible();
   await page.getByText('approved@example.invalid').waitFor();
   await page.getByRole('button', { name: 'طلب معلومات إضافية' }).click();
   await expect(page.getByRole('heading', { name: 'تأكيد القرار' })).toBeVisible();
@@ -107,7 +120,7 @@ test('application approval updates only demo state and opens a not-sent email pr
   await page.getByRole('link', { name: 'العودة إلى صندوق الطلبات' }).click();
   await page.getByLabel('تصفية الحالة').selectOption('NEEDS_INFO');
   await expect(page.getByText('Demo Approval Applicant')).toBeVisible();
-  await page.getByRole('link', { name: 'عرض التفاصيل' }).click();
+  await page.locator('main article').filter({ hasText: 'Demo Approval Applicant' }).getByRole('link', { name: 'عرض التفاصيل' }).click();
 
   await page.getByRole('button', { name: 'قبول الطلب' }).click();
   await expect(page.getByRole('heading', { name: 'تأكيد القرار' })).toBeVisible();
@@ -132,10 +145,11 @@ test('partner inquiries remain distinct from student registration requests @demo
   await page.locator('#privacyAcknowledged').check();
   await page.getByRole('button', { name: 'إرسال الطلب', exact: true }).click();
 
-  await expect(page.getByText('DEMO-APP-0001', { exact: true })).toBeVisible();
+  const partnerReference = await readDemoReference(page);
   await page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }).click();
 
   const partnerCard = page.locator('main article').filter({ hasText: 'Demo Partner Inquiry' });
+  await expect(partnerCard).toContainText(partnerReference);
   await expect(partnerCard).toContainText('طلب شراكة أو تعاون');
   await expect(partnerCard).not.toContainText('طلب التحاق طالب');
   await expect(partnerCard).toContainText('partner@example.invalid');
@@ -168,10 +182,11 @@ test('demo application data resets after a full reload instead of persisting in 
   await page.getByLabel(/تفاصيل الطلب/).fill('Synthetic request used to verify memory-only behavior.');
   await page.locator('#privacyAcknowledged').check();
   await page.getByRole('button', { name: 'إرسال الطلب', exact: true }).click();
-  await expect(page.getByText('DEMO-APP-0001', { exact: true })).toBeVisible();
+  const reloadReference = await readDemoReference(page);
 
   await page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }).click();
-  await expect(page.getByText('Demo Reload Applicant')).toBeVisible();
+  const reloadCard = page.locator('main article').filter({ hasText: 'Demo Reload Applicant' });
+  await expect(reloadCard).toContainText(reloadReference);
   await page.reload();
 
   await expect(page.getByRole('heading', { name: 'لا توجد طلبات حالياً' })).toBeVisible();

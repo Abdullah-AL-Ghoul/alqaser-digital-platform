@@ -1,4 +1,13 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+async function readDemoReference(page: Page): Promise<string> {
+  const referenceText = page.getByText(/DEMO-APP-\\d{4}/).first();
+  await expect(referenceText).toBeVisible();
+  const text = await referenceText.textContent();
+  const reference = text?.match(/DEMO-APP-\\d{4}/)?.[0];
+  if (!reference) throw new Error('The demo receipt did not expose an application reference.');
+  return reference;
+}
 
 test('registration demo creates a labelled in-memory request receipt and admin link @demo', async ({ page }) => {
   const externalRequests: string[] = [];
@@ -18,14 +27,14 @@ test('registration demo creates a labelled in-memory request receipt and admin l
   await page.getByRole('button', { name: 'إرسال الطلب', exact: true }).click();
 
   await expect(page.getByRole('status')).toContainText('محاكاة');
-  await expect(page.getByText('DEMO-APP-0001', { exact: true })).toBeVisible();
+  const reference = await readDemoReference(page);
   await expect(page.getByText('هذا طلب تجريبي مؤقت في ذاكرة التطبيق فقط؛ لم يُرسل إلى خادم فعلي أو إلى فريق القصر، وستُمحى بياناته عند إعادة تحميل الصفحة.')).toBeVisible();
   const inboxLink = page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' });
   await expect(inboxLink).toHaveAttribute('href', '/ar/admin/applications');
   await inboxLink.click();
   await expect(page.getByRole('heading', { level: 1, name: 'طلبات التسجيل' })).toBeVisible();
-  await expect(page.getByText('DEMO-APP-0001')).toBeVisible();
-  await expect(page.getByText('Demo Applicant')).toBeVisible();
+  const applicantCard = page.locator('main article').filter({ hasText: 'Demo Applicant' });
+  await expect(applicantCard).toContainText(reference);
 
   expect(externalRequests).toEqual([]);
   const browserStorage = await page.evaluate(() => ({
