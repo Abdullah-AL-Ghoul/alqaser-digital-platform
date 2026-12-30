@@ -200,7 +200,7 @@ export function ApplicationFormClient({
           </div>
         </div>
         <p className="text-base text-ink-secondary leading-relaxed">
-          {dict.join.successBody.replace('{ref}', receipt.referenceCode)}
+          {(isMock ? dict.join.successMockBody : dict.join.successBody).replace('{ref}', receipt.referenceCode)}
         </p>
         {isMock && (
           <>

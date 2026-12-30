@@ -59,7 +59,9 @@ export const arDictionary = {
     applicationEmptyTitle: 'لا توجد طلبات حالياً',
     applicationEmptyBody: 'ستظهر هنا طلبات التسجيل التجريبية التي تُنشأ من نموذج الموقع في هذه الجلسة.',
     applicationNoResults: 'لا توجد طلبات تطابق البحث الحالي.',
+    applicationTypeLabel: 'نوع الطلب',
     applicationTypeStudent: 'طلب التحاق طالب',
+    applicationNoDetails: 'لم يضف مقدم الطلب تفاصيل إضافية.',
     applicationTypePartner: 'طلب شراكة أو تعاون',
     applicationReferenceLabel: 'الرقم المرجعي',
     applicationEmailLabel: 'البريد الإلكتروني',
@@ -379,7 +381,9 @@ export const arDictionary = {
     successTitle: 'وصلنا طلبك بنجاح',
     successDevMockTitle: 'اكتملت محاكاة إرسال الطلب (وضع تطويري فقط)',
     successBody:
-      'رقمك المرجعي هو {ref}. حالة الطلب الحالية: قيد المراجعة (PENDING). إرسال الطلب لا يعني القبول النهائي، وسيتواصل معك فريق القصر بعد المراجعة.',
+      'رقمك المرجعي هو {ref}. حالة الطلب الحالية: قيد المراجعة (PENDING). إرسال الطلب لا يعني القبول النهائي، وسيراجع فريق القصر الطلب بعد استلامه عبر الخدمة الفعلية.',
+    successMockBody:
+      'هذا سجل تجريبي مؤقت بحالة قيد المراجعة. لم يصل إلى فريق القصر، ولا يمثل قبولاً أو طلباً حقيقياً.'
     successMockWarning:
       'هذا طلب تجريبي مؤقت في ذاكرة التطبيق فقط؛ لم يُرسل إلى خادم فعلي أو إلى فريق القصر، وستُمحى بياناته عند إعادة تحميل الصفحة.',
     openDemoAdminInbox: 'فتح صندوق طلبات الإدارة التجريبي',

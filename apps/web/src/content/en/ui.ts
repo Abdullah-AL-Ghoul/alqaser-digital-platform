@@ -65,7 +65,9 @@ export const enDictionary: UiDictionary = {
     applicationEmptyTitle: 'No applications yet',
     applicationEmptyBody: 'Website registration requests created in this demo session will appear here.',
     applicationNoResults: 'No applications match the current search.',
+    applicationTypeLabel: 'Request type',
     applicationTypeStudent: 'Student application',
+    applicationNoDetails: 'The applicant did not provide additional details.'
     applicationTypePartner: 'Partnership request',
     applicationReferenceLabel: 'Reference',
     applicationEmailLabel: 'Email address',
@@ -385,7 +387,9 @@ export const enDictionary: UiDictionary = {
     successTitle: 'Your request has been received',
     successDevMockTitle: 'Simulated submission complete (dev mock only)',
     successBody:
-      'Your reference number is {ref}. Current status: PENDING. Submitting this request does not guarantee acceptance; the Alqaser team will review it and follow up.',
+      'Your reference number is {ref}. Current status: PENDING. Submitting this request does not guarantee acceptance; the Alqaser team will review it after it is received through the live service.',
+    successMockBody:
+      'This temporary demo record is marked PENDING in the local preview only. It was not received by Alqaser and does not represent a real application or acceptance.'
     successMockWarning:
       'This is a temporary in-memory demo request only. It was not sent to a live server or the Alqaser team, and its data is cleared when the page reloads.',
     openDemoAdminInbox: 'Open demo Admin application inbox',

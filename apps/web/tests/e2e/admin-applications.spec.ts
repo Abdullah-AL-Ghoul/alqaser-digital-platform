@@ -45,16 +45,16 @@ test('Admin applications supports search and status filter for shared demo recor
     await page.locator('#privacyAcknowledged').check();
     await page.getByRole('button', { name: 'إرسال الطلب', exact: true }).click();
     await expect(page.getByText(/DEMO-APP-/)).toBeVisible();
-    await page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }).click();
   };
 
+  await page.goto('/ar/join');
   await fillAndSubmit('Demo Applicant Alpha', 'alpha@example.invalid');
   await expect(page.getByText('DEMO-APP-0001')).toBeVisible();
-  await expect(page.getByText('Demo Applicant Alpha')).toBeVisible();
-
-  await page.goto('/ar/join');
+  await page.getByRole('button', { name: 'إرسال طلب آخر', exact: true }).click();
   await fillAndSubmit('Demo Applicant Beta', 'beta@example.invalid');
   await expect(page.getByText('DEMO-APP-0002')).toBeVisible();
+  await page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }).click();
+  await expect(page.getByText('Demo Applicant Alpha')).toBeVisible();
   await expect(page.getByText('Demo Applicant Beta')).toBeVisible();
 
   const search = page.getByLabel('البحث في الطلبات');
@@ -88,7 +88,7 @@ test('application approval updates only demo state and opens a not-sent email pr
   await expect(page.getByRole('heading', { name: 'معاينة رسالة القبول' })).toBeVisible();
   await expect(page.getByText('approved@example.invalid')).toBeVisible();
   await expect(page.getByText('معاينة فقط — لم يتم الإرسال')).toBeVisible();
-  await expect(page.getByText('/ar/activate?demo=valid')).toBeVisible();
+  await expect(page.getByText('/ar/activate?demo=valid', { exact: true })).toBeVisible();
 
   const sentRequests: string[] = [];
   page.on('request', (request) => {

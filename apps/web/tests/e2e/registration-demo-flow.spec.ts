@@ -20,8 +20,12 @@ test('registration demo creates a labelled in-memory request receipt and admin l
   await expect(page.getByRole('status')).toContainText('محاكاة');
   await expect(page.getByText('DEMO-APP-0001', { exact: true })).toBeVisible();
   await expect(page.getByText('لم يُرسل إلى خادم فعلي')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }))
-    .toHaveAttribute('href', '/ar/admin/applications');
+  const inboxLink = page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' });
+  await expect(inboxLink).toHaveAttribute('href', '/ar/admin/applications');
+  await inboxLink.click();
+  await expect(page.getByRole('heading', { level: 1, name: 'طلبات التسجيل' })).toBeVisible();
+  await expect(page.getByText('DEMO-APP-0001')).toBeVisible();
+  await expect(page.getByText('Demo Applicant')).toBeVisible();
 
   expect(externalRequests).toEqual([]);
   const browserStorage = await page.evaluate(() => ({

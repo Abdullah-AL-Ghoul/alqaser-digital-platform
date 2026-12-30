@@ -107,7 +107,7 @@ export function ApplicationDetail({
             <dd className="mt-1 text-sm text-ink" dir="ltr">{application.phone}</dd>
           </div>
           <div>
-            <dt className="text-xs font-semibold text-ink-muted">{dict.platform.applicationTypeStudent}</dt>
+            <dt className="text-xs font-semibold text-ink-muted">{dict.platform.applicationTypeLabel}</dt>
             <dd className="mt-1 text-sm text-ink">
               {application.type === 'student' ? dict.platform.applicationTypeStudent : dict.platform.applicationTypePartner}
             </dd>
@@ -127,7 +127,7 @@ export function ApplicationDetail({
         <div className="space-y-2 border-t border-line pt-4">
           <h2 className="text-sm font-bold text-ink">{dict.join.detailsLabel}</h2>
           <p className="whitespace-pre-wrap text-sm leading-7 text-ink-secondary">
-            {application.details || dict.platform.applicationEmptyBody}
+            {application.details || dict.platform.applicationNoDetails}
           </p>
         </div>
       </section>
