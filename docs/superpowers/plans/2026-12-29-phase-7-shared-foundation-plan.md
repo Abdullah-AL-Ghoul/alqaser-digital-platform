@@ -45,13 +45,13 @@
 - Public layout owns `SkipLink`, `ReviewModeBanner`, `SiteHeader`, one `<main id="main-content">`, and `SiteFooter`.
 - Admin, Student, and Account layouts each own their own `SkipLink` and exactly one `<main id="main-content">`; they must not import or render `SiteHeader` or `SiteFooter`.
 
-- [ ] **Step 1: Add a route-shell regression test** asserting `/ar`, `/en`, `/ar/join`, and `/en/join` still return 200 with the expected language/direction and public navigation.
-- [ ] **Step 2: Run the targeted browser test** with `cd apps/web && npm run test:e2e -- --grep "root redirects|all public routes"`; capture any current baseline failure before moving files.
-- [ ] **Step 3: Move the public route modules into the `(public)` route group** without changing their route segments or page implementations.
-- [ ] **Step 4: Extract the public shell** into `(public)/layout.tsx`; reduce the locale root layout to HTML, direction, and shared providers. Put the public header/footer around a single route-specific main landmark in the public layout.
-- [ ] **Step 5: Run the public route tests** with `cd apps/web && npm run test:e2e -- --grep "root redirects|all public routes|language switcher"`; expected: all targeted routes pass and URLs are unchanged.
-- [ ] **Step 6: Run `npm run typecheck && npm run lint`** from `apps/web`; expected: both pass.
-- [ ] **Step 7: Commit** the route-shell extraction with message `refactor: separate localized public route shell`.
+- [x] **Step 1: Add/retain route-shell regression coverage** for `/ar`, `/en`, `/ar/join`, and `/en/join`, including the expected language/direction and public navigation.
+- [x] **Step 2: Verify the existing route-group extraction** with the complete public route and shell Playwright suites; this work was already present in the branch before the current CI pass.
+- [x] **Step 3: Move the public route modules into the `(public)` route group** without changing their route segments or page implementations.
+- [x] **Step 4: Extract the public shell** into `(public)/layout.tsx`; the locale root layout now owns HTML, direction, and shared providers, while the public layout owns one main landmark and the public header/footer.
+- [x] **Step 5: Run the public route tests**; the full Playwright suite passed in CI #93 and CI #94, with public URLs unchanged.
+- [x] **Step 6: Run `npm run typecheck && npm run lint`** from `apps/web`; both passed in CI #94.
+- [x] **Step 7: Commit** the route-shell extraction; the route-group implementation is part of the existing Phase 7 branch history.
 
 ### Task 2: Add a fail-closed platform demo gate
 
@@ -67,21 +67,21 @@
 - The helper may return true only when `NEXT_PUBLIC_ENABLE_DEV_MOCK_API === 'true'` and the deployment is not Vercel Production. A Vercel Preview build may run with `NODE_ENV === 'production'`, so explicitly allow Preview only when the flag is true; local `NODE_ENV !== 'production'` may also allow it.
 - Keep `isDevMockApiEnabled()` as a backwards-compatible alias or delegate to the new helper; do not change production fail-closed behavior.
 
-- [ ] **Step 1: Write tests** for unset flag, false flag, true flag in development, true flag in Vercel Preview, and true flag in Vercel Production.
-- [ ] **Step 2: Run the focused unit test** with `cd apps/web && node --test tests/unit/platform-demo-gate.test.mjs`; expected: FAIL before implementation.
-- [ ] **Step 3: Implement `isPlatformDemoEnabled(): boolean` in `src/lib/config/env.ts`; return false for `VERCEL_ENV === 'production'`, allow explicit true in `VERCEL_ENV === 'preview'`, and allow explicit true in local development.
-- [ ] **Step 4: Run the focused unit test**; expected: PASS for all five environment cases.
-- [ ] **Step 5: Add `playwright.demo.config.ts`** by extending the existing Playwright config and overriding only `webServer.env.NEXT_PUBLIC_ENABLE_DEV_MOCK_API` to `true`; keep the default `playwright.config.ts` flag false so unconfigured-path tests remain honest.
-- [ ] **Step 6: Add the `test:e2e:demo` package script** that runs Playwright with the demo config.
-- [ ] **Step 7: Run `npm run typecheck && npm run lint`**; expected: both pass.
-- [ ] **Step 8: Commit** with message `feat: add fail-closed platform demo gate`.
+- [x] **Step 1: Write tests** for unset flag, false flag, true flag in development, true flag in Vercel Preview, and true flag in Vercel Production; the completed suite covers eight deployment/process cases.
+- [x] **Step 2: Run the focused unit test** with the Node test runner; the test first exposed the missing `isPlatformDemoEnabled` helper and then passed after implementation.
+- [x] **Step 3: Implement `isPlatformDemoEnabled(): boolean`** in `src/lib/config/env.ts`; Vercel Production remains disabled, explicit Vercel Preview opt-in is supported despite `NODE_ENV === 'production'`, and local development requires an explicit flag.
+- [x] **Step 4: Run the focused unit test**; all eight gate cases and backwards-compatible alias checks passed in CI #93.
+- [x] **Step 5: Add `playwright.demo.config.ts`** with an explicit demo flag and a development server so the client bundle receives the opted-in value; keep the default Playwright flag false.
+- [x] **Step 6: Add the `test:e2e:demo` package script**; default CI continues to test the non-demo state and the dedicated demo suite is available for later cross-feature flows.
+- [x] **Step 7: Run `npm run typecheck && npm run lint`**; both passed in CI #93 and CI #94.
+- [x] **Step 8: Commit** the fail-closed platform demo gate as `7e89b491`.
 
 ### Task 3: Define demo-only frontend records and shared in-memory store
 
 **Files:**
 - Create: `apps/web/src/mocks/platformDemoTypes.ts`
 - Create: `apps/web/src/mocks/platformDemoStore.ts`
-- Test: `apps/web/tests/e2e/platform-demo-store.spec.ts` (new; exercise via a small local demo harness or later feature surfaces).
+- Test: `apps/web/tests/unit/platform-demo-store.test.mjs` (Node test runner; exercises the module directly without browser persistence).
 
 **Interfaces:**
 - `DemoApplication`: `id`, `referenceCode`, `type`, `fullName`, `email`, `phone`, `details`, optional `programSlug`, `privacyAcknowledged`, `status`, `submittedAt`, and literal `mode: 'dev_mock'`.
@@ -91,23 +91,25 @@
 - Store API:
   - `listDemoApplications(): DemoApplication[]`
   - `createDemoApplication(input: CreateRegistrationRequestDto): DemoApplication`
-  - `getDemoApplication(id: string): DemoApplication | undefined`
-  - `updateDemoApplicationStatus(id: string, status: ApplicationStatus): DemoApplication | undefined`
+  - `getDemoApplication(id: string): DemoApplication | null`
+  - `updateDemoApplicationStatus(id: string, status: ApplicationStatus): DemoApplication | null`
   - `listDemoStudents(): DemoStudentProfile[]`
-  - `getDemoStudentProfile(): DemoStudentProfile`
+  - `getDemoStudentProfile(): DemoStudentProfile | null`
   - `listDemoAttendance(): DemoAttendanceRecord[]`
-  - `updateDemoAttendanceRecord(id: string, status: DemoAttendanceRecord['status']): DemoAttendanceRecord | undefined`
+  - `updateDemoAttendanceRecord(id: string, status: DemoAttendanceRecord['status']): DemoAttendanceRecord | null`
   - `listDemoNews(): DemoNewsItem[]`
-  - `createDemoNews(input: Omit<DemoNewsItem, 'id' | 'isDemo'>): DemoNewsItem`
-  - `updateDemoNews(id: string, input: Partial<Omit<DemoNewsItem, 'id' | 'isDemo'>>): DemoNewsItem | undefined`
+  - `createDemoNews(input: CreateDemoNewsInput): DemoNewsItem`
+  - `updateDemoNews(id: string, input: UpdateDemoNewsInput): DemoNewsItem | null`
+
+  `CreateDemoApplicationInput` requires an applicant email. Missing records return `null` rather than `undefined`.
   - `resetPlatformDemoStoreForTests(): void` (test-only usage; never expose as a user action).
 
-- [ ] **Step 1: Add tests** for seeded synthetic records, application creation with `PENDING` status, status changes, missing IDs, and reset/isolation behavior.
-- [ ] **Step 2: Run the focused tests**; expected: FAIL because the store is not implemented.
-- [ ] **Step 3: Implement the types and store** using module memory only; do not write to localStorage, IndexedDB, cookies, or network.
-- [ ] **Step 4: Ensure all seed records are unmistakably synthetic** (e.g., names and copy explicitly labelled as demo fixtures) and that list methods return safe copies; mutations must stay in module memory only.
-- [ ] **Step 5: Run the store tests and typecheck**; expected: all store assertions and `npm run typecheck` pass.
-- [ ] **Step 6: Commit** with message `feat: add in-memory platform demo store`.
+- [x] **Step 1: Add tests** for seeded synthetic records, application creation with `PENDING` status, status changes, missing IDs, deep-copy behavior, and reset/isolation.
+- [x] **Step 2: Run the focused tests**; they failed as expected while the store module was absent.
+- [x] **Step 3: Implement the types and store** using module memory only; no localStorage, IndexedDB, cookies, or network calls are used.
+- [x] **Step 4: Ensure all seed records are unmistakably synthetic** and that all list/get methods return safe copies; mutations remain in module memory only.
+- [x] **Step 5: Run the store tests and typecheck**; all store assertions and `npm run typecheck` passed in CI #93 and CI #94.
+- [x] **Step 6: Commit** the in-memory platform demo store as `68b162d1`.
 
 ### Task 4: Add shared platform UI primitives
 
@@ -119,23 +121,23 @@
 - Test: `apps/web/tests/e2e/platform-shared-ui.spec.ts`.
 
 **Interfaces:**
-- `DemoModeBanner({ locale, message }): JSX.Element` renders an always-visible, localized demo-only warning.
+- `DemoModeBanner({ dict }): JSX.Element` renders the localized demo-only warning using the existing UI dictionary.
 - `PlatformPageHeader({ eyebrow, title, description?, actions? }): JSX.Element` provides semantic page heading structure.
-- `PlatformStatusBadge({ status, label }): JSX.Element` displays caller-provided localized labels; it does not invent status policy.
+- `PlatformStatusBadge({ children, tone? }): JSX.Element` displays caller-provided localized labels and a caller-selected neutral/success/warning/danger tone; it does not invent status policy.
 
-- [ ] **Step 1: Write browser assertions** for visible demo warning, semantic heading, and status label in RTL/LTR.
-- [ ] **Step 2: Run the focused test**; expected: FAIL before component creation.
-- [ ] **Step 3: Implement the three focused primitives** using existing tokens and icon library only.
-- [ ] **Step 4: Run the focused browser test plus axe checks**; expected: no serious/critical violations in the tested components.
-- [ ] **Step 5: Commit** with message `feat: add shared platform frontend primitives`.
+- [x] **Step 1: Write browser assertions** for the visible demo warning, semantic page heading, status label, and correct RTL/LTR metadata on Admin and Student routes.
+- [x] **Step 2: Confirm the shared primitives are present**; they were already included in the existing platform shells before this regression-test commit, so no artificial duplicate component was introduced.
+- [x] **Step 3: Reuse the three focused primitives** with the existing design tokens and Lucide icons; no dependency or duplicate implementation was required.
+- [x] **Step 4: Run the browser tests plus axe checks**; all four Arabic/English Admin/Student cases passed with no serious or critical violations in CI #94.
+- [x] **Step 5: Commit** the cross-locale accessibility regression tests in `4100db69`.
 
 ---
 
 ## Completion check
 
-- [ ] All public routes still pass existing E2E, metadata, and sitemap tests.
-- [ ] Admin/student/account route groups can render their own shell, skip link, and main landmark without public navigation/footer.
-- [ ] Demo gate fails closed in production.
-- [ ] Demo store is typed, synthetic, in-memory only, and test-resettable.
-- [ ] No dependency was added.
-- [ ] Run `npm run typecheck && npm run lint && npm run test:unit && npm run build` from `apps/web`; expected: all pass.
+- [x] All public routes still pass existing E2E, metadata, and sitemap tests.
+- [x] Admin and Student route groups render their own shell, skip link, and main landmark without public navigation/footer; the separate Account/Activation route is intentionally delivered in Plan 4.
+- [x] Demo gate fails closed in production.
+- [x] Demo store is typed, synthetic, in-memory only, and test-resettable.
+- [x] No dependency was added.
+- [x] Run `npm run typecheck && npm run lint && npm run test:unit && npm run build` from `apps/web`; all pass in CI #94.
