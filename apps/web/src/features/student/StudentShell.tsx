@@ -37,7 +37,7 @@ export function StudentShell({ locale, dict, children }: { locale: Locale; dict:
         <div className="mb-6 rounded-2xl border border-line bg-surface p-2.5 shadow-xs sm:p-3">
           <nav aria-label={dict.platform.studentNavigationAria}>
             <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-              {ITEMS.map((item, index) => {
+              {ITEMS.map((item) => {
                 const Icon = item.icon;
                 const href = `/${locale}/student${item.path}`;
                 const active = pathname === href;

@@ -17,7 +17,7 @@ function DemoMarker({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function StudentProfileView({ locale, dict }: { locale: Locale; dict: UiDictionary }) {
+export function StudentProfileView({ dict }: { dict: UiDictionary }) {
   const version = useDemoVersion();
   void version;
   const profile = getDemoStudentProfile();

@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import type { UiDictionary } from '@/content/ar/ui';
 import { FormField, TextInput } from '@/components/forms/FormFields';
-import { PlatformPageHeader } from '@/components/platform/PlatformPageHeader';
 
 export function AccountActivationForm({ dict }: { dict: UiDictionary }) {
   const [password, setPassword] = useState('');
