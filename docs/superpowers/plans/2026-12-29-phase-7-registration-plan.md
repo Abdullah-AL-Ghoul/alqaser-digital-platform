@@ -1,6 +1,6 @@
 # Phase 7 Website Registration & Application Intake Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace the existing WhatsApp handoff with a bilingual website-native registration request that requires an email address and can create a clearly labelled in-memory demo application for the Admin Dashboard.
 
