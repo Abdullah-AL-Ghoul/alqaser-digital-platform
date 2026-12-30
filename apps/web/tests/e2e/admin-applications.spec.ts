@@ -82,6 +82,10 @@ test('Admin applications supports search and status filter for shared demo recor
 });
 
 test('application approval updates only demo state and opens a not-sent email preview @demo', async ({ page }) => {
+  const sentRequests: string[] = [];
+  page.on('request', (request) => {
+    if (/\\/email|mailto:|\\/api\\/v1/i.test(request.url())) sentRequests.push(request.url());
+  });
   await page.goto('/ar/join');
   await page.getByLabel(/الاسم الكامل/).fill('Demo Approval Applicant');
   await page.getByLabel(/البريد الإلكتروني/).fill('approved@example.invalid');
@@ -100,6 +104,10 @@ test('application approval updates only demo state and opens a not-sent email pr
   await expect(page.getByRole('heading', { name: 'تأكيد القرار' })).toBeVisible();
   await page.getByRole('button', { name: 'تأكيد القرار' }).click();
   await expect(page.getByText('بحاجة إلى معلومات')).toBeVisible();
+  await page.getByRole('link', { name: 'العودة إلى صندوق الطلبات' }).click();
+  await page.getByLabel('تصفية الحالة').selectOption('NEEDS_INFO');
+  await expect(page.getByText('Demo Approval Applicant')).toBeVisible();
+  await page.getByRole('link', { name: 'عرض التفاصيل' }).click();
 
   await page.getByRole('button', { name: 'قبول الطلب' }).click();
   await expect(page.getByRole('heading', { name: 'تأكيد القرار' })).toBeVisible();
@@ -108,11 +116,7 @@ test('application approval updates only demo state and opens a not-sent email pr
   await expect(page.getByRole('heading', { name: 'معاينة رسالة القبول' })).toBeVisible();
   await expect(page.getByText('approved@example.invalid')).toBeVisible();
   await expect(page.getByText('معاينة فقط — لم يتم الإرسال')).toBeVisible();
-  await expect(page.getByText('/ar/activate?demo=valid', { exact: true })).toBeVisible();
+  await expect(page.getByText('/ar/activate?demoState=valid', { exact: true })).toBeVisible();
 
-  const sentRequests: string[] = [];
-  page.on('request', (request) => {
-    if (/\/email|mailto:|\/api\/v1/i.test(request.url())) sentRequests.push(request.url());
-  });
   expect(sentRequests).toEqual([]);
 });

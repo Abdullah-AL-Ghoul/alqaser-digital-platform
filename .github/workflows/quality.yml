@@ -73,6 +73,10 @@ jobs:
         working-directory: apps/web
         run: npm run test:e2e
 
+      - name: Demo browser E2E
+        working-directory: apps/web
+        run: npm run test:e2e:demo
+
       - name: Upload performance, screenshot, and browser QA artifacts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

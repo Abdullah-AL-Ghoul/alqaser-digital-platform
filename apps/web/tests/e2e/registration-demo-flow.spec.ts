@@ -19,7 +19,7 @@ test('registration demo creates a labelled in-memory request receipt and admin l
 
   await expect(page.getByRole('status')).toContainText('محاكاة');
   await expect(page.getByText('DEMO-APP-0001', { exact: true })).toBeVisible();
-  await expect(page.getByText('لم يُرسل إلى خادم فعلي')).toBeVisible();
+  await expect(page.getByText('هذا طلب تجريبي مؤقت في ذاكرة التطبيق فقط؛ لم يُرسل إلى خادم فعلي أو إلى فريق القصر، وستُمحى بياناته عند إعادة تحميل الصفحة.')).toBeVisible();
   const inboxLink = page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' });
   await expect(inboxLink).toHaveAttribute('href', '/ar/admin/applications');
   await inboxLink.click();
