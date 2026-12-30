@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useSyncExternalStore } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import type { ApplicationStatus, Locale } from '@alqaser/contracts';
 import type { UiDictionary } from '@/content/ar/ui';
