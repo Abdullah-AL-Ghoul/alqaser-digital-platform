@@ -35,18 +35,17 @@ test('valid activation demo validates locally, clears fields, and has no network
   const confirmation = page.getByLabel('Confirm password');
   const submit = page.getByRole('button', { name: 'Preview password setup' });
 
-  await password.fill('short');
-  await confirmation.fill('short');
   await submit.click();
-  await expect(page.getByText('The password must contain at least 10 characters.')).toBeVisible();
+  await expect(page.getByText('Enter a password to continue.')).toBeVisible();
 
   await password.fill('correct-demo-password');
   await confirmation.fill('different-demo-password');
   await submit.click();
   await expect(page.getByText('The passwords do not match.')).toBeVisible();
 
-  await password.fill('correct-demo-password');
-  await confirmation.fill('correct-demo-password');
+  // The institution's password policy is deferred; the demo must not invent one.
+  await password.fill('short');
+  await confirmation.fill('short');
   await submit.click();
 
   await expect(page.locator('main').getByRole('status')).toContainText('No account was created');
