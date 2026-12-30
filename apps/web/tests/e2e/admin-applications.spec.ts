@@ -127,7 +127,7 @@ test('application approval updates only demo state and opens a not-sent email pr
   await page.getByRole('button', { name: 'تأكيد القرار' }).click();
 
   await expect(page.getByRole('heading', { name: 'معاينة رسالة القبول' })).toBeVisible();
-  await expect(page.getByText('approved@example.invalid')).toBeVisible();
+  await expect(page.getByRole('region').getByText('approved@example.invalid', { exact: true })).toBeVisible();
   await expect(page.getByText('معاينة فقط — لم يتم الإرسال')).toBeVisible();
   await expect(page.getByText('/ar/activate?demoState=valid', { exact: true })).toBeVisible();
 
