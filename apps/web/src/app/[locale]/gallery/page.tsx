@@ -3,11 +3,11 @@ import { notFound } from 'next/navigation';
 import { isLocale } from '@/lib/localization/locales';
 import { getDictionary } from '@/lib/localization/getDictionary';
 import { isPreviewUnapprovedEnabled } from '@/lib/config/env';
-import { MEDIA_ASSETS, getVisibleGalleryItems } from '@/content/registry';
+import { getAssetIfAllowed, getVisibleGalleryItems } from '@/content/registry';
 import type { AssetId } from '@/content/types';
 import { localePath } from '@/lib/localization/routes';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/jsonLd';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { EditorialPageHeader } from '@/components/layout/EditorialPageHeader';
@@ -40,10 +40,12 @@ export default async function GalleryPage({
   const dict = getDictionary(locale);
   const previewUnapproved = isPreviewUnapprovedEnabled();
 
-  const entries: ResolvedGalleryEntry[] = getVisibleGalleryItems(previewUnapproved).map((item) => ({
-    item,
-    asset: MEDIA_ASSETS[item.imageId as AssetId],
-  }));
+  const entries: ResolvedGalleryEntry[] = getVisibleGalleryItems(previewUnapproved)
+    .map((item) => {
+      const asset = getAssetIfAllowed(item.imageId as AssetId, previewUnapproved);
+      return asset ? { item, asset } : null;
+    })
+    .filter((entry): entry is ResolvedGalleryEntry => entry !== null);
 
   const breadcrumbSchema = buildBreadcrumbJsonLd([
     { name: dict.nav.home, path: localePath(locale, 'home') },
@@ -54,7 +56,7 @@ export default async function GalleryPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
       <EditorialPageHeader
         locale={locale}

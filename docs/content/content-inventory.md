@@ -14,7 +14,7 @@
 | Impact figures | +31,000 documented uses; +18,500 university study sessions; +45,000 printed papers/research; +140 workshop participants | Four independent cards with their original units | Not combined into one total; units and wording are preserved as source claims. |
 | Programme | Building Digital Presence — 100 training hours | Displayed as previously published; current cohort registration shown closed | No current opening date or new cohort invented. |
 | Partner references | UNDP, PITA, Islamic University of Gaza, Engineering Club | Names and source-derived summaries displayed | Described as references appearing in published materials; no new current commitment is inferred. |
-| Contact | Address, hours, email, WhatsApp, Instagram | Displayed from the prior public website | Schedule may change; the website invites direct contact to confirm current hours. |
+| Contact | Address, hours, email, WhatsApp, Instagram | Displayed from the prior public website | Confirmed opening hours (2026-12-30): daily except Friday, 9:00 AM to 1:00 PM; visitors are still advised to message before visiting for seat availability. |
 | News and events | No supplied verified news records | Empty state | No fictional article, date, event, or testimonial is created. |
 | Privacy information | SRS D-11 and incomplete institution policy decisions | Clearly labelled preparation draft; `noindex` | Does not pretend to be a legally approved privacy policy. |
 | Registration | SRS enrollment rule | Form explains administrative review; no fake success | Submissions stay unavailable until a real public API is deployed. |

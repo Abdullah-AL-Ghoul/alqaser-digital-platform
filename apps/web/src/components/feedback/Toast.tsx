@@ -27,16 +27,47 @@ export function ToastProvider({
   dismissLabel: string;
 }) {
   const [items, setItems] = React.useState<ToastItem[]>([]);
+  const timersRef = React.useRef<Map<string, number>>(new Map());
 
   const dismiss = React.useCallback((id: string) => {
+    const timer = timersRef.current.get(id);
+    if (timer !== undefined) {
+      window.clearTimeout(timer);
+      timersRef.current.delete(id);
+    }
     setItems((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  React.useEffect(() => {
+    const timers = timersRef.current;
+    return () => {
+      for (const timer of timers.values()) {
+        window.clearTimeout(timer);
+      }
+      timers.clear();
+    };
   }, []);
 
   const notify = React.useCallback(
     (toast: Omit<ToastItem, 'id'>) => {
       const id = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-      setItems((prev) => [...prev.slice(-2), { ...toast, id }]);
-      window.setTimeout(() => dismiss(id), 4500);
+      setItems((prev) => {
+        const next = [...prev, { ...toast, id }];
+        if (next.length > 3) {
+          const evicted = next.slice(0, next.length - 3);
+          for (const old of evicted) {
+            const oldTimer = timersRef.current.get(old.id);
+            if (oldTimer !== undefined) {
+              window.clearTimeout(oldTimer);
+              timersRef.current.delete(old.id);
+            }
+          }
+          return next.slice(-3);
+        }
+        return next;
+      });
+      const timer = window.setTimeout(() => dismiss(id), 4500);
+      timersRef.current.set(id, timer);
     },
     [dismiss],
   );
@@ -62,11 +93,13 @@ export function ToastProvider({
               : item.variant === 'error'
                 ? AlertCircle
                 : Info;
+          const isError = item.variant === 'error';
 
           return (
             <div
               key={item.id}
-              role="status"
+              role={isError ? 'alert' : 'status'}
+              aria-live={isError ? 'assertive' : 'polite'}
               className={cn(
                 'alq-toast-in pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-md backdrop-blur-sm',
                 tone,

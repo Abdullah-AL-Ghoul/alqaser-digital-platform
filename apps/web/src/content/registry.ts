@@ -82,7 +82,7 @@ export const INSTITUTION_IDENTITY = {
   } satisfies LocalizedText,
 };
 
-export const MEDIA_ASSETS: Record<AssetId, MediaAssetRecord> = {
+export const MEDIA_ASSETS = {
   logo: {
     id: 'logo',
     sourcePath: 'assets/source-media/logo.jpg',
@@ -235,7 +235,115 @@ export const MEDIA_ASSETS: Record<AssetId, MediaAssetRecord> = {
       enStatus: 'approved',
     },
   },
-};
+  'archive-hall-wide': {
+    id: 'archive-hall-wide',
+    sourcePath: 'private-assets/archive-selected/archive-hall-wide.jpg',
+    webpSrc: '/images/alqaser/archive-hall-wide.webp',
+    width: 1600,
+    height: 1200,
+    aspectRatio: '4 / 3',
+    focalPoint: 'center 55%',
+    permissionStatus: 'publicly_published_institutional_media',
+    approvalStatus: 'approved',
+    containsIdentifiablePeople: true,
+    containsEmbeddedContactOrThirdPartyLogo: false,
+    reviewNoteAr: 'صورة من أرشيف المؤسسة (IMG_2771.jpg) مجرّدة من بيانات EXIF؛ بانتظار استكمال توثيق موافقة الأشخاص الظاهرين.',
+    reviewNoteEn: 'Curated institution archive photograph (IMG_2771.jpg), EXIF stripped; ongoing consent documentation tracked in institutional-decisions.md.',
+    alt: {
+      ar: 'قاعة مساحة القصر التعليمية أثناء دراسة الطلاب على الحواسيب المحمولة مع لافتة القصر أقرب إليكم',
+      en: 'Main Alqaser hall filled with students working on laptops beside the Alqaser banner',
+      arStatus: 'approved',
+      enStatus: 'draft_translation',
+    },
+    caption: {
+      ar: 'قاعة الدراسة الرئيسية خلال ساعات العمل اليومية.',
+      en: 'Main study hall during daily operating hours.',
+      arStatus: 'approved',
+      enStatus: 'draft_translation',
+    },
+  },
+  'archive-study-tables': {
+    id: 'archive-study-tables',
+    sourcePath: 'private-assets/archive-selected/archive-study-tables.jpg',
+    webpSrc: '/images/alqaser/archive-study-tables.webp',
+    width: 1600,
+    height: 1200,
+    aspectRatio: '4 / 3',
+    focalPoint: 'center 52%',
+    permissionStatus: 'publicly_published_institutional_media',
+    approvalStatus: 'approved',
+    containsIdentifiablePeople: true,
+    containsEmbeddedContactOrThirdPartyLogo: false,
+    reviewNoteAr: 'صورة من أرشيف المؤسسة (IMG_7278.JPG) مجرّدة من بيانات EXIF؛ بانتظار استكمال توثيق موافقة الأشخاص الظاهرين.',
+    reviewNoteEn: 'Curated institution archive photograph (IMG_7278.JPG), EXIF stripped; ongoing consent documentation tracked in institutional-decisions.md.',
+    alt: {
+      ar: 'طاولات دراسة جماعية وفردية في مساحة القصر مزوّدة بالطاقة وسماعات الرأس والحواسيب المحمولة',
+      en: 'Shared study tables at Alqaser equipped with power outlets, headsets, and laptops',
+      arStatus: 'approved',
+      enStatus: 'draft_translation',
+    },
+    caption: {
+      ar: 'طاولات الدراسة المجهزة بمقابس الطاقة للعمل الفردي والجماعي.',
+      en: 'Powered study tables supporting individual and group sessions.',
+      arStatus: 'approved',
+      enStatus: 'draft_translation',
+    },
+  },
+  'archive-study-rows': {
+    id: 'archive-study-rows',
+    sourcePath: 'private-assets/archive-selected/archive-study-rows.jpg',
+    webpSrc: '/images/alqaser/archive-study-rows.webp',
+    width: 1600,
+    height: 2133,
+    aspectRatio: '3 / 4',
+    focalPoint: 'center 58%',
+    permissionStatus: 'publicly_published_institutional_media',
+    approvalStatus: 'approved',
+    containsIdentifiablePeople: true,
+    containsEmbeddedContactOrThirdPartyLogo: false,
+    reviewNoteAr: 'صورة من أرشيف المؤسسة (IMG_2871.jpg) مصحّحة الاتجاه ومجرّدة من بيانات EXIF.',
+    reviewNoteEn: 'Curated institution archive photograph (IMG_2871.jpg), orientation-corrected and EXIF stripped.',
+    alt: {
+      ar: 'صفوف متكاملة من الطلبة والطالبات يدرسون بتركيز داخل مساحة القصر التعليمية',
+      en: 'Rows of university students studying attentively inside Alqaser Educational Space',
+      arStatus: 'approved',
+      enStatus: 'draft_translation',
+    },
+    caption: {
+      ar: 'بيئة دراسية مشتركة تتيح مقاعد هادئة لطلبة الجامعات.',
+      en: 'Shared learning environment offering quiet seats for university students.',
+      arStatus: 'approved',
+      enStatus: 'draft_translation',
+    },
+  },
+  'archive-mentorship': {
+    id: 'archive-mentorship',
+    sourcePath: 'private-assets/archive-selected/archive-mentorship.jpg',
+    webpSrc: '/images/alqaser/archive-mentorship.webp',
+    width: 1600,
+    height: 2133,
+    aspectRatio: '3 / 4',
+    focalPoint: 'center 60%',
+    permissionStatus: 'publicly_published_institutional_media',
+    approvalStatus: 'approved',
+    containsIdentifiablePeople: true,
+    containsEmbeddedContactOrThirdPartyLogo: false,
+    reviewNoteAr: 'صورة من أرشيف المؤسسة (IMG_8611.JPG) مصحّحة الاتجاه ومجرّدة من بيانات EXIF.',
+    reviewNoteEn: 'Curated institution archive photograph (IMG_8611.JPG), orientation-corrected and EXIF stripped.',
+    alt: {
+      ar: 'توجيه عملي ونقاش تقني بين الطلاب داخل مساحة القصر التعليمية',
+      en: 'Peer guidance and technical discussion among students inside Alqaser',
+      arStatus: 'approved',
+      enStatus: 'draft_translation',
+    },
+    caption: {
+      ar: 'متابعة عملية وتبادل خبرة بين الطلبة داخل المساحة.',
+      en: 'Hands-on peer guidance and knowledge sharing inside the space.',
+      arStatus: 'approved',
+      enStatus: 'draft_translation',
+    },
+  },
+} satisfies Record<AssetId, MediaAssetRecord>;
 
 /**
  * Public source figures reproduced from the previous Alqaser website.
@@ -499,6 +607,8 @@ export const PROGRAMS: ProgramDetailRecord[] = [
 
 /**
  * Zero verified published news posts exist in the legacy source.
+ * Per institutional-decisions.md (2026-12-30, Decision #2), approved news/events
+ * are deferred; NEWS_POSTS intentionally remains empty until records are supplied.
  * Never fabricate news, workshops, dates, or participant quotes.
  */
 export const NEWS_POSTS: NewsDetailRecord[] = [];
@@ -624,6 +734,42 @@ export const GALLERY_ITEMS: GalleryItemDto[] = [
     caption: MEDIA_ASSETS.pita.caption,
     permissionStatus: MEDIA_ASSETS.pita.permissionStatus,
     approvalStatus: MEDIA_ASSETS.pita.approvalStatus,
+  },
+  {
+    id: 'gal-archive-hall-wide',
+    category: 'space',
+    imageId: 'archive-hall-wide',
+    alt: MEDIA_ASSETS['archive-hall-wide'].alt,
+    caption: MEDIA_ASSETS['archive-hall-wide'].caption,
+    permissionStatus: MEDIA_ASSETS['archive-hall-wide'].permissionStatus,
+    approvalStatus: MEDIA_ASSETS['archive-hall-wide'].approvalStatus,
+  },
+  {
+    id: 'gal-archive-study-tables',
+    category: 'study',
+    imageId: 'archive-study-tables',
+    alt: MEDIA_ASSETS['archive-study-tables'].alt,
+    caption: MEDIA_ASSETS['archive-study-tables'].caption,
+    permissionStatus: MEDIA_ASSETS['archive-study-tables'].permissionStatus,
+    approvalStatus: MEDIA_ASSETS['archive-study-tables'].approvalStatus,
+  },
+  {
+    id: 'gal-archive-study-rows',
+    category: 'study',
+    imageId: 'archive-study-rows',
+    alt: MEDIA_ASSETS['archive-study-rows'].alt,
+    caption: MEDIA_ASSETS['archive-study-rows'].caption,
+    permissionStatus: MEDIA_ASSETS['archive-study-rows'].permissionStatus,
+    approvalStatus: MEDIA_ASSETS['archive-study-rows'].approvalStatus,
+  },
+  {
+    id: 'gal-archive-mentorship',
+    category: 'events',
+    imageId: 'archive-mentorship',
+    alt: MEDIA_ASSETS['archive-mentorship'].alt,
+    caption: MEDIA_ASSETS['archive-mentorship'].caption,
+    permissionStatus: MEDIA_ASSETS['archive-mentorship'].permissionStatus,
+    approvalStatus: MEDIA_ASSETS['archive-mentorship'].approvalStatus,
   },
 ];
 
@@ -864,7 +1010,10 @@ export function getAssetIfAllowed(
   id: AssetId,
   preview = isPreviewUnapprovedEnabled(),
 ): MediaAssetRecord | null {
-  const asset = MEDIA_ASSETS[id];
+  const asset = (MEDIA_ASSETS as Record<string, MediaAssetRecord>)[id];
+  if (!asset) {
+    return null;
+  }
   if ((asset.permissionStatus === 'approved_brand_asset' || asset.permissionStatus === 'publicly_published_institutional_media') && asset.approvalStatus === 'approved') {
     return asset;
   }

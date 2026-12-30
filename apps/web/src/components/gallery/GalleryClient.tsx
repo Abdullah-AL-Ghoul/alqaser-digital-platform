@@ -41,6 +41,7 @@ export function GalleryClient({
       { id: 'space', label: dict.gallery.catSpace },
       { id: 'study', label: dict.gallery.catStudy },
       { id: 'training', label: dict.gallery.catTraining },
+      { id: 'events', label: dict.gallery.catEvents },
       { id: 'team', label: dict.gallery.catTeam },
       { id: 'partnerships', label: dict.gallery.catPartnerships },
     ];
@@ -181,6 +182,7 @@ export function GalleryClient({
                     alt={alt}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    style={{ objectPosition: entry.asset.focalPoint ?? 'center center' }}
                     className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
                   <span className="absolute inset-x-3 top-3 flex justify-end opacity-100 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">

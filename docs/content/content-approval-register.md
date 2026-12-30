@@ -15,6 +15,17 @@ The request owner explicitly authorized reuse of the imagery and public institut
 - `public/index.html` from the previous website archive.
 - Original institutional photos under `assets/source-media/`.
 - Original logo artwork.
+- Selected JPG/PNG archive derivatives generated via `apps/web/scripts/photo-manifest.json` (raw originals stay in gitignored `private-assets/archive-selected/`, EXIF stripped on export).
+
+## Recorded institutional decisions (`2026-12-30`)
+See [institutional-decisions.md](./institutional-decisions.md) for the signed status of all seven decisions:
+- Archive shortlist: JPG/PNG only (no `heic-convert`); four curated archive photos added pending ongoing consent confirmation for identifiable people.
+- News and events: deferred (`NEWS_POSTS` remains empty).
+- English `draft_translation` copy: remains visible on `/en` with a `"Draft translation"` editorial notice badge.
+- Opening hours: confirmed as daily except Friday, 9:00 AM to 1:00 PM.
+- Privacy policy: interim draft with `noIndex: true` and `/*/privacy` disallowed in production `robots.txt` until approved legal text is delivered.
+- Registration mode: WhatsApp handoff retained; NestJS API deferred.
+- Final production domain: deferred.
 
 ## Technical exclusions
 Publicly published photos and content are included. Local runtime databases, secrets, `.env` files, and private test artifacts remain excluded from Git.

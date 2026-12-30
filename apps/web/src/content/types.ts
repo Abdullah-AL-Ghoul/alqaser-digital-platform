@@ -9,13 +9,15 @@ import type {
   ProgramSummaryDto,
 } from '@alqaser/contracts';
 
-export type AssetId =
+export type CoreAssetId =
   | 'logo'
   | 'focus'
   | 'hall'
   | 'workshop'
   | 'team'
   | 'pita';
+
+export type AssetId = string;
 
 export interface MediaAssetRecord {
   id: AssetId;

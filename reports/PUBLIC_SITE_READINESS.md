@@ -1,7 +1,7 @@
 # Alqaser Public Website — Readiness Report
 
 **Release candidate:** `@alqaser/web` 0.2.2  
-**Report date:** 2026-12-29  
+**Report date:** 2026-12-30  
 **Target:** Public GitHub repository + Vercel Preview (Production remains gated)
 
 ## Executive summary
@@ -25,17 +25,15 @@ The repository is public and the Vercel project is linked to it. A dedicated Pre
 
 | Check | Result | Evidence |
 |---|---|---|
-| Previous source ESLint check | PASS | `npm run lint` exited 0 before publication |
-| Unit governance tests | PASS — 7/7 | `npm run test:unit` passed on the source release |
-| TypeScript | PASS | Direct `tsc --noEmit` passed; Vercel build completed TypeScript validation |
-| Optimized image paths | PASS — 6/6 | Scripted source release verification |
-| Optimized public image delivery | PASS — 841,168 bytes | Eight public delivery files in source release |
-| Vercel Preview build | PASS | Next.js 16.5.3 build completed in 29 seconds; deployment state `READY` |
-| GitHub public repository | PASS | Repository visibility verified as Public |
-| Vercel Git integration | PASS | Linked to the GitHub repository; app Root Directory is `apps/web` |
-| Preview branch | PASS | `preview/initial-public-site` |
-| Corrected form and metrics E2E tests | PENDING CI | Assertions corrected; first GitHub Actions run not yet reported |
-| Manual visual review at desktop/mobile viewports | NOT RUN | No interactive browser inspection completed in this session |
+| TypeScript | PASS | `npm run typecheck` (`next typegen && tsc --noEmit`) passed with 0 errors |
+| ESLint (`9.39.5`) | PASS | `npm run lint` exited 0 (0 errors, 0 warnings); ESLint 10 blocked by upstream plugin peer deps (`^9`) |
+| Unit & governance tests | PASS — 11/11 | `npm run test:unit` passed (627 ms): `governance.test.mjs` + `jsonld.test.mjs` |
+| Image optimizer & manifest | PASS — 10 entries | `npm run optimize:images` preserves existing EXIF-stripped core assets unless `--rebuild-core` is passed and exports 4 curated archive WebP derivatives (9 gallery items; raw originals in gitignored `private-assets/`) |
+| Local production build & analyze | PASS — 23 routes | Next.js 16.5.3 Turbopack build + `next analyze --output --snapshot alqaser-preview` (7.6s) succeeded |
+| Playwright Chromium E2E | PASS — 26 specs verified | Baseline 25/25 passed (`4.2m`), plus 5/5 re-run (`34.9s`) after image restore/privacy banner, plus 5/5 re-run (`2.2m`) covering new 26th spec (`ServicesSection` 5 pillars, `/join` default option, `/contact` 5-card grid), form, overflow, 18-route WCAG 2.2 AA audit, and 12 screenshots |
+| 88-visit visual QA & screenshots | PASS — 88/88 | `visual-qa.mjs` (22 routes × 4 viewports): 0 overflow, 0 broken images, 1 `h1`/route, 0 missing alt, 0 page/network errors (only 8 intentional 404 probe logs); reviewed `ar-home-desktop.png`, `home-ar-desktop.png`, `join-ar-desktop.png`, `contact-ar-desktop.png`, `en-privacy-desktop.png`, `home-en-desktop.png`, `gallery-ar-desktop.png`, `gallery-ar-mobile.png` |
+| Local lab performance | PASS | `/ar` desktop LCP `1340ms` / CLS `0.0007`; `/ar` mobile LCP `320ms` / CLS `0`; `/en` desktop LCP `516ms` / CLS `0.001`; `/en` mobile LCP `348ms` / CLS `0` (local lab only) |
+| Remote GitHub Actions CI | PENDING PUSH | Local merge `622f782` and Phase 1/2 working-tree changes have not been pushed yet |
 
 ## Known limitations and follow-up
 

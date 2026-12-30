@@ -1,23 +1,35 @@
 import {
   BookOpen,
-  Briefcase,
-  Cpu,
   GraduationCap,
+  Laptop,
   Printer,
-  Wifi,
-  Zap,
+  Users,
 } from 'lucide-react';
 import type { Locale } from '@alqaser/contracts';
 import type { UiDictionary } from '@/content/ar/ui';
 import { CORE_SERVICES } from '@/content/registry';
-import { pickText } from '@/content/types';
+import { pickText, type ServiceRecord } from '@/content/types';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { SectionHeading } from '@/components/typography/SectionHeading';
 import { AlqaserAccordion } from '@/components/ui/Accordion';
 import { MotionReveal } from '@/components/feedback/MotionReveal';
 
-const SERVICE_ICONS = [BookOpen, Zap, Wifi, Printer, GraduationCap, Briefcase, Cpu] as const;
+function ServiceIcon({ name }: { name: ServiceRecord['iconName'] }) {
+  const cls = 'h-5 w-5';
+  switch (name) {
+    case 'study':
+      return <BookOpen className={cls} aria-hidden="true" />;
+    case 'training':
+      return <GraduationCap className={cls} aria-hidden="true" />;
+    case 'freelance':
+      return <Laptop className={cls} aria-hidden="true" />;
+    case 'community':
+      return <Users className={cls} aria-hidden="true" />;
+    case 'logistics':
+      return <Printer className={cls} aria-hidden="true" />;
+  }
+}
 
 export function ServicesSection({
   locale,
@@ -26,16 +38,13 @@ export function ServicesSection({
   locale: Locale;
   dict: UiDictionary;
 }) {
-  const accordionItems = CORE_SERVICES.slice(1).map((svc, idx) => {
-    const Icon = SERVICE_ICONS[idx % SERVICE_ICONS.length] ?? BookOpen;
-    return {
-      id: svc.id,
-      index: svc.index,
-      icon: <Icon className="h-5 w-5" aria-hidden="true" />,
-      title: pickText(svc.title, locale),
-      content: pickText(svc.description, locale),
-    };
-  });
+  const accordionItems = CORE_SERVICES.map((svc) => ({
+    id: svc.id,
+    index: svc.index,
+    icon: <ServiceIcon name={svc.iconName} />,
+    title: pickText(svc.title, locale),
+    content: pickText(svc.description, locale),
+  }));
 
   return (
     <Section id="services" surface="canvas" spacing="default">

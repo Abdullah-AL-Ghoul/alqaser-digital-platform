@@ -8,7 +8,7 @@ import { getVisiblePrograms } from '@/content/registry';
 import { pickText } from '@/content/types';
 import { localePath } from '@/lib/localization/routes';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/jsonLd';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { SectionHeading } from '@/components/typography/SectionHeading';
@@ -48,6 +48,9 @@ export default async function JoinPage({
     slug: p.slug,
     title: pickText(p.title, locale),
   }));
+  const initialProgramSlug = availablePrograms.some((p) => p.slug === query.program)
+    ? query.program
+    : undefined;
 
   const breadcrumbSchema = buildBreadcrumbJsonLd([
     { name: dict.nav.home, path: localePath(locale, 'home') },
@@ -58,7 +61,7 @@ export default async function JoinPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
       <Section surface="canvas" spacing="compact" className="border-b border-line alq-paper-grid">
         <Container size="wide" className="space-y-6">
@@ -86,7 +89,7 @@ export default async function JoinPage({
               locale={locale}
               dict={dict}
               initialType={initialType}
-              initialProgramSlug={query.program}
+              initialProgramSlug={initialProgramSlug}
               availablePrograms={availablePrograms}
             />
           </div>

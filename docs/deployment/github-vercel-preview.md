@@ -77,6 +77,36 @@ Vercel should create a Preview deployment after it receives `preview/initial-pub
 - Verify registration does not report success while the real API endpoint is unavailable.
 - Inspect build logs, broken images, and browser console errors.
 
-## 6. Production gate
+## 6. Security headers, CSP rollout & rollback
 
-Production launch remains a separate release decision. Before assigning the official domain, connect and verify the NestJS registration endpoint, review the public privacy information, and verify that the deployment uses the intended environment variables.
+`apps/web/next.config.ts` serves:
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+- `Strict-Transport-Security: max-age=31536000; includeSubDomains`
+- `Content-Security-Policy-Report-Only` (with `connect-src` scoped to `'self'` plus `NEXT_PUBLIC_API_BASE_URL` origin when set, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'none'`).
+
+**Promotion / rollback:**
+1. Verify zero CSP violations in browser DevTools across `/ar` and `/en` routes on Vercel Preview.
+2. Promote by renaming `Content-Security-Policy-Report-Only` to `Content-Security-Policy` in `apps/web/next.config.ts`.
+3. Roll back immediately by renaming it back to `Content-Security-Policy-Report-Only` and redeploying.
+
+## 7. Production gate & custom domain checklist (deferred pending decisions)
+
+Production launch remains gated on explicit approval of:
+1. **Final institutional domain** (currently deferred — leave `NEXT_PUBLIC_SITE_URL` unset on Preview).
+   - Configure `NEXT_PUBLIC_SITE_URL=https://<approved-domain>` in Vercel Production env vars.
+   - Add apex (`A`) / `www` (`CNAME`) DNS records in Vercel Domains and configure canonical host redirect (e.g., `www` → apex or vice versa).
+   - Verify live `https://<approved-domain>/robots.txt` (`Allow: /`, `Disallow: /api/`, `Disallow: /*/privacy` while privacy remains a draft) and `/sitemap.xml` (both `/ar` and `/en` with `hreflang="x-default"`).
+   - Verify HTTP → HTTPS redirect, `www` → canonical redirect, and localized 404 responses on `/ar/nonexistent` and `/en/nonexistent`.
+2. **Approved privacy policy text** (`PRIVACY_SECTIONS` in `apps/web/src/content/registry.ts`; draft banner hides automatically once zero sections remain `pending_review`).
+3. **English translation review** (remove the `/en` `Draft translation` notice banner once reviewed).
+4. **Live NestJS registration API** (optional — WhatsApp handoff remains the approved interim default).
+5. **Remote GitHub Actions CI green on `main`** after pushing local commits.
+
+## 8. Rollback reference
+
+- Pre-Phase-1 local `main` baseline: `ca6093a`.
+- FAQ E2E merge commit: `622f782`.
+- After launch, roll back in Vercel Deployments (`Promote to Production` on the prior verified deployment) or revert the release commit on `main`.

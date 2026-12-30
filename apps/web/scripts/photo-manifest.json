@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "note": "Raw archive originals remain in gitignored private-assets/. HEIC/HEVC decoding is unavailable in sharp 0.35.6 (missing libde265), so only verified JPG/JPEG/PNG archive sources are listed.",
+  "photos": [
+    {
+      "id": "archive-hall-wide",
+      "sourcePath": "private-assets/archive-selected/archive-hall-wide.jpg",
+      "archiveOrigin": "صور_/Alqaser Space/IMG_2771.jpg",
+      "sha256": "d641b42f98a767c2bdffe706e4c182d60b247157ea1a30824c403d43e7c42a54",
+      "maxWidth": 1600,
+      "quality": 82
+    },
+    {
+      "id": "archive-study-tables",
+      "sourcePath": "private-assets/archive-selected/archive-study-tables.jpg",
+      "archiveOrigin": "صور_/مساحة الطلاب/IMG_7278.JPG",
+      "sha256": "499f418cefc6cf933b9a7e6550825479f3e2f1d90ce2be11a14e9e9f98d80124",
+      "maxWidth": 1600,
+      "quality": 82
+    },
+    {
+      "id": "archive-study-rows",
+      "sourcePath": "private-assets/archive-selected/archive-study-rows.jpg",
+      "archiveOrigin": "صور_/Alqaser Space/IMG_2871.jpg",
+      "sha256": "3a34b4041137e62b81847cb8ce533884dc75c86de4bf1d35853cb1069f03bc7b",
+      "maxWidth": 1600,
+      "quality": 82
+    },
+    {
+      "id": "archive-mentorship",
+      "sourcePath": "private-assets/archive-selected/archive-mentorship.jpg",
+      "archiveOrigin": "صور_/Alqaser Space/IMG_8611.JPG",
+      "sha256": "b3123e2ee825ffd3c6b21394a6f0ca99bb8fed5ef449cd7b51ad6d448d7802ce",
+      "maxWidth": 1600,
+      "quality": 82
+    }
+  ]
+}

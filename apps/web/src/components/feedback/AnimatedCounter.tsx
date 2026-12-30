@@ -86,8 +86,9 @@ export function AnimatedCounter({ rawValue, className }: AnimatedCounterProps) {
   }, [rawValue]);
 
   return (
-    <span ref={ref} className={className} aria-label={rawValue}>
-      {display}
+    <span ref={ref} className={className}>
+      <span className="sr-only">{rawValue}</span>
+      <span aria-hidden="true">{display}</span>
     </span>
   );
 }

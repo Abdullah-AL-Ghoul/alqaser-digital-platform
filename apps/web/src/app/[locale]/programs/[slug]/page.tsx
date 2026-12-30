@@ -8,7 +8,7 @@ import { getAssetIfAllowed, getProgramBySlug } from '@/content/registry';
 import { pickText, type AssetId } from '@/content/types';
 import { localePath } from '@/lib/localization/routes';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/jsonLd';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -24,7 +24,7 @@ export async function generateMetadata({
   const { locale: raw, slug } = await params;
   const locale = isLocale(raw) ? raw : 'ar';
   const dict = getDictionary(locale);
-  const program = getProgramBySlug(slug);
+  const program = getProgramBySlug(slug, isPreviewUnapprovedEnabled());
   if (!program) {
     return buildPageMetadata({
       locale,
@@ -74,7 +74,7 @@ export default async function ProgramDetailPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
 
       <Section surface="canvas" spacing="compact" className="border-b border-line">

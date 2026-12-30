@@ -1,3 +1,29 @@
+## 2026-12-30 — Phase 1 & 2 upgrades (decisions, media, security, a11y, SEO)
+
+### Baseline & governance
+- Merged `origin/preview/v4-faq-fix` (`622f782`) to align FAQ E2E checks with the Radix UI accordion and added explicit timeouts (`120_000 ms`) to `screenshots.spec.ts` and the 18-route WCAG audit.
+- Recorded all seven institutional decisions in `docs/content/institutional-decisions.md`.
+- Reconciled opening hours (`Daily except Friday, 9:00 AM to 1:00 PM`) across `registry.ts`, `FaqSection.tsx`, `content-inventory.md`, and `page-specification.md`.
+- Added a visible `"Draft translation"` editorial notice banner on `/en` routes pending institutional translation review.
+- Added `'/*/privacy'` to production `robots.ts` `disallow` while the privacy policy remains a draft.
+- Kept `NEWS_POSTS` empty pending approved records and retained the WhatsApp registration handoff.
+
+### Media pipeline & gallery
+- Extended `apps/web/scripts/optimize-images.mjs` to process `apps/web/scripts/photo-manifest.json` with SHA-256 verification and strict EXIF-stripping checks. Confirmed `sharp@0.35.6` lacks HEIC/HEVC decoding (`libde265`); curated four JPG archive originals (stored only in gitignored `private-assets/archive-selected/`).
+- Expanded `MEDIA_ASSETS` and `GALLERY_ITEMS` to 9 balanced gallery items (3×3 desktop grid), made `AssetId` manifest-driven, guarded `getAssetIfAllowed()` against unknown IDs, routed the gallery through `getAssetIfAllowed()`, and passed `isPreviewUnapprovedEnabled()` in program/news `generateMetadata`.
+
+### Security, SEO, performance & accessibility
+- Added `serializeJsonLd()` in `jsonLd.ts` (escaping `<`, U+2028, U+2029) across all 13 JSON-LD blocks in 11 route files with unit tests (`jsonld.test.mjs`).
+- Added `Strict-Transport-Security` and `Content-Security-Policy-Report-Only` (scoped `connect-src` + documented enforcement/rollback steps) in `next.config.ts`.
+- Validated `?program=` against the visible program allowlist in both `join/page.tsx` and `ApplicationFormClient.tsx`.
+- Unified production indexing checks into `src/lib/seo/indexing.ts` and added `x-default` hreflang alternates to `sitemap.ts`.
+- Replaced 11 global full-subset Fontsource imports with `arabic` + `latin` subset imports (56 → 18 `@font-face` blocks).
+- Shared `IntersectionObserver`/`matchMedia` listeners in `MotionReveal`, throttled `SpotlightCard` via `rAF` on fine pointers only, and removed the dead `.alq-hero-image` CSS override.
+- Fixed `MobileActionBar` hidden tab focus (`<nav>`, conditional render), `MobileNavDrawer` logical sides (`end-0 border-s`), `HeroSection` RTL scroll-cue centering, `FormField` dangling `aria-describedby`, first-invalid focus on submit, `Toast` error `role="alert"` + timer cleanup, and `AnimatedCounter` `sr-only` static value.
+- Rewrote `governance.test.mjs` to import typed registry selectors directly via Node `registerHooks`, keeping 3 source-contract checks (`robots`, `sitemap`, `CI`).
+- ESLint 10 pre-check confirmed `eslint-plugin-react`, `eslint-plugin-jsx-a11y`, and `eslint-plugin-import` remain capped at ESLint `^9`; kept latest `9.39.5`.
+- Fixed three pre-existing UI defects: restored all five pillars and icon mapping in `ServicesSection` with the first item expanded by default, replaced the `"All"` default option in `/join` with a dedicated `programNoneOption` label, and removed the duplicate location banner in `/contact` while spanning the address card across two columns for a balanced grid.
+
 ## 2026-12-29 — Phase 6 performance and technical SEO
 
 ### Performance engineering

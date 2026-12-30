@@ -1,11 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { getSiteUrl } from '@/lib/config/env';
+import { isProductionIndexingEnabled } from '@/lib/seo/indexing';
 
 export default function robots(): MetadataRoute.Robots {
   const siteUrl = getSiteUrl();
-  const isProductionDeployment = process.env.VERCEL_ENV === 'production';
 
-  if (!isProductionDeployment) {
+  if (!isProductionIndexingEnabled()) {
     return {
       rules: { userAgent: '*', disallow: '/' },
     };
@@ -15,7 +15,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/api/'],
+      // Keep draft privacy policy excluded until approved legal text is published.
+      disallow: ['/api/', '/*/privacy'],
     },
     sitemap: `${siteUrl}/sitemap.xml`,
   };

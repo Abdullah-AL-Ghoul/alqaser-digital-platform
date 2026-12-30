@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { Locale } from '@alqaser/contracts';
 import { getSiteUrl } from '@/lib/config/env';
+import { isProductionIndexingEnabled } from '@/lib/seo/indexing';
 
 interface BuildPageMetadataInput {
   locale: Locale;
@@ -30,11 +31,7 @@ export function buildPageMetadata({
   const enUrl = `${siteUrl}/en${normalizedPath}`;
   const siteName =
     locale === 'ar' ? 'مساحة القصر التعليمية' : 'Alqaser Educational Space';
-  const isPreviewDeployment = process.env.VERCEL_ENV === 'preview';
-  const isNonProductionDeployment = Boolean(
-    process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production',
-  );
-  const shouldNoIndex = noIndex || isPreviewDeployment || isNonProductionDeployment;
+  const shouldNoIndex = noIndex || !isProductionIndexingEnabled();
 
   return {
     metadataBase: new URL(siteUrl),

@@ -64,11 +64,19 @@ export function ApplicationFormClient({
 }: ApplicationFormClientProps) {
   const mode = getApplicationSubmissionMode();
   const ar = locale === 'ar';
+  const isAllowedProgramSlug = React.useCallback(
+    (slug: string | undefined): slug is string =>
+      Boolean(slug && availablePrograms.some((p) => p.slug === slug)),
+    [availablePrograms],
+  );
+  const safeInitialProgramSlug = isAllowedProgramSlug(initialProgramSlug)
+    ? initialProgramSlug
+    : '';
   const [type, setType] = React.useState<ApplicationRequestType>(initialType);
   const [fullName, setFullName] = React.useState('');
   const [phone, setPhone] = React.useState('');
   const [details, setDetails] = React.useState('');
-  const [programSlug, setProgramSlug] = React.useState(initialProgramSlug ?? '');
+  const [programSlug, setProgramSlug] = React.useState(safeInitialProgramSlug);
   const [privacyAcknowledged, setPrivacyAcknowledged] = React.useState(false);
 
   const [errors, setErrors] = React.useState<FormErrors>({});
@@ -88,8 +96,8 @@ export function ApplicationFormClient({
         : ar ? 'طلب شراكة' : 'Partnership request',
       fullName.trim() ? `${ar ? 'الاسم' : 'Name'}: ${fullName.trim()}` : '',
       phone.trim() ? `${ar ? 'الجوال' : 'Phone'}: ${phone.trim()}` : '',
-      type === 'student' && programSlug
-        ? `${ar ? 'البرنامج' : 'Programme'}: ${program?.title ?? programSlug}`
+      type === 'student' && program
+        ? `${ar ? 'البرنامج' : 'Programme'}: ${program.title}`
         : '',
       details.trim() ? `${ar ? 'التفاصيل' : 'Details'}: ${details.trim()}` : '',
     ].filter(Boolean);
@@ -140,6 +148,12 @@ export function ApplicationFormClient({
       }
     }
     setErrors(next);
+    const firstInvalidField = (
+      ['fullName', 'phone', 'details', 'privacyAcknowledged'] as const
+    ).find((key) => Boolean(next[key]));
+    if (firstInvalidField && typeof document !== 'undefined') {
+      document.getElementById(firstInvalidField)?.focus();
+    }
     return false;
   };
 
@@ -167,7 +181,9 @@ export function ApplicationFormClient({
         fullName: fullName.trim(),
         phone: phone.trim(),
         details: details.trim(),
-        ...(type === 'student' && programSlug ? { programSlug } : {}),
+        ...(type === 'student' && isAllowedProgramSlug(programSlug)
+          ? { programSlug }
+          : {}),
         privacyAcknowledged,
       });
       setReceipt({
@@ -343,7 +359,7 @@ export function ApplicationFormClient({
                 onChange={(e) => setProgramSlug(e.target.value)}
                 className="w-full min-h-11 rounded-lg border border-line-strong bg-surface px-3.5 text-[15px] text-ink"
               >
-                <option value="">{dict.programs.filterAll}</option>
+                <option value="">{dict.join.programNoneOption}</option>
                 {availablePrograms.map((p) => (
                   <option key={p.slug} value={p.slug}>
                     {p.title}

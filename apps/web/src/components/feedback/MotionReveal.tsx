@@ -16,11 +16,55 @@ interface MotionRevealProps {
   threshold?: number;
 }
 
+type RevealCallback = () => void;
+
+const observerPool = new Map<string, IntersectionObserver>();
+const observerCallbacks = new WeakMap<Element, RevealCallback>();
+const reducedMotionListeners = new Set<RevealCallback>();
+let reducedMotionQuery: MediaQueryList | null = null;
+
+function subscribeReducedMotion(callback: RevealCallback): () => void {
+  if (typeof window === 'undefined') return () => {};
+  if (!reducedMotionQuery) {
+    reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedMotionQuery.addEventListener('change', (event) => {
+      if (event.matches) {
+        for (const fn of reducedMotionListeners) fn();
+      }
+    });
+  }
+  reducedMotionListeners.add(callback);
+  return () => {
+    reducedMotionListeners.delete(callback);
+  };
+}
+
+function getSharedObserver(rootMargin: string, threshold: number): IntersectionObserver {
+  const key = `${rootMargin}|${threshold}`;
+  const existing = observerPool.get(key);
+  if (existing) return existing;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const cb = observerCallbacks.get(entry.target);
+        if (cb) {
+          cb();
+          observerCallbacks.delete(entry.target);
+          observer.unobserve(entry.target);
+        }
+      }
+    },
+    { threshold, rootMargin },
+  );
+  observerPool.set(key, observer);
+  return observer;
+}
+
 /**
  * Progressive-enhancement reveal for long-form sections and content cards.
- * Server output remains visible; IntersectionObserver only hides content that
- * starts below the fold, then reveals it once. Reduced-motion changes are
- * observed at runtime and immediately make the content visible.
+ * Shares a single IntersectionObserver per configuration and a single
+ * reduced-motion MediaQueryList listener across mounted instances.
  */
 export function MotionReveal({
   children,
@@ -49,21 +93,18 @@ export function MotionReveal({
     const element = ref.current;
     if (!element || typeof window === 'undefined') return;
 
-    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let observer: IntersectionObserver | null = null;
-
     const reveal = () => {
       element.dataset.reveal = 'visible';
-      observer?.disconnect();
+      observerCallbacks.delete(element);
     };
 
-    const handlePreferenceChange = (event: MediaQueryListEvent) => {
-      if (event.matches) reveal();
-    };
+    const unsubscribeMotion = subscribeReducedMotion(reveal);
+    const prefersReduced =
+      reducedMotionQuery?.matches ??
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    preference.addEventListener('change', handlePreferenceChange);
-
-    if (preference.matches || typeof IntersectionObserver === 'undefined') {
+    let observedBy: IntersectionObserver | null = null;
+    if (prefersReduced || typeof IntersectionObserver === 'undefined') {
       reveal();
     } else {
       const rect = element.getBoundingClientRect();
@@ -71,19 +112,18 @@ export function MotionReveal({
         reveal();
       } else {
         element.dataset.reveal = 'hidden';
-        observer = new IntersectionObserver(
-          (entries) => {
-            if (entries.some((entry) => entry.isIntersecting)) reveal();
-          },
-          { threshold: safeThreshold, rootMargin },
-        );
-        observer.observe(element);
+        observedBy = getSharedObserver(rootMargin, safeThreshold);
+        observerCallbacks.set(element, reveal);
+        observedBy.observe(element);
       }
     }
 
     return () => {
-      preference.removeEventListener('change', handlePreferenceChange);
-      observer?.disconnect();
+      unsubscribeMotion();
+      if (observedBy) {
+        observerCallbacks.delete(element);
+        observedBy.unobserve(element);
+      }
     };
   }, [rootMargin, safeThreshold]);
 

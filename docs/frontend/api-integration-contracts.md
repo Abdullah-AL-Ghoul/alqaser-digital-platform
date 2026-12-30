@@ -27,7 +27,9 @@
 | `GET /api/v1/public/content/:slug` | **Not implemented** | CMS pages (`privacy`, `about`) | Published locale translations only. |
 
 ### Production Safety Behavior for `POST /api/v1/public/registration-requests`
-- When `NEXT_PUBLIC_API_BASE_URL` is unset in production, submitting the form throws `ApiClientError(503, 'ENDPOINT_UNAVAILABLE', ...)` and displays an honest error message. **No `localStorage` fallback and no fake success state exist in production.**
+- **Current interim decision (`2026-12-30`, Decision #6):** `NEXT_PUBLIC_API_BASE_URL` remains unset, so `ApplicationFormClient.tsx` operates in `unconfigured` mode and hands the visitor off to the institution's published WhatsApp channel (`wa.me/972567793668`). No backend receipt or database save is claimed; the visitor must press Send in WhatsApp.
+- When `NEXT_PUBLIC_API_BASE_URL` is unset, `next.config.ts` keeps CSP `connect-src` scoped strictly to `'self'`. When an HTTPS API origin is later configured, `next.config.ts` adds only that origin to `connect-src`.
+- At the adapter boundary (`submitApplicationRequest()`), calling without a configured API in production throws `ApiClientError(503, 'ENDPOINT_UNAVAILABLE', ...)`. **No `localStorage` fallback and no fake success state exist in production.**
 - When `NEXT_PUBLIC_ENABLE_DEV_MOCK_API=true` in development (`NODE_ENV !== 'production'`), the UI displays an explicit `DEV MOCK` warning banner and tags the mock receipt clearly.
 
 ## 3. Reserved Future Auth Endpoints (Student Portal & Admin — SRS v1.0 §12.2)

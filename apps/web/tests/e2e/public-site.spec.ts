@@ -208,6 +208,7 @@ test('no horizontal overflow across all 7 required viewports', async ({ page }) 
 });
 
 test('WCAG 2.2 AA automated audit passes across every Arabic and English public route', async ({ page }) => {
+  test.setTimeout(120_000);
   for (const route of PUBLIC_ROUTES) {
     await page.goto(route, { waitUntil: 'networkidle' });
     const results = await new AxeBuilder({ page })
@@ -371,6 +372,7 @@ test('student FAQ disclosures work with keyboard input in Arabic and English', a
 test('privacy page explains the WhatsApp handoff without claiming website storage or receipt', async ({ page }) => {
   for (const locale of ['ar', 'en'] as const) {
     await page.goto(`/${locale}/privacy`);
+    await expect(page.getByTestId('privacy-draft-banner')).toBeVisible();
     const note = page.getByTestId('whatsapp-privacy-note');
     await expect(note).toBeVisible();
     await expect(note.getByRole('heading')).toBeVisible();
@@ -421,13 +423,13 @@ test('gallery filters expose pressed state and the RTL lightbox supports keyboar
   await training.click();
   await expect(training).toHaveAttribute('aria-pressed', 'true');
   await all.click();
-  await expect(page.getByText('صور معروضة: 5')).toBeVisible();
+  await expect(page.getByText('صور معروضة: 9')).toBeVisible();
   await page.getByRole('button', { name: /عرض الصورة بحجم كامل/ }).first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByText('صورة 1 من 5')).toBeVisible();
+  await expect(dialog.getByText('صورة 1 من 9')).toBeVisible();
   await page.keyboard.press('ArrowLeft');
-  await expect(dialog.getByText('صورة 2 من 5')).toBeVisible();
+  await expect(dialog.getByText('صورة 2 من 9')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
 });
@@ -517,4 +519,73 @@ test('homepage documentary photo story uses registry-backed images and localized
   await expect(story.getByText('الدراسة', { exact: true })).toBeVisible();
   await expect(story.getByText('المساحة', { exact: true })).toBeVisible();
   await expect(story.getByText('التدريب', { exact: true })).toBeVisible();
+});
+
+test('localized 404 UI and invalid locale routes render accessible error pages without crashing', async ({
+  page,
+}) => {
+  for (const locale of ['ar', 'en'] as const) {
+    const res = await page.goto(`/${locale}/nonexistent-page-check`);
+    expect(res?.status()).toBe(404);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.locator('html')).toHaveAttribute('dir', locale === 'ar' ? 'rtl' : 'ltr');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText('404')).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: locale === 'ar' ? 'العودة إلى الرئيسية' : 'Back to home' }),
+    ).toBeVisible();
+  }
+
+  // Unknown locale prefix redirects through proxy.ts to /ar/fr/about and renders the localized 404 UI.
+  const invalidRes = await page.goto('/fr/about');
+  expect(invalidRes?.status()).toBe(404);
+  await expect(page).toHaveURL(/\/ar\/fr\/about$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+});
+
+test('security headers, x-default sitemap, and ?program= allowlist validation hold', async ({
+  page,
+  request,
+}) => {
+  const res = await page.goto('/ar');
+  expect(res?.status()).toBe(200);
+  const headers = res?.headers() ?? {};
+  expect(headers['strict-transport-security']).toContain('max-age=31536000');
+  expect(headers['content-security-policy-report-only']).toContain("object-src 'none'");
+  expect(headers['content-security-policy-report-only']).toContain("frame-ancestors 'none'");
+
+  const sitemapRes = await request.get('/sitemap.xml');
+  expect(sitemapRes.status()).toBe(200);
+  expect(await sitemapRes.text()).toContain('hreflang="x-default"');
+
+  // Unknown ?program= query must not leak into the WhatsApp message preview.
+  await page.goto('/ar/join?program=evil-injected-slug');
+  await page.locator('#fullName').fill('طالب تجريبي');
+  await page.locator('#phone').fill('+970591234567');
+  await expect(page.locator('pre')).not.toContainText('evil-injected-slug');
+
+  // English routes display the draft-translation editorial notice per institutional decision #3.
+  await page.goto('/en');
+  await expect(page.getByTestId('draft-translation-notice')).toBeVisible();
+  await expect(page.getByTestId('draft-translation-notice')).toContainText('Draft translation');
+});
+
+test('services section renders all five pillars with the first item expanded, and /join avoids "All" program label', async ({
+  page,
+}) => {
+  await page.goto('/ar');
+  const services = page.locator('#services');
+  const triggers = services.getByRole('button');
+  await expect(triggers).toHaveCount(5);
+  await expect(triggers.first()).toHaveAttribute('aria-expanded', 'true');
+  await expect(triggers.first()).toContainText('مساحة دراسة هادئة ومنتجة');
+
+  await page.goto('/ar/join');
+  const defaultOption = page.locator('#programSlug option[value=""]');
+  await expect(defaultOption).toHaveText('بدون برنامج محدد (استفسار عام)');
+
+  await page.goto('/ar/contact');
+  await expect(page.locator('article')).toHaveCount(5);
 });

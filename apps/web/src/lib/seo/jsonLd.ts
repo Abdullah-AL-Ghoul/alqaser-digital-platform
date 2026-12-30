@@ -2,6 +2,18 @@ import type { Locale } from '@alqaser/contracts';
 import { getSiteUrl } from '@/lib/config/env';
 
 /**
+ * Safely serialize JSON-LD for embedding inside a `<script type="application/ld+json">`
+ * element. Escapes `<` to neutralize `</script>` and HTML comments, and escapes
+ * U+2028/U+2029 line/paragraph separators while remaining valid JSON.
+ */
+export function serializeJsonLd(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+/**
  * Structured data limited strictly to verified institutional facts.
  * No fabricated founding dates, ratings, reviews, awards, staff counts,
  * or unconfirmed street addresses / phone numbers.

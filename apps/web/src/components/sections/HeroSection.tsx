@@ -90,7 +90,7 @@ export function HeroSection({
         <a
           href="#student-first"
           aria-label={ar ? 'انتقل إلى قسم الطالب أولاً' : 'Scroll to Student First section'}
-          className="alq-scroll-hint absolute bottom-6 start-1/2 -translate-x-1/2 hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white/80 backdrop-blur-xs transition-colors hover:border-gold hover:text-gold"
+          className="alq-scroll-hint absolute bottom-6 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/5 text-white/80 backdrop-blur-xs transition-colors hover:border-gold hover:text-gold"
         >
           <ChevronDown className="h-5 w-5" aria-hidden="true" />
         </a>

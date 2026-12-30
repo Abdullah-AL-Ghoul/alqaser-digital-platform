@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         languages: {
           ar: `${siteUrl}${arPath}`,
           en: `${siteUrl}${enPath}`,
+          'x-default': `${siteUrl}${arPath}`,
         },
       },
     });
@@ -39,6 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         languages: {
           ar: `${siteUrl}${arPath}`,
           en: `${siteUrl}${enPath}`,
+          'x-default': `${siteUrl}${arPath}`,
         },
       },
     });
@@ -55,6 +57,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         languages: {
           ar: `${siteUrl}${arPath}`,
           en: `${siteUrl}${enPath}`,
+          'x-default': `${siteUrl}${arPath}`,
         },
       },
     });

@@ -7,7 +7,7 @@ import { LAST_SOURCE_CHECK, PRIVACY_SECTIONS } from '@/content/registry';
 import { pickText } from '@/content/types';
 import { localePath } from '@/lib/localization/routes';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/jsonLd';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { SectionHeading } from '@/components/typography/SectionHeading';
@@ -44,12 +44,15 @@ export default async function PrivacyPage({
     { name: dict.nav.home, path: localePath(locale, 'home') },
     { name: dict.nav.privacy, path: localePath(locale, 'privacy') },
   ]);
+  const hasPendingSections = PRIVACY_SECTIONS.some(
+    (sec) => sec.status === 'pending_review',
+  );
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
       <Section surface="canvas" spacing="compact" className="border-b border-line alq-paper-grid">
         <Container size="narrow" className="space-y-6">
@@ -77,16 +80,19 @@ export default async function PrivacyPage({
 
       <Section surface="surface" spacing="default">
         <Container size="narrow" className="space-y-8">
-          <div
-            role="note"
-            className="rounded-2xl border border-info-border bg-brand-soft p-5 sm:p-6 flex items-start gap-3 text-info-fg"
-          >
-            <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="space-y-1 text-sm leading-relaxed">
-              <p className="font-bold">{dict.privacy.draftBannerTitle}</p>
-              <p>{dict.privacy.draftBannerBody}</p>
+          {hasPendingSections && (
+            <div
+              role="note"
+              data-testid="privacy-draft-banner"
+              className="rounded-2xl border border-info-border bg-brand-soft p-5 sm:p-6 flex items-start gap-3 text-info-fg"
+            >
+              <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-1 text-sm leading-relaxed">
+                <p className="font-bold">{dict.privacy.draftBannerTitle}</p>
+                <p>{dict.privacy.draftBannerBody}</p>
+              </div>
             </div>
-          </div>
+          )}
 
           <section
             aria-labelledby="whatsapp-privacy-title"

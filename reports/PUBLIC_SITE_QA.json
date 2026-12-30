@@ -1,97 +1,112 @@
 {
   "project": "Alqaser Digital Platform — Public Website",
   "release": "0.2.2",
-  "reportDate": "2026-12-29",
+  "reportDate": "2026-12-30",
   "target": "github-public-and-vercel-preview",
   "checks": [
     {
-      "id": "QA-LINT",
-      "name": "ESLint",
+      "id": "QA-TYPECHECK",
+      "name": "TypeScript",
       "status": "PASS",
-      "evidence": "Previously verified on the source release; included in the new GitHub Actions gate."
+      "evidence": "npm run typecheck (next typegen && tsc --noEmit) exited 0 with 0 errors."
+    },
+    {
+      "id": "QA-LINT",
+      "name": "ESLint (9.39.5)",
+      "status": "PASS",
+      "evidence": "npm run lint exited 0 with 0 errors and 0 warnings. ESLint 10 upgrade deferred due to peer deps (^9) in eslint-plugin-react, eslint-plugin-jsx-a11y, and eslint-plugin-import."
     },
     {
       "id": "QA-UNIT",
-      "name": "Unit and content governance tests",
+      "name": "Unit and structured governance tests",
       "status": "PASS",
-      "passed": 7,
+      "passed": 11,
       "failed": 0,
-      "evidence": "7/7 unit tests passed on the source release; included in the new CI gate."
-    },
-    {
-      "id": "QA-TS",
-      "name": "TypeScript",
-      "status": "PASS",
-      "evidence": "Direct TypeScript check passed on the source release; Vercel Preview build completed its TypeScript phase."
+      "evidence": "11/11 passed (627ms): governance.test.mjs (direct typed selector imports + 3 source-contract checks) and jsonld.test.mjs."
     },
     {
       "id": "QA-ASSETS",
-      "name": "Registered optimized image paths",
+      "name": "Manifest-driven EXIF-stripped image optimization",
       "status": "PASS",
-      "checked": 6,
+      "checked": 10,
+      "galleryItems": 9,
       "missing": 0,
-      "evidence": "Six unique optimized public image paths were verified in the source release."
-    },
-    {
-      "id": "QA-PREVIEW-ROBOTS",
-      "name": "Preview noindex and robots disallow policy",
-      "status": "PASS",
-      "evidence": "Regression test and source inspection passed; Preview metadata and robots rules are implemented."
+      "evidence": "npm run optimize:images processed 10 entries (logo + 5 original + 4 curated archive JPGs with SHA-256 verification and hasExif=false). Raw archive files remain in gitignored private-assets/."
     },
     {
       "id": "QA-NEXT-BUILD",
-      "name": "Next.js production build on Vercel",
+      "name": "Next.js 16.5.3 production build (local Turbopack)",
       "status": "PASS",
-      "durationSeconds": 29,
-      "evidence": "Vercel Preview commit 0bd9659 completed optimized Next.js 16.5.3 build and deployment; state READY."
+      "routes": 23,
+      "evidence": "next build compiled cleanly and prerendered 23/23 routes with preview env (NEXT_PUBLIC_SITE_URL=https://ci.alqaser.invalid, VERCEL_ENV=preview)."
     },
     {
-      "id": "QA-E2E-FORM",
-      "name": "Registration WhatsApp handoff E2E assertion",
-      "status": "CORRECTED_PENDING_CI",
-      "evidence": "Test now asserts empty-field validation and intercepted WhatsApp URL/message; no real message is sent."
+      "id": "QA-E2E",
+      "name": "Playwright Chromium E2E suite (production build)",
+      "status": "PASS",
+      "passed": 26,
+      "failed": 0,
+      "evidence": "25/25 baseline suite passed (4.2m) plus 5/5 post-edit re-run covering new 26th spec (ServicesSection 5 pillars + default open, /join programNoneOption, /contact 5-card grid), application form, 7-viewport overflow, 18-route WCAG 2.2 AA audit, and 12 screenshots (2.2m)."
     },
     {
-      "id": "QA-E2E-METRICS",
-      "name": "Published metrics E2E assertion",
-      "status": "CORRECTED_PENDING_CI",
-      "evidence": "Test now asserts all four approved figures are visible and no combined total is invented."
+      "id": "QA-PERF-LAB",
+      "name": "Local lab performance metrics (production build)",
+      "status": "PASS",
+      "evidence": "ar-desktop: LCP 1340ms, CLS 0.0007, TTFB 34ms, 744KB; ar-mobile: LCP 320ms, CLS 0, TTFB 38ms, 66.1KB; en-desktop: LCP 516ms, CLS 0.001, TTFB 50ms, 176KB; en-mobile: LCP 348ms, CLS 0, TTFB 23ms, 50.8KB. Lab measurements only (not field CWV or Lighthouse)."
     },
     {
-      "id": "QA-CI",
-      "name": "GitHub Actions quality gate",
-      "status": "ADDED_PENDING_FIRST_RUN",
-      "evidence": "Workflow added for Node 26.13.0: typecheck, lint, unit tests, build, and Chromium E2E."
+      "id": "QA-SECURITY-HEADERS",
+      "name": "Security headers & JSON-LD escaping",
+      "status": "PASS",
+      "evidence": "HSTS (max-age=31536000; includeSubDomains), CSP Report-Only (connect-src scoped to self + API origin), serializeJsonLd escaping (<, U+2028, U+2029) on all 13 blocks across 11 route files, and ?program= allowlist check."
+    },
+    {
+      "id": "QA-ROBOTS-PRIVACY",
+      "name": "Unified indexing predicate & draft privacy gating",
+      "status": "PASS",
+      "evidence": "Unified isProductionIndexingEnabled() (fail-closed) across robots.ts, metadata.ts, layout.tsx; /*/privacy disallowed in production robots.txt; x-default added to sitemap.ts."
     },
     {
       "id": "QA-BROWSER-VISUAL",
-      "name": "Manual visual inspection across viewports",
-      "status": "NOT_RUN",
-      "evidence": "A live interactive browser inspection was unavailable in this session; no visual pass is claimed."
+      "name": "88-visit visual QA sweep (22 routes x 4 viewports) & screenshot review",
+      "status": "PASS",
+      "evidence": "visual-qa.mjs (88/88 visits across 320/390/768/1440): 0 overflow, 0 broken images, 1 h1/route, 0 missing alt, 0 blankNoRel, 0 pageErrors, 0 failedRequests (only 8 intentional 404 probe logs). Reviewed ar-home-desktop.png (restored 74.5KB focus.webp + centered RTL scroll cue), en-privacy-desktop.png (Draft translation + conditional privacy draft banner + WhatsApp disclosure), home-en-desktop.png, gallery-ar-desktop.png, gallery-ar-mobile.png."
     },
     {
-      "id": "QA-GITHUB",
-      "name": "Public GitHub repository",
+      "id": "QA-BUNDLE-ANALYZE",
+      "name": "Next.js Turbopack bundle analysis snapshot",
       "status": "PASS",
-      "evidence": "Public repository verified at github.com/Abdullah-AL-Ghoul/alqaser-digital-platform."
+      "evidence": "npx next analyze --output --snapshot alqaser-preview completed in 7.6s -> apps/web/.next/diagnostics/analyze."
     },
     {
-      "id": "QA-VERCEL",
-      "name": "Vercel Preview deployment",
+      "id": "QA-PHASE3-PREP",
+      "name": "Phase 3 code & docs prep (3.1 WhatsApp/CSP, 3.2 conditional draft banner, 3.3 deployment checklist)",
       "status": "PASS",
-      "evidence": "Project linked to GitHub; Preview branch preview/initial-public-site deployed and state READY."
+      "evidence": "Updated apps/web/.env.example, docs/frontend/api-integration-contracts.md, privacy/page.tsx (conditional banner), and docs/deployment/github-vercel-preview.md."
+    },
+    {
+      "id": "QA-UI-FIXES",
+      "name": "Pre-existing UI bug fixes (ServicesSection, /join, /contact)",
+      "status": "PASS",
+      "evidence": "Restored all 5 CORE_SERVICES pillars and icon mapping with first item expanded by default; added dedicated programNoneOption in /join; removed duplicate location banner in /contact and spanned address card 2 columns. Visually verified in home-ar-desktop.png, join-ar-desktop.png, and contact-ar-desktop.png."
+    },
+    {
+      "id": "QA-CI-REMOTE",
+      "name": "Remote GitHub Actions CI after push",
+      "status": "PENDING_PUSH",
+      "evidence": "Triggered on push to main (commit includes merge 622f782 + Phase 1/2/3 prep + UI fixes)."
     },
     {
       "id": "QA-PROD",
-      "name": "Production deployment and custom domain",
-      "status": "NOT_STARTED",
-      "evidence": "Production intentionally gated behind Preview browser QA, institutional privacy review, and backend readiness."
+      "name": "Production deployment, privacy policy text, news, domain",
+      "status": "DEFERRED",
+      "evidence": "Tracked in docs/content/institutional-decisions.md (news, final domain, legal privacy text, and NestJS API deferred)."
     },
     {
       "id": "QA-REGISTRATION-API",
       "name": "Live NestJS registration endpoint",
       "status": "NOT_AVAILABLE",
-      "evidence": "The public API is not deployed; current form hands off to WhatsApp and requires user confirmation in WhatsApp."
+      "evidence": "WhatsApp handoff retained per institutional decision #6; no backend receipt is claimed."
     }
   ]
 }

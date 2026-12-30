@@ -10,8 +10,12 @@ All images below were supplied from the organization’s previously published we
 | Workshop | `assets/source-media/workshop.jpg` | `apps/web/public/images/alqaser/workshop.webp` | Training / gallery | Genuine workshop photograph. |
 | Team | `assets/source-media/team.jpg` | `apps/web/public/images/alqaser/team.webp` | About / gallery | Group photograph from public source. |
 | PITA | `assets/source-media/pita.jpg` | `apps/web/public/images/alqaser/pita.webp` | Partners / documentation | Historical MOU graphic as published. |
+| Archive hall wide | `private-assets/archive-selected/archive-hall-wide.jpg` (gitignored) | `apps/web/public/images/alqaser/archive-hall-wide.webp` | Gallery (`space`) | Selected from institution archive (`IMG_2771.jpg`), EXIF stripped. |
+| Archive study tables | `private-assets/archive-selected/archive-study-tables.jpg` (gitignored) | `apps/web/public/images/alqaser/archive-study-tables.webp` | Gallery (`study`) | Selected from institution archive (`IMG_7278.JPG`), EXIF stripped. |
+| Archive study rows | `private-assets/archive-selected/archive-study-rows.jpg` (gitignored) | `apps/web/public/images/alqaser/archive-study-rows.webp` | Gallery (`study`) | Selected from institution archive (`IMG_2871.jpg`), auto-rotated and EXIF stripped. |
+| Archive mentorship | `private-assets/archive-selected/archive-mentorship.jpg` (gitignored) | `apps/web/public/images/alqaser/archive-mentorship.webp` | Gallery (`events`) | Selected from institution archive (`IMG_8611.JPG`), auto-rotated and EXIF stripped. |
 
-The optimizer is `apps/web/scripts/optimize-images.mjs`; it reads the source originals and writes responsive WebP derivatives.
+The optimizer is `apps/web/scripts/optimize-images.mjs`; it reads `assets/source-media/` plus `apps/web/scripts/photo-manifest.json` (which records SHA-256 digests for raw archive originals stored in gitignored `private-assets/`) and writes EXIF-stripped WebP derivatives to `apps/web/public/images/alqaser/`.
 
 ## Photography presentation metadata
 

@@ -9,7 +9,7 @@ import { getNewsBySlug } from '@/content/registry';
 import { pickText } from '@/content/types';
 import { localePath } from '@/lib/localization/routes';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildArticleJsonLd, buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
+import { buildArticleJsonLd, buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/jsonLd';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
@@ -24,7 +24,7 @@ export async function generateMetadata({
   const { locale: raw, slug } = await params;
   const locale = isLocale(raw) ? raw : 'ar';
   const dict = getDictionary(locale);
-  const post = getNewsBySlug(slug);
+  const post = getNewsBySlug(slug, isPreviewUnapprovedEnabled());
   if (!post) {
     return buildPageMetadata({
       locale,
@@ -83,12 +83,12 @@ export default async function NewsDetailPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
       {articleSchema && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleSchema) }}
         />
       )}
       <Section surface="surface" spacing="default">

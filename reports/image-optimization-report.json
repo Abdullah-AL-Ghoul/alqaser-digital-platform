@@ -1,0 +1,200 @@
+[
+  {
+    "source": {
+      "file": "assets/source-media/logo.jpg",
+      "width": 640,
+      "height": 640,
+      "format": "jpeg",
+      "hasExif": false,
+      "bytes": 41852
+    },
+    "outputs": [
+      {
+        "file": "apps/web/public/images/alqaser/logo-512.webp",
+        "width": 512,
+        "height": 512,
+        "format": "webp",
+        "hasExif": false,
+        "bytes": 42402
+      },
+      {
+        "file": "apps/web/public/images/alqaser/logo-256.webp",
+        "width": 256,
+        "height": 256,
+        "format": "webp",
+        "hasExif": false,
+        "bytes": 18030
+      }
+    ]
+  },
+  {
+    "source": {
+      "file": "assets/source-media/focus.jpg",
+      "width": 1125,
+      "height": 811,
+      "format": "jpeg",
+      "hasExif": true,
+      "bytes": 269729
+    },
+    "output": {
+      "file": "apps/web/public/images/alqaser/focus.webp",
+      "width": 1125,
+      "height": 811,
+      "format": "webp",
+      "hasExif": false,
+      "bytes": 119014
+    }
+  },
+  {
+    "source": {
+      "file": "assets/source-media/hall.jpg",
+      "width": 1125,
+      "height": 1011,
+      "format": "jpeg",
+      "hasExif": true,
+      "bytes": 307296
+    },
+    "output": {
+      "file": "apps/web/public/images/alqaser/hall.webp",
+      "width": 1125,
+      "height": 1011,
+      "format": "webp",
+      "hasExif": false,
+      "bytes": 109716
+    }
+  },
+  {
+    "source": {
+      "file": "assets/source-media/workshop.jpg",
+      "width": 1200,
+      "height": 1600,
+      "format": "jpeg",
+      "hasExif": false,
+      "bytes": 193195
+    },
+    "output": {
+      "file": "apps/web/public/images/alqaser/workshop.webp",
+      "width": 1200,
+      "height": 1600,
+      "format": "webp",
+      "hasExif": false,
+      "bytes": 181456
+    }
+  },
+  {
+    "source": {
+      "file": "assets/source-media/team.jpg",
+      "width": 1600,
+      "height": 826,
+      "format": "jpeg",
+      "hasExif": false,
+      "bytes": 163221
+    },
+    "output": {
+      "file": "apps/web/public/images/alqaser/team.webp",
+      "width": 1600,
+      "height": 826,
+      "format": "webp",
+      "hasExif": false,
+      "bytes": 143794
+    }
+  },
+  {
+    "source": {
+      "file": "assets/source-media/pita.jpg",
+      "width": 1280,
+      "height": 1600,
+      "format": "jpeg",
+      "hasExif": false,
+      "bytes": 233983
+    },
+    "output": {
+      "file": "apps/web/public/images/alqaser/pita.webp",
+      "width": 1280,
+      "height": 1600,
+      "format": "webp",
+      "hasExif": false,
+      "bytes": 153040
+    }
+  },
+  {
+    "id": "archive-hall-wide",
+    "sha256": "d641b42f98a767c2bdffe706e4c182d60b247157ea1a30824c403d43e7c42a54",
+    "source": {
+      "file": "private-assets/archive-selected/archive-hall-wide.jpg",
+      "width": 4032,
+      "height": 3024,
+      "format": "jpeg",
+      "hasExif": true,
+      "bytes": 2205953
+    },
+    "output": {
+      "file": "apps/web/public/images/alqaser/archive-hall-wide.webp",
+      "width": 1600,
+      "height": 1200,
+      "format": "webp",
+      "hasExif": false,
+      "bytes": 173918
+    }
+  },
+  {
+    "id": "archive-study-tables",
+    "sha256": "499f418cefc6cf933b9a7e6550825479f3e2f1d90ce2be11a14e9e9f98d80124",
+    "source": {
+      "file": "private-assets/archive-selected/archive-study-tables.jpg",
+      "width": 4032,
+      "height": 3024,
+      "format": "jpeg",
+      "hasExif": true,
+      "bytes": 2923558
+    },
+    "output": {
+      "file": "apps/web/public/images/alqaser/archive-study-tables.webp",
+      "width": 1600,
+      "height": 1200,
+      "format": "webp",
+      "hasExif": false,
+      "bytes": 166096
+    }
+  },
+  {
+    "id": "archive-study-rows",
+    "sha256": "3a34b4041137e62b81847cb8ce533884dc75c86de4bf1d35853cb1069f03bc7b",
+    "source": {
+      "file": "private-assets/archive-selected/archive-study-rows.jpg",
+      "width": 4032,
+      "height": 3024,
+      "format": "jpeg",
+      "hasExif": true,
+      "bytes": 2304989
+    },
+    "output": {
+      "file": "apps/web/public/images/alqaser/archive-study-rows.webp",
+      "width": 1600,
+      "height": 2133,
+      "format": "webp",
+      "hasExif": false,
+      "bytes": 263284
+    }
+  },
+  {
+    "id": "archive-mentorship",
+    "sha256": "b3123e2ee825ffd3c6b21394a6f0ca99bb8fed5ef449cd7b51ad6d448d7802ce",
+    "source": {
+      "file": "private-assets/archive-selected/archive-mentorship.jpg",
+      "width": 4032,
+      "height": 3024,
+      "format": "jpeg",
+      "hasExif": true,
+      "bytes": 3506320
+    },
+    "output": {
+      "file": "apps/web/public/images/alqaser/archive-mentorship.webp",
+      "width": 1600,
+      "height": 2133,
+      "format": "webp",
+      "hasExif": false,
+      "bytes": 258460
+    }
+  }
+]

@@ -14,12 +14,12 @@ Student-centred hero → student benefits and application journey → institutio
 | `/[locale]/about` | Institution story | Documentary masthead → story → vision/student-priority feature → service rows → team photograph | Published story, vision, and services |
 | `/[locale]/programs` | Educational catalogue | Shared editorial masthead → enrollment notice → programme cards and result count | Verified records only; actual registration state shown explicitly |
 | `/[locale]/programs/[slug]` | Programme detail | Breadcrumb/status → narrative description and media → facts rail | Duration, audience, schedule, eligibility, and registration state from source record |
-| `/[locale]/gallery` | Photo archive | Shared masthead → category filter buttons → responsive image grid → accessible lightbox | Five published images, alt text, captions, filtering, live count, keyboard navigation |
+| `/[locale]/gallery` | Photo archive | Shared masthead → category filter buttons → responsive image grid → accessible lightbox | Nine published/curated images (five original + four EXIF-stripped archive derivatives), alt text, captions, filtering, live count, keyboard navigation |
 | `/[locale]/partners` | Published references | Shared masthead → historical-source note → numbered reference cards → PITA documentation → inquiry CTA | No implication that a historical reference proves an active partnership |
 | `/[locale]/news` | News and events | Shared masthead → verified article listing or honest empty state | No fabricated posts, photos, participant names, or dates |
 | `/[locale]/news/[slug]` | Article detail | Article layout, metadata, sharing controls | Localized 404 for missing or unpublished records |
 | `/[locale]/join` | Applications | Form and transparent review/WhatsApp notice | No receipt or acceptance claim before a live backend exists |
-| `/[locale]/contact` | Contact | Location context, published channels, inquiry CTA | Previously published details; confirm opening hours before visiting |
+| `/[locale]/contact` | Contact | Location context, published channels, inquiry CTA | Confirmed hours: daily except Friday, 9:00 AM to 1:00 PM (confirm seat availability before visiting) |
 | `/[locale]/privacy` | Privacy information | Draft notice plus a clear explanation of the WhatsApp application handoff | Marked in preparation and kept noindex pending institutional approval; explains that the site does not currently store application details and the visitor must press Send in WhatsApp |
 | `/[locale]/[...notFound]` | Recovery | Branded localized recovery screen | Safe navigation back to useful content |
 
@@ -29,7 +29,7 @@ Student-centred hero → student benefits and application journey → institutio
 - Language switching preserves equivalent routes where available.
 - All pages support RTL/LTR and logical CSS properties.
 - A keyboard-visible skip link targets the focusable main landmark on every locale route.
-- The homepage FAQ uses native `details`/`summary` disclosures with localized questions and answers.
+- The homepage FAQ uses Radix UI accordion disclosures (`@radix-ui/react-accordion`) with localized questions and answers, and the first item open by default.
 - Next.js Image serves optimized WebP media with stable aspect ratios and responsive `sizes`.
 - Motion is progressive enhancement and respects `prefers-reduced-motion`.
 - Registration uses the WhatsApp handoff until a verified backend endpoint is deployed.

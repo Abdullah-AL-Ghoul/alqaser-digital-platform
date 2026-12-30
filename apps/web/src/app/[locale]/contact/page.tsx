@@ -15,7 +15,7 @@ import { getVisibleContacts } from '@/content/registry';
 import { pickText, type ContactChannelRecord } from '@/content/types';
 import { localePath } from '@/lib/localization/routes';
 import { buildPageMetadata } from '@/lib/seo/metadata';
-import { buildBreadcrumbJsonLd } from '@/lib/seo/jsonLd';
+import { buildBreadcrumbJsonLd, serializeJsonLd } from '@/lib/seo/jsonLd';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { SectionHeading } from '@/components/typography/SectionHeading';
@@ -79,7 +79,7 @@ export default async function ContactPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema) }}
       />
       <Section surface="canvas" spacing="compact" className="border-b border-line alq-paper-grid">
         <Container size="wide" className="space-y-6">
@@ -102,22 +102,6 @@ export default async function ContactPage({
 
       <Section surface="stone" spacing="default">
         <Container size="wide" className="space-y-8">
-          <div className="rounded-2xl border border-line bg-surface p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
-            <div className="flex items-center gap-4">
-              <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-navy border border-gold/30">
-                <MapPin className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold text-ink-muted">
-                  {dict.contact.contextCardTitle}
-                </p>
-                <p className="font-display text-xl font-bold text-ink mt-0.5">
-                  {dict.contact.contextCardValue}
-                </p>
-              </div>
-            </div>
-          </div>
-
           {contacts.length === 0 ? (
             <EmptyState
               title={dict.contact.pendingTitle}
@@ -133,10 +117,11 @@ export default async function ContactPage({
               {contacts.map((channel) => {
                 const valueText = pickText(channel.value, locale);
                 const isCopyable = channel.id === 'whatsapp' || channel.id === 'email';
+                const isAddressCard = channel.id === 'address';
                 return (
                   <article
                     key={channel.id}
-                    className="group rounded-2xl border border-line bg-surface p-6 space-y-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md"
+                    className={`group rounded-2xl border border-line bg-surface p-6 space-y-4 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-gold/60 hover:shadow-md${isAddressCard ? ' md:col-span-2 lg:col-span-2' : ''}`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-gold-soft border border-gold/30 transition-colors group-hover:bg-gold">

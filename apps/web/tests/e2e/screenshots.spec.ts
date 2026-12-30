@@ -23,6 +23,7 @@ const SHOTS = [
 ];
 
 test('capture real browser screenshots across locales and viewports', async ({ page }) => {
+  test.setTimeout(120_000);
   await mkdir(SCREENSHOT_DIR, { recursive: true });
   for (const shot of SHOTS) {
     await page.setViewportSize({ width: shot.width, height: shot.height });

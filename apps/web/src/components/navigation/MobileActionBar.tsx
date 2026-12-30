@@ -41,16 +41,14 @@ export function MobileActionBar({
     return () => window.removeEventListener('scroll', onScroll);
   }, [isJoinPage]);
 
-  if (isJoinPage) return null;
+  if (isJoinPage || !scrolled) return null;
 
   return (
-    <div
+    <nav
       aria-label={ar ? 'إجراءات سريعة' : 'Quick actions'}
       className={cn(
         'fixed inset-x-3 bottom-3 z-40 md:hidden transition-all duration-300 ease-out',
-        scrolled
-          ? 'translate-y-0 opacity-100 pointer-events-auto'
-          : 'translate-y-6 opacity-0 pointer-events-none',
+        'translate-y-0 opacity-100 pointer-events-auto',
       )}
     >
       <div className="flex items-center gap-2 rounded-2xl border border-navy-border/80 bg-navy/95 p-2 shadow-lg backdrop-blur-md">
@@ -73,6 +71,6 @@ export function MobileActionBar({
           </a>
         )}
       </div>
-    </div>
+    </nav>
   );
 }

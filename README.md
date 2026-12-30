@@ -13,12 +13,13 @@
 
 ```text
 apps/web/                 Next.js App Router application
+apps/web/scripts/         Image optimizer (`optimize-images.mjs`) and photo manifest (`photo-manifest.json`)
 packages/contracts/       Shared TypeScript DTO contracts
-docs/                     Product, content, and frontend documentation
-scripts/                  Local QA and repository utilities
+docs/                     Product, content, institutional decisions, and frontend documentation
+scripts/                  Local QA utilities
 ```
 
-The legacy Express/SQLite prototype and its local database are excluded because this repository deploys the Next.js public website. Publicly published institutional photographs are included under `assets/source-media/` and optimized web formats are served from `apps/web/public/images/alqaser/`.
+The legacy Express/SQLite prototype and its local database are excluded because this repository deploys the Next.js public website. Publicly published institutional photographs are included under `assets/source-media/`, raw curated archive originals remain exclusively in gitignored `private-assets/`, and EXIF-stripped optimized web formats are served from `apps/web/public/images/alqaser/`.
 
 ## Requirements
 
