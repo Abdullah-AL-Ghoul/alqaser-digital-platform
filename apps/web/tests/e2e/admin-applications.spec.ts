@@ -84,7 +84,7 @@ test('Admin applications supports search and status filter for shared demo recor
 test('application approval updates only demo state and opens a not-sent email preview @demo', async ({ page }) => {
   const sentRequests: string[] = [];
   page.on('request', (request) => {
-    if (/\\/email|mailto:|\\/api\\/v1/i.test(request.url())) sentRequests.push(request.url());
+    if (request.url().includes('/email') || request.url().startsWith('mailto:') || request.url().includes('/api/v1')) sentRequests.push(request.url());
   });
   await page.goto('/ar/join');
   await page.getByLabel(/الاسم الكامل/).fill('Demo Approval Applicant');
