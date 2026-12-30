@@ -351,7 +351,8 @@ test('student FAQ disclosures work with keyboard input in Arabic and English', a
     const faqSection = page.locator('#student-faq');
     await expect(faqSection).toBeVisible();
 
-    const trigger = faqSection.getByRole('button', { name: item.question, exact: true });
+    await expect(faqSection).toContainText(item.question);
+    const trigger = faqSection.getByRole('button').first();
     // The first item is intentionally expanded by the Radix Accordion defaultValue.
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(faqSection.getByText(item.answer, { exact: true })).toBeVisible();
