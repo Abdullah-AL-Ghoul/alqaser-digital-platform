@@ -89,17 +89,17 @@ export default async function PrivacyPage({
           </div>
 
           <section
-            aria-labelledby="whatsapp-privacy-title"
+            aria-labelledby="registration-email-privacy-title"
             className="space-y-3 rounded-2xl border border-line bg-canvas p-5 sm:p-6"
-            data-testid="whatsapp-privacy-note"
+            data-testid="registration-email-privacy-note"
           >
-            <h2 id="whatsapp-privacy-title" className="font-display text-xl font-bold text-ink">
-              {locale === 'ar' ? 'طلبات الالتحاق عبر واتساب' : 'Applications via WhatsApp'}
+            <h2 id="registration-email-privacy-title" className="font-display text-xl font-bold text-ink">
+              {locale === 'ar' ? 'استخدام البريد الإلكتروني في طلب الالتحاق' : 'Email use for registration requests'}
             </h2>
             <p className="leading-relaxed text-ink-secondary">
               {locale === 'ar'
-                ? 'عند استخدام نموذج الالتحاق، يفتح الموقع واتساب برسالة تحتوي البيانات التي أدخلتها. لا تُحفظ تفاصيل الطلب داخل هذا الموقع حالياً، ولا تصل الرسالة إلى فريق القصر حتى تضغط بنفسك على «إرسال» في واتساب. تخضع الرسالة أيضاً لسياسة خصوصية واتساب؛ لذلك لا تكتب معلومات حساسة في نموذج الطلب.'
-                : 'When you use the application form, the site opens WhatsApp with a message containing the details you entered. This website does not currently store the request details, and the message does not reach the Alqaser team until you press Send in WhatsApp. The message is also subject to WhatsApp’s privacy policy, so do not include sensitive information in the form.'}
+                ? 'يتطلب نموذج طلب الالتحاق بريداً إلكترونياً صالحاً حتى يمكن استخدامه للتواصل بشأن مراجعة الطلب ونتيجته بعد تفعيل خدمة التسجيل. عند الموافقة مستقبلاً، سيكون البريد الوجهة لإشعار القبول الذي يتضمن رابط تفعيل آمن ومحدود الصلاحية. خدمة الإرسال الخلفية غير مفعّلة في هذه النسخة، ولا يُرسل الموقع طلبك عند عدم توفر التكامل.'
+                : 'The registration form requires a valid email address so it can be used for communication about the application review and outcome once the registration service is connected. After a future approval, this will be the destination for an acceptance notice containing a secure, time-limited activation link. Backend email delivery is not enabled in this version, and the website does not submit your request while the integration is unavailable.'}
             </p>
           </section>
 

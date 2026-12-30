@@ -124,24 +124,6 @@ export function ApplicationFormClient({
     setSubmitError(null);
     if (!validate()) return;
 
-    // No API configured yet: hand the request to WhatsApp with a prefilled message.
-    if (!process.env.NEXT_PUBLIC_API_BASE_URL) {
-      const ar = locale === 'ar';
-      const program = availablePrograms.find((p) => p.slug === programSlug);
-      const title = program ? (program as { title?: unknown }).title : undefined;
-      const lines = [
-        type === 'student' ? (ar ? 'طلب التحاق طالب' : 'Student application') : (ar ? 'طلب شراكة' : 'Partnership request'),
-        `${ar ? 'الاسم' : 'Name'}: ${fullName.trim()}`,
-        `${ar ? 'الجوال' : 'Phone'}: ${phone.trim()}`,
-        type === 'student' && programSlug
-          ? `${ar ? 'البرنامج' : 'Programme'}: ${typeof title === 'string' ? title : programSlug}`
-          : '',
-        details.trim() ? `${ar ? 'التفاصيل' : 'Details'}: ${details.trim()}` : '',
-      ].filter(Boolean);
-      window.location.href = `https://wa.me/972567793668?text=${encodeURIComponent(lines.join('\n'))}`;
-      return;
-    }
-
     setSubmitting(true);
     try {
       const res = await submitApplicationRequest({
@@ -221,9 +203,17 @@ export function ApplicationFormClient({
           {dict.join.successBody.replace('{ref}', receipt.referenceCode)}
         </p>
         {isMock && (
-          <div className="rounded-xl border border-warning-border bg-warning-bg p-4 text-sm text-warning-fg leading-relaxed">
-            {dict.join.successMockWarning}
-          </div>
+          <>
+            <div className="rounded-xl border border-warning-border bg-warning-bg p-4 text-sm text-warning-fg leading-relaxed">
+              {dict.join.successMockWarning}
+            </div>
+            <Link
+              href={`/${locale}/admin/applications`}
+              className="inline-flex min-h-11 items-center justify-center rounded-lg border border-line-strong px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-brand/50 hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              {dict.join.openDemoAdminInbox}
+            </Link>
+          </>
         )}
         <Button variant="outline" onClick={handleReset}>
           {dict.join.submitAnother}
@@ -475,11 +465,7 @@ export function ApplicationFormClient({
             <span>{dict.join.ruleTitle}</span>
           </p>
           <Button type="submit" size="lg" loading={submitting} className="sm:min-w-48">
-            {submitting
-              ? dict.join.submittingButton
-              : process.env.NEXT_PUBLIC_API_BASE_URL
-                ? dict.join.submitButton
-                : locale === 'ar' ? 'أرسل عبر واتساب' : 'Send via WhatsApp'}
+            {submitting ? dict.join.submittingButton : dict.join.submitButton}
           </Button>
         </div>
       </form>

@@ -7,7 +7,7 @@
 - Public website in Arabic (`/ar`) and English (`/en`).
 - About, programs, program details, news, news details, partners, gallery, applications, contact, and privacy information pages.
 - Public institutional content and the original photographs supplied from the organization’s previously published website are included. Source metrics remain separate by their original labels and units; no aggregated total is inferred.
-- When no public API endpoint is configured, the application form prepares a WhatsApp handoff. The visitor must press Send in WhatsApp; the website does not claim that a backend saved or received the request.
+- Website-native student and partnership request form with required email validation. With no API and demo disabled, submission remains on the site and shows an unavailable state. An explicitly enabled preview demo creates only a temporary in-memory request; no WhatsApp handoff, persistent browser storage, backend receipt, or email delivery is used.
 
 ## Repository layout
 
@@ -80,4 +80,4 @@ The public source photographs (focus, hall, workshop, team, and PITA documentati
 
 ## Registration integration
 
-The student application interface is present. Until the public NestJS endpoint is deployed and verified, the form prepares a message and redirects to the institution's published WhatsApp channel; the visitor must explicitly send it in WhatsApp. No backend receipt or database save is claimed. See `docs/frontend/api-integration-contracts.md`.
+The website-native application form requires a valid email address. Until the public NestJS endpoint is deployed and verified, submissions show a localized unavailable state unless the explicitly enabled frontend demo mode is active. Demo requests exist only in module memory and reset on reload; no real email is sent. Administrative approval and acceptance-email delivery remain future backend responsibilities. See `docs/frontend/api-integration-contracts.md`.
