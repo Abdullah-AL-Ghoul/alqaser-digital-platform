@@ -1,11 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import type { ApplicationStatus, Locale } from '@alqaser/contracts';
 import type { UiDictionary } from '@/content/ar/ui';
 import type { DemoApplication } from '@/mocks/platformDemoTypes';
-import { listDemoApplications } from '@/mocks/platformDemoStore';
+import { getDemoStoreVersion, listDemoApplications, subscribeDemoStore } from '@/mocks/platformDemoStore';
 import { PlatformPageHeader } from '@/components/platform/PlatformPageHeader';
 import { PlatformStatusBadge } from '@/components/platform/PlatformStatusBadge';
 import { TextInput } from '@/components/forms/FormFields';
@@ -32,13 +32,14 @@ export function ApplicationInbox({
   locale: Locale;
   dict: UiDictionary;
 }) {
-  const [applications, setApplications] = useState<DemoApplication[]>([]);
+  const storeVersion = useSyncExternalStore(
+    subscribeDemoStore,
+    getDemoStoreVersion,
+    () => 0,
+  );
+  const applications = useMemo(() => listDemoApplications(), [storeVersion]);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<ApplicationStatus | 'ALL'>('ALL');
-
-  useEffect(() => {
-    setApplications(listDemoApplications());
-  }, []);
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();

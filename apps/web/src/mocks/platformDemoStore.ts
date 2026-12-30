@@ -89,6 +89,24 @@ let news: DemoNewsItem[] = initialNews.map((item) => ({
 }));
 let nextApplicationSequence = 1;
 let nextNewsSequence = 2;
+let storeVersion = 0;
+const storeListeners = new Set<() => void>();
+
+/** Subscribes a client view to in-memory mutations; this is not a persistence layer. */
+export function subscribeDemoStore(listener: () => void): () => void {
+  storeListeners.add(listener);
+  return () => storeListeners.delete(listener);
+}
+
+/** Stable primitive snapshot for React's useSyncExternalStore. */
+export function getDemoStoreVersion(): number {
+  return storeVersion;
+}
+
+function notifyDemoStoreChanged(): void {
+  storeVersion += 1;
+  for (const listener of storeListeners) listener();
+}
 
 function copyApplication(item: DemoApplication): DemoApplication {
   return { ...item };
@@ -139,6 +157,7 @@ export function createDemoApplication(input: CreateDemoApplicationInput): DemoAp
   };
 
   applications = [application, ...applications];
+  notifyDemoStoreChanged();
   return copyApplication(application);
 }
 
@@ -157,6 +176,7 @@ export function updateDemoApplicationStatus(
 
   const updated = { ...current, status };
   applications[index] = updated;
+  notifyDemoStoreChanged();
   return copyApplication(updated);
 }
 
@@ -183,6 +203,7 @@ export function updateDemoAttendanceRecord(
 
   const updated = { ...current, status };
   attendance[index] = updated;
+  notifyDemoStoreChanged();
   return copyAttendance(updated);
 }
 
@@ -202,6 +223,7 @@ export function createDemoNews(input: CreateDemoNewsInput): DemoNewsItem {
   };
 
   news = [item, ...news];
+  notifyDemoStoreChanged();
   return copyNews(item);
 }
 
@@ -217,6 +239,7 @@ export function updateDemoNews(id: string, input: UpdateDemoNewsInput): DemoNews
     summary: input.summary ? { ...input.summary } : { ...current.summary },
   };
   news[index] = updated;
+  notifyDemoStoreChanged();
   return copyNews(updated);
 }
 
@@ -232,4 +255,5 @@ export function resetPlatformDemoStoreForTests(): void {
   }));
   nextApplicationSequence = 1;
   nextNewsSequence = 2;
+  notifyDemoStoreChanged();
 }

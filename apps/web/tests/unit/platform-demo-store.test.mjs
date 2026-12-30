@@ -15,6 +15,10 @@ test('shared platform demo store supports applications, student profile, attenda
 
     store.resetPlatformDemoStoreForTests();
 
+    let notificationCount = 0;
+    const unsubscribe = store.subscribeDemoStore(() => { notificationCount += 1; });
+    const initialVersion = store.getDemoStoreVersion();
+
     const initialApplications = store.listDemoApplications();
     const initialStudents = store.listDemoStudents();
     const initialAttendance = store.listDemoAttendance();
@@ -36,6 +40,8 @@ test('shared platform demo store supports applications, student profile, attenda
       privacyAcknowledged: true,
     };
     const created = store.createDemoApplication(input);
+    assert.equal(store.getDemoStoreVersion(), initialVersion + 1);
+    assert.equal(notificationCount, 1, 'creating a record notifies subscribed views');
     assert.equal(created.status, 'PENDING');
     assert.equal(created.mode, 'dev_mock');
     assert.equal(created.email, input.email);
@@ -92,7 +98,9 @@ test('shared platform demo store supports applications, student profile, attenda
     assert.equal(updatedNews?.status, 'draft');
     assert.equal(store.updateDemoNews('missing-news', { status: 'published' }), null);
 
+    unsubscribe();
     store.resetPlatformDemoStoreForTests();
+    assert.equal(notificationCount, 1, 'unsubscribed views receive no later notifications');
     assert.equal(store.listDemoApplications().length, initialApplications.length);
     assert.equal(store.listDemoStudents().length, initialStudents.length);
     assert.equal(store.listDemoAttendance().length, initialAttendance.length);
