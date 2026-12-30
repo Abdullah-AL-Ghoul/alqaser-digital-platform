@@ -57,10 +57,28 @@ export function isPreviewUnapprovedEnabled(): boolean {
 }
 
 /**
- * Explicit development-only mock switch for the registration request adapter.
- * Mock responses are never permitted to masquerade as live hosted saves.
+ * Explicit frontend demo gate for platform-only mock interactions.
+ *
+ * NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV is injected by next.config.ts from
+ * VERCEL_ENV at build time because this helper is also used by client code.
+ * The environment label is public metadata, not a secret or security control.
  */
+export function isPlatformDemoEnabled(): boolean {
+  if (process.env.NEXT_PUBLIC_ENABLE_DEV_MOCK_API !== 'true') return false;
+
+  const deploymentEnvironment = process.env.NEXT_PUBLIC_PLATFORM_DEPLOYMENT_ENV;
+  if (deploymentEnvironment === 'production') return false;
+
+  // Vercel Preview builds use NODE_ENV=production; only explicit Preview
+  // builds may opt in. Other hosted production builds fail closed.
+  if (process.env.NODE_ENV === 'production') {
+    return deploymentEnvironment === 'preview';
+  }
+
+  return true;
+}
+
+/** Backwards-compatible alias for the existing registration adapter. */
 export function isDevMockApiEnabled(): boolean {
-  if (process.env.NODE_ENV === 'production') return false;
-  return process.env.NEXT_PUBLIC_ENABLE_DEV_MOCK_API === 'true';
+  return isPlatformDemoEnabled();
 }

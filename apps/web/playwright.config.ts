@@ -4,6 +4,7 @@ const useProductionBuild = process.env.PLAYWRIGHT_USE_PRODUCTION === 'true';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  grepInvert: /@demo/,
   timeout: 45_000,
   expect: {
     timeout: 10_000,

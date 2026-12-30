@@ -15,6 +15,8 @@ export type ApplicationStatus =
 export interface CreateRegistrationRequestDto {
   type: ApplicationRequestType;
   fullName: string;
+  /** Required applicant email; future acceptance communication is sent here after approval. */
+  email: string;
   phone: string;
   details: string;
   /** Optional program slug when applying from a specific program detail page. */

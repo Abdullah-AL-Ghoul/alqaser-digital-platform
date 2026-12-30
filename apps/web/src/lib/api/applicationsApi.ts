@@ -3,7 +3,8 @@ import {
   type CreateRegistrationRequestDto,
   type CreateRegistrationRequestResponse,
 } from '@alqaser/contracts';
-import { getApiBaseUrl, isDevMockApiEnabled } from '@/lib/config/env';
+import { getApiBaseUrl, isPlatformDemoEnabled } from '@/lib/config/env';
+import { createDemoApplication } from '@/mocks/platformDemoStore';
 import { apiRequest } from '@/lib/api/client';
 import { ApiClientError } from '@/lib/api/errors';
 
@@ -11,7 +12,7 @@ export type SubmissionIntegrationMode = 'live' | 'dev_mock' | 'unconfigured';
 
 export function getApplicationSubmissionMode(): SubmissionIntegrationMode {
   if (getApiBaseUrl()) return 'live';
-  if (isDevMockApiEnabled()) return 'dev_mock';
+  if (isPlatformDemoEnabled()) return 'dev_mock';
   return 'unconfigured';
 }
 
@@ -55,17 +56,17 @@ export async function submitApplicationRequest(
   }
 
   if (mode === 'dev_mock') {
-    await new Promise((resolve) => setTimeout(resolve, 650));
+    const application = createDemoApplication(dto);
     return {
       data: {
-        id: 'dev-mock-00000000',
-        referenceCode: `DEV-MOCK-${idempotencyKey.slice(0, 6).toUpperCase()}`,
+        id: application.id,
+        referenceCode: application.referenceCode,
         status: 'PENDING',
-        submittedAt: new Date().toISOString(),
+        submittedAt: application.submittedAt,
         mode: 'dev_mock',
       },
       meta: {
-        requestId: `mock-${idempotencyKey.slice(0, 8)}`,
+        requestId: application.id,
       },
     };
   }
