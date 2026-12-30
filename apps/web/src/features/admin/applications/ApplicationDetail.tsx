@@ -1,10 +1,9 @@
 'use client';
 
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import type { ApplicationStatus, Locale } from '@alqaser/contracts';
 import type { UiDictionary } from '@/content/ar/ui';
-import type { DemoApplication } from '@/mocks/platformDemoTypes';
 import { getDemoApplication, getDemoStoreVersion, subscribeDemoStore, updateDemoApplicationStatus } from '@/mocks/platformDemoStore';
 import { PlatformPageHeader } from '@/components/platform/PlatformPageHeader';
 import { PlatformStatusBadge } from '@/components/platform/PlatformStatusBadge';
@@ -37,10 +36,8 @@ export function ApplicationDetail({
     getDemoStoreVersion,
     () => 0,
   );
-  const application = useMemo(
-    () => getDemoApplication(applicationId),
-    [applicationId, storeVersion],
-  );
+  void storeVersion;
+  const application = getDemoApplication(applicationId);
   const [pendingStatus, setPendingStatus] = useState<ApplicationStatus | null>(null);
   const [emailPreview, setEmailPreview] = useState(false);
   const [updated, setUpdated] = useState(false);

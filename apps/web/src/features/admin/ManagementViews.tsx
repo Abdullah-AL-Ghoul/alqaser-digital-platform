@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import type { Locale } from '@alqaser/contracts';
 import type { UiDictionary } from '@/content/ar/ui';
@@ -14,7 +14,7 @@ import {
   updateDemoAttendanceRecord,
   updateDemoNews,
 } from '@/mocks/platformDemoStore';
-import type { DemoAttendanceRecord, DemoNewsItem, DemoStudentProfile } from '@/mocks/platformDemoTypes';
+import type { DemoAttendanceRecord, DemoNewsItem } from '@/mocks/platformDemoTypes';
 import { PlatformPageHeader } from '@/components/platform/PlatformPageHeader';
 import { PlatformStatusBadge } from '@/components/platform/PlatformStatusBadge';
 import { TextInput, TextArea } from '@/components/forms/FormFields';
@@ -34,7 +34,8 @@ function RecordNotice({ children }: { children: React.ReactNode }) {
 
 export function StudentDirectory({ locale, dict }: { locale: Locale; dict: UiDictionary }) {
   const version = useDemoStoreVersion();
-  const students = useMemo(() => listDemoStudents(), [version]);
+  void version;
+  const students = listDemoStudents();
   const [query, setQuery] = useState('');
   const filtered = students.filter((student) => {
     const needle = query.trim().toLocaleLowerCase();
@@ -82,8 +83,9 @@ export function StudentDirectory({ locale, dict }: { locale: Locale; dict: UiDic
 
 export function StudentAdminDetail({ studentId, locale, dict }: { studentId: string; locale: Locale; dict: UiDictionary }) {
   const version = useDemoStoreVersion();
-  const student = useMemo(() => listDemoStudents().find((item) => item.id === studentId) ?? null, [studentId, version]);
-  const attendance = useMemo(() => listDemoAttendance().filter((item) => item.studentId === studentId), [studentId, version]);
+  void version;
+  const student = listDemoStudents().find((item) => item.id === studentId) ?? null;
+  const attendance = listDemoAttendance().filter((item) => item.studentId === studentId);
 
   if (!student) {
     return (
@@ -124,8 +126,9 @@ export function StudentAdminDetail({ studentId, locale, dict }: { studentId: str
 
 export function AttendanceManagement({ locale, dict }: { locale: Locale; dict: UiDictionary }) {
   const version = useDemoStoreVersion();
-  const students = useMemo(() => listDemoStudents(), [version]);
-  const records = useMemo(() => listDemoAttendance(), [version]);
+  void version;
+  const students = listDemoStudents();
+  const records = listDemoAttendance();
   const [studentFilter, setStudentFilter] = useState('ALL');
   const [dateFilter, setDateFilter] = useState('ALL');
   const [notice, setNotice] = useState(false);
@@ -167,7 +170,7 @@ export function AttendanceManagement({ locale, dict }: { locale: Locale; dict: U
             <article key={record.id} className="grid gap-3 rounded-2xl border border-line bg-surface p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
               <div className="space-y-1">
                 <h2 className="font-semibold text-ink">{studentName(record.studentId)}</h2>
-                <p className="text-sm text-ink-secondary">{record.date}</p>
+                <p className="text-sm text-ink-secondary">{new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', { dateStyle: 'medium' }).format(new Date(record.date + 'T12:00:00'))}</p>
                 <PlatformStatusBadge tone={record.status === 'present' ? 'success' : 'warning'}>{record.status === 'present' ? dict.platform.adminAttendancePresent : dict.platform.adminAttendanceAbsent}</PlatformStatusBadge>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -184,7 +187,8 @@ export function AttendanceManagement({ locale, dict }: { locale: Locale; dict: U
 
 export function NewsManagement({ locale, dict }: { locale: Locale; dict: UiDictionary }) {
   const version = useDemoStoreVersion();
-  const news = useMemo(() => listDemoNews(), [version]);
+  void version;
+  const news = listDemoNews();
   const [titleAr, setTitleAr] = useState('');
   const [titleEn, setTitleEn] = useState('');
   const [summaryAr, setSummaryAr] = useState('');

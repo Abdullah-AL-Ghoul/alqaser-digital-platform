@@ -73,7 +73,7 @@ test('Admin attendance filters and updates only in-memory demo status', async ({
   await expect(page.getByText('Demo Student Two')).toHaveCount(0);
   await page.getByRole('button', { name: 'تسجيل غياب تجريبي' }).first().click();
   await expect(page.getByRole('status')).toContainText('تم تحديث السجل التجريبي');
-  await page.getByLabel('التاريخ').selectOption('2099-01-01');
+  await page.getByLabel('التاريخ').selectOption('2026-12-16');
   await expect(page.getByText('لا توجد سجلات تطابق عوامل التصفية.')).toBeVisible();
 });
 

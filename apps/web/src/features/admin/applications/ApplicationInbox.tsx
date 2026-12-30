@@ -1,10 +1,9 @@
 'use client';
 
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import type { ApplicationStatus, Locale } from '@alqaser/contracts';
 import type { UiDictionary } from '@/content/ar/ui';
-import type { DemoApplication } from '@/mocks/platformDemoTypes';
 import { getDemoStoreVersion, listDemoApplications, subscribeDemoStore } from '@/mocks/platformDemoStore';
 import { PlatformPageHeader } from '@/components/platform/PlatformPageHeader';
 import { PlatformStatusBadge } from '@/components/platform/PlatformStatusBadge';
@@ -37,7 +36,8 @@ export function ApplicationInbox({
     getDemoStoreVersion,
     () => 0,
   );
-  const applications = useMemo(() => listDemoApplications(), [storeVersion]);
+  void storeVersion;
+  const applications = listDemoApplications();
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<ApplicationStatus | 'ALL'>('ALL');
 
