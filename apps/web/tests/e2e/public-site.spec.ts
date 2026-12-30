@@ -333,18 +333,38 @@ test('skip link moves keyboard focus to the main landmark in both locales', asyn
 });
 
 test('student FAQ disclosures work with keyboard input in Arabic and English', async ({ page }) => {
-  for (const locale of ['ar', 'en'] as const) {
-    await page.goto(`/${locale}`);
+  const cases = [
+    {
+      locale: 'ar',
+      question: 'هل المكان مجاني؟',
+      answer: 'نعم، المقعد والكهرباء والإنترنت متاحة للطالب مجاناً.',
+    },
+    {
+      locale: 'en',
+      question: 'Is the space free?',
+      answer: 'The study seat, electricity and internet are provided to students free of charge.',
+    },
+  ] as const;
+
+  for (const item of cases) {
+    await page.goto(`/${item.locale}`);
     const faqSection = page.locator('#student-faq');
     await expect(faqSection).toBeVisible();
 
-    const firstItem = faqSection.locator('details').first();
-    const summary = firstItem.locator('summary');
-    await expect(firstItem).not.toHaveAttribute('open', '');
-    await summary.focus();
+    await expect(faqSection).toContainText(item.question);
+    const trigger = faqSection.getByRole('button').first();
+    // The first item is intentionally expanded by the Radix Accordion defaultValue.
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(faqSection.getByText(item.answer, { exact: true })).toBeVisible();
+
+    await trigger.focus();
     await page.keyboard.press('Enter');
-    await expect(firstItem).toHaveAttribute('open', '');
-    await expect(firstItem.locator('p')).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(faqSection.getByText(item.answer, { exact: true })).toBeHidden();
+
+    await page.keyboard.press('Enter');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(faqSection.getByText(item.answer, { exact: true })).toBeVisible();
   }
 });
 
