@@ -124,7 +124,7 @@ test('Admin news can create, edit, and preview a demo-only announcement', async 
 
   await editedCard.getByRole('button', { name: 'نشر في المعاينة فقط' }).click();
   await expect(editedCard).toContainText('منشور في المعاينة فقط');
-  await expect(editedCard).toContainText('بيانات تجريبية');
+  await expect(editedCard).toContainText('سجل تجريبي');
 });
 
 test('Admin content, reports, roles, settings, and activity avoid invented institutional data', async ({ page }) => {
