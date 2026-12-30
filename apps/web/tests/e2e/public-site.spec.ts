@@ -155,45 +155,37 @@ test('mobile navigation drawer opens, traps focus, closes with Escape, and close
   await expect(dialog).toBeHidden();
 });
 
-test('application form validates and hands off to WhatsApp when the backend is not configured', async ({
+test('registration without an API stays on the website and never hands off to WhatsApp', async ({
   page,
 }) => {
-  await page.route('https://wa.me/**', async (route) => {
-    await route.fulfill({
-      status: 200,
-      contentType: 'text/html',
-      body: '<!doctype html><title>WhatsApp handoff intercepted by Playwright</title>',
-    });
+  const whatsappRequests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().startsWith('https://wa.me/')) whatsappRequests.push(request.url());
   });
 
   await page.goto('/ar/join');
-  const submitButton = page.getByRole('button', { name: 'أرسل عبر واتساب' });
+  const submitButton = page.getByRole('button', { name: 'إرسال الطلب', exact: true });
 
-  // Empty submission must remain on the page and expose field-level validation.
   await submitButton.click();
   await expect(page.getByText('الاسم الكامل مطلوب.')).toBeVisible();
+  await expect(page.getByText('البريد الإلكتروني مطلوب.')).toBeVisible();
   await expect(page.getByText('رقم الجوال مطلوب.')).toBeVisible();
   await expect(page.getByText('يرجى تأكيد الإقرار قبل إرسال الطلب.')).toBeVisible();
 
   await page.getByLabel(/الاسم الكامل/).fill('أحمد محمود');
   await page.getByLabel(/البريد الإلكتروني/).fill('applicant@example.invalid');
   await page.getByLabel(/رقم الجوال/).fill('+970591234567');
-  await page.getByLabel(/تفاصيل الطلب/).fill('اختبار تسليم الطلب عبر واتساب.');
+  await page.getByLabel(/تفاصيل الطلب/).fill('طلب تجريبي لاختبار حالة عدم توفر الخدمة.');
   await page.locator('#privacyAcknowledged').check();
 
-  const handoffRequest = page.waitForRequest((request) =>
-    request.url().startsWith('https://wa.me/972567793668?text='),
-  );
   await submitButton.click();
-  const request = await handoffRequest;
-  const destination = new URL(request.url());
-  const message = destination.searchParams.get('text') ?? '';
 
-  expect(destination.pathname).toBe('/972567793668');
-  expect(message).toContain('طلب التحاق طالب');
-  expect(message).toContain('أحمد محمود');
-  expect(message).toContain('+970591234567');
-  expect(message).toContain('اختبار تسليم الطلب عبر واتساب.');
+  await expect(page.getByRole('alert')).toContainText(
+    'تعذّر إرسال الطلب لأن نقطة الربط الخلفية',
+  );
+  await expect(page).toHaveURL(/\/ar\/join$/);
+  await expect(page.getByText('وصلنا طلبك بنجاح')).toHaveCount(0);
+  expect(whatsappRequests).toEqual([]);
 });
 
 test('applicant email is required and validated in Arabic and English', async ({ page }) => {
@@ -203,21 +195,21 @@ test('applicant email is required and validated in Arabic and English', async ({
       emailLabel: 'البريد الإلكتروني',
       emailRequired: 'البريد الإلكتروني مطلوب.',
       emailInvalid: 'أدخل عنوان بريد إلكتروني صحيحاً.',
-      submitLabel: 'أرسل عبر واتساب',
+      submitLabel: 'إرسال الطلب',
     },
     {
       locale: 'en',
       emailLabel: 'Email address',
       emailRequired: 'Email address is required.',
       emailInvalid: 'Enter a valid email address.',
-      submitLabel: 'Send via WhatsApp',
+      submitLabel: 'Submit request',
     },
   ] as const;
 
   for (const item of locales) {
     await page.goto(`/${item.locale}/join`);
 
-    const email = page.getByLabel(item.emailLabel, { exact: true });
+    const email = page.getByLabel(new RegExp(item.emailLabel));
     const submit = page.getByRole('button', { name: item.submitLabel, exact: true });
 
     await expect(email).toBeVisible();
@@ -439,19 +431,36 @@ test('student FAQ disclosures work with keyboard input in Arabic and English', a
   }
 });
 
-test('privacy page explains the WhatsApp handoff without claiming website storage or receipt', async ({ page }) => {
+test('privacy page explains how the required application email will be used', async ({ page }) => {
   for (const locale of ['ar', 'en'] as const) {
     await page.goto(`/${locale}/privacy`);
-    const note = page.getByTestId('whatsapp-privacy-note');
+    const note = page.getByTestId('registration-email-privacy-note');
     await expect(note).toBeVisible();
     await expect(note.getByRole('heading')).toBeVisible();
     if (locale === 'ar') {
-      await expect(note).toContainText('لا تُحفظ تفاصيل الطلب داخل هذا الموقع حالياً');
-      await expect(note).toContainText('حتى تضغط بنفسك على «إرسال»');
+      await expect(note).toContainText('البريد الإلكتروني');
+      await expect(note).toContainText('مراجعة الطلب ونتيجته');
+      await expect(note).not.toContainText('واتساب');
     } else {
-      await expect(note).toContainText('does not currently store the request details');
-      await expect(note).toContainText('until you press Send in WhatsApp');
+      await expect(note).toContainText('email address');
+      await expect(note).toContainText('application review outcome');
+      await expect(note).not.toContainText('WhatsApp');
     }
+  }
+});
+
+test('registration page copy describes an on-site request and not a messaging handoff', async ({ page }) => {
+  for (const locale of ['ar', 'en'] as const) {
+    await page.goto(`/${locale}/join`);
+    await expect(page.getByRole('button', {
+      name: locale === 'ar' ? 'إرسال الطلب' : 'Submit request',
+      exact: true,
+    })).toBeVisible();
+    const formText = await page.locator('form').innerText();
+    expect(formText).not.toMatch(/واتساب|WhatsApp/i);
+    await expect(page.getByText(
+      locale === 'ar' ? 'البريد الإلكتروني' : 'Email address',
+    )).toBeVisible();
   }
 });
 
