@@ -49,7 +49,7 @@ test('valid activation demo validates locally, clears fields, and has no network
   await confirmation.fill('correct-demo-password');
   await submit.click();
 
-  await expect(page.getByRole('status')).toContainText('No account was created');
+  await expect(page.locator('main').getByRole('status')).toContainText('No account was created');
   await expect(password).toHaveValue('');
   await expect(confirmation).toHaveValue('');
   expect(sideEffects).toEqual([]);

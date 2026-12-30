@@ -2,22 +2,22 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const ROUTES = [
-  { path: '/ar/admin/students', locale: 'ar', direction: 'rtl', title: 'ملفات الطلاب' },
-  { path: '/ar/admin/attendance', locale: 'ar', direction: 'rtl', title: 'إدارة الحضور والغياب' },
-  { path: '/ar/admin/news', locale: 'ar', direction: 'rtl', title: 'إدارة الأخبار والإعلانات' },
-  { path: '/ar/admin/content', locale: 'ar', direction: 'rtl', title: 'إدارة محتوى الموقع' },
-  { path: '/ar/admin/reports', locale: 'ar', direction: 'rtl', title: 'التقارير والمؤشرات' },
-  { path: '/ar/admin/staff', locale: 'ar', direction: 'rtl', title: 'الموظفون والصلاحيات' },
-  { path: '/ar/admin/settings', locale: 'ar', direction: 'rtl', title: 'إعدادات المنصة' },
-  { path: '/ar/admin/activity', locale: 'ar', direction: 'rtl', title: 'سجل النشاط' },
-  { path: '/en/admin/students', locale: 'en', direction: 'ltr', title: 'Student Records' },
-  { path: '/en/admin/attendance', locale: 'en', direction: 'ltr', title: 'Attendance Management' },
-  { path: '/en/admin/news', locale: 'en', direction: 'ltr', title: 'News & Announcements' },
-  { path: '/en/admin/content', locale: 'en', direction: 'ltr', title: 'Website Content Management' },
-  { path: '/en/admin/reports', locale: 'en', direction: 'ltr', title: 'Reports & Metrics' },
-  { path: '/en/admin/staff', locale: 'en', direction: 'ltr', title: 'Staff & Roles' },
-  { path: '/en/admin/settings', locale: 'en', direction: 'ltr', title: 'Platform Settings' },
-  { path: '/en/admin/activity', locale: 'en', direction: 'ltr', title: 'Activity Log' },
+  { path: '/ar/admin/students', locale: 'ar', direction: 'rtl', title: 'ملفات الطلاب', navLabel: 'الطلاب' },
+  { path: '/ar/admin/attendance', locale: 'ar', direction: 'rtl', title: 'إدارة الحضور والغياب', navLabel: 'الحضور والغياب' },
+  { path: '/ar/admin/news', locale: 'ar', direction: 'rtl', title: 'إدارة الأخبار والإعلانات', navLabel: 'الأخبار والإعلانات' },
+  { path: '/ar/admin/content', locale: 'ar', direction: 'rtl', title: 'إدارة محتوى الموقع', navLabel: 'إدارة المحتوى' },
+  { path: '/ar/admin/reports', locale: 'ar', direction: 'rtl', title: 'التقارير والمؤشرات', navLabel: 'التقارير' },
+  { path: '/ar/admin/staff', locale: 'ar', direction: 'rtl', title: 'الموظفون والصلاحيات', navLabel: 'الموظفون والصلاحيات' },
+  { path: '/ar/admin/settings', locale: 'ar', direction: 'rtl', title: 'إعدادات المنصة', navLabel: 'الإعدادات' },
+  { path: '/ar/admin/activity', locale: 'ar', direction: 'rtl', title: 'سجل النشاط', navLabel: 'سجل النشاط' },
+  { path: '/en/admin/students', locale: 'en', direction: 'ltr', title: 'Student Records', navLabel: 'Students' },
+  { path: '/en/admin/attendance', locale: 'en', direction: 'ltr', title: 'Attendance Management', navLabel: 'Attendance' },
+  { path: '/en/admin/news', locale: 'en', direction: 'ltr', title: 'News & Announcements', navLabel: 'News & Announcements' },
+  { path: '/en/admin/content', locale: 'en', direction: 'ltr', title: 'Website Content Management', navLabel: 'Content Management' },
+  { path: '/en/admin/reports', locale: 'en', direction: 'ltr', title: 'Reports & Metrics', navLabel: 'Reports' },
+  { path: '/en/admin/staff', locale: 'en', direction: 'ltr', title: 'Staff & Roles', navLabel: 'Staff & Roles' },
+  { path: '/en/admin/settings', locale: 'en', direction: 'ltr', title: 'Platform Settings', navLabel: 'Settings' },
+  { path: '/en/admin/activity', locale: 'en', direction: 'ltr', title: 'Activity Log', navLabel: 'Activity Log' },
 ] as const;
 
 test('all Admin management routes are localized, noindex, responsive, and axe-clean', async ({ page }) => {
@@ -28,7 +28,9 @@ test('all Admin management routes are localized, noindex, responsive, and axe-cl
     await expect(page.locator('html')).toHaveAttribute('lang', item.locale);
     await expect(page.locator('html')).toHaveAttribute('dir', item.direction);
     await expect(page.getByRole('heading', { level: 1, name: item.title })).toBeVisible();
-    const activeLink = page.getByRole('navigation', { name: item.locale === 'ar' ? 'تنقل الإدارة' : 'Administration navigation' }).getByRole('link', { name: item.title === 'Student Records' || item.title === 'ملفات الطلاب' ? (item.locale === 'ar' ? 'الطلاب' : 'Students') : item.title === 'Attendance Management' || item.title === 'إدارة الحضور والغياب' ? (item.locale === 'ar' ? 'الحضور والغياب' : 'Attendance') : item.title === 'News & Announcements' || item.title === 'إدارة الأخبار والإعلانات' ? (item.locale === 'ar' ? 'الأخبار والإعلانات' : 'News & Announcements') : item.title === 'Website Content Management' || item.title === 'إدارة محتوى الموقع' ? (item.locale === 'ar' ? 'إدارة المحتوى' : 'Content Management') : item.title === 'Reports & Metrics' || item.title === 'التقارير والمؤشرات' ? (item.locale === 'ar' ? 'التقارير' : 'Reports') : item.title === 'Staff & Roles' || item.title === 'الموظفون والصلاحيات' ? (item.locale === 'ar' ? 'الموظفون والصلاحيات' : 'Staff & Roles') : item.title === 'Platform Settings' || item.title === 'إعدادات المنصة' ? (item.locale === 'ar' ? 'الإعدادات' : 'Settings') : (item.locale === 'ar' ? 'سجل النشاط' : 'Activity Log') });
+    const activeLink = page
+      .getByRole('navigation', { name: item.locale === 'ar' ? 'تنقل الإدارة' : 'Administration navigation' })
+      .getByRole('link', { name: item.navLabel, exact: true });
     await expect(activeLink).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('status')).toContainText(
       item.locale === 'ar' ? 'بيئة تجريبية' : 'Demo environment',
@@ -55,6 +57,25 @@ test('all Admin management routes are localized, noindex, responsive, and axe-cl
   }
 });
 
+test('Admin overview links to all nine management areas and labels them as demo data', async ({ page }) => {
+  await page.goto('/ar/admin');
+  const destinations = [
+    ['/ar/admin/applications', 'طلبات التسجيل'],
+    ['/ar/admin/students', 'ملفات الطلاب'],
+    ['/ar/admin/attendance', 'الحضور والغياب'],
+    ['/ar/admin/news', 'الأخبار والإعلانات'],
+    ['/ar/admin/content', 'محتوى الموقع'],
+    ['/ar/admin/reports', 'التقارير'],
+    ['/ar/admin/staff', 'الموظفون والصلاحيات'],
+    ['/ar/admin/settings', 'إعدادات النظام'],
+    ['/ar/admin/activity', 'سجل النشاط'],
+  ] as const;
+  for (const [href] of destinations) {
+    await expect(page.locator(`a[href="${href}"]`)).toBeVisible();
+  }
+  await expect(page.locator('main a').filter({ hasText: 'بيانات تجريبية' })).toHaveCount(9);
+});
+
 test('Admin student directory searches synthetic students and opens a single profile', async ({ page }) => {
   await page.goto('/ar/admin/students');
   await expect(page.getByText('Demo Student One')).toBeVisible();
@@ -70,11 +91,11 @@ test('Admin student directory searches synthetic students and opens a single pro
 
 test('Admin attendance filters and updates only in-memory demo status', async ({ page }) => {
   await page.goto('/ar/admin/attendance');
-  await expect(page.getByText('Demo Student One')).toBeVisible();
+  await expect(page.locator('main article').filter({ hasText: 'Demo Student One' })).toHaveCount(2);
   await page.getByLabel('تصفية حسب الطالب').selectOption('demo-student-001');
   await expect(page.getByText('Demo Student Two')).toHaveCount(0);
   await page.getByRole('button', { name: 'تسجيل غياب تجريبي' }).first().click();
-  await expect(page.getByRole('status')).toContainText('تم تحديث السجل التجريبي');
+  await expect(page.locator('main').getByRole('status')).toContainText('تم تحديث السجل التجريبي');
   await page.getByLabel('التاريخ').selectOption('2026-12-16');
   await expect(page.getByText('لا توجد سجلات تطابق عوامل التصفية.')).toBeVisible();
 });
@@ -86,7 +107,7 @@ test('Admin news can create, edit, and preview a demo-only announcement', async 
   await page.getByLabel('الملخص بالعربية').fill('هذا خبر تجريبي للمراجعة فقط.');
   await page.getByLabel('الملخص بالإنجليزية').fill('This is a demo announcement for review only.');
   await page.getByRole('button', { name: 'إنشاء مسودة تجريبية' }).click();
-  await expect(page.getByRole('status')).toContainText('تم إنشاء مسودة تجريبية');
+  await expect(page.locator('main').getByRole('status')).toContainText('تم إنشاء مسودة تجريبية');
   await expect(page.getByRole('heading', { name: 'عنوان خبر معاينة جديد' })).toBeVisible();
 
   const draftCard = page.locator('article').filter({ hasText: 'عنوان خبر معاينة جديد' });
@@ -108,7 +129,7 @@ test('Admin news can create, edit, and preview a demo-only announcement', async 
 
 test('Admin content, reports, roles, settings, and activity avoid invented institutional data', async ({ page }) => {
   await page.goto('/ar/admin/content');
-  await expect(page.getByText('لا يوجد حفظ أو نشر فعلي')).toBeVisible();
+  await expect(page.locator('main').getByText('لا يوجد حفظ أو نشر فعلي').first()).toBeVisible();
 
   await page.goto('/ar/admin/reports');
   await expect(page.getByText('لا توجد بيانات تقارير فعلية')).toBeVisible();
