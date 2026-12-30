@@ -1,6 +1,6 @@
 # Phase 7 Admin Dashboard Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Build the comprehensive Arabic-first, English-ready administration frontend for registration review, students, attendance, news, public content, reports, staff/role UI, and platform settings.
 
@@ -49,13 +49,13 @@
 - `AdminNavigation({ locale, activePath })` links to overview, applications, students, attendance, news, content, reports, staff, and settings.
 - Navigation labels are supplied through Arabic/English dictionary namespaces; no role-based access is inferred.
 
-- [ ] **Step 1: Add failing E2E tests** for `/ar/admin` and `/en/admin`, correct lang/dir, visible demo banner, admin navigation, and no public SiteHeader/SiteFooter.
-- [ ] **Step 2: Run the targeted test**; expected: FAIL because the Admin route does not exist.
-- [ ] **Step 3: Implement the Admin layout and shell** in the route group established by Plan 1.
-- [ ] **Step 4: Add responsive sidebar behavior** with an accessible mobile navigation button/dialog; use installed Radix components if needed.
-- [ ] **Step 5: Add localized navigation dictionaries** and noindex metadata.
-- [ ] **Step 6: Run E2E plus axe checks** with `npm run test:e2e:demo` at 390px, 768px, and 1440px; expected: no overflow, keyboard-operable navigation, and no serious/critical accessibility violations.
-- [ ] **Step 7: Commit** with message `feat: add localized admin application shell`.
+- [x] **Step 1: Add failing E2E tests** for `/ar/admin` and `/en/admin`, correct lang/dir, visible demo banner, admin navigation, and no public SiteHeader/SiteFooter.
+- [x] **Step 2: Run the targeted test**; expected: FAIL because the Admin route does not exist.
+- [x] **Step 3: Implement the Admin layout and shell** in the route group established by Plan 1.
+- [x] **Step 4: Implement responsive Admin navigation** as a visible two-column link grid on narrow phones, three columns at the small breakpoint, and a vertical sidebar on large screens. All destinations remain keyboard-accessible links.
+- [x] **Step 5: Add localized navigation dictionaries** and noindex metadata.
+- [x] **Step 6: Run E2E plus axe checks** with `npm run test:e2e:demo` at 390px, 768px, and 1440px; expected: no overflow, keyboard-operable navigation, and no serious/critical accessibility violations.
+- [x] **Step 7: Commit** with message `feat: add localized admin application shell`.
 
 ### Task 2: Build the registration inbox and application detail/review flow
 
@@ -75,15 +75,15 @@
 - Approval opens `AcceptanceEmailPreview({ application, locale })` with recipient from `application.email`, localized subject/body, a demo activation URL, and a persistent visible `Preview only — not sent` marker.
 - `AcceptanceEmailPreview` must not call fetch, `mailto:`, or any email provider.
 
-- [ ] **Step 1: Add failing browser tests** for an empty inbox, seeded demo rows, search/status filtering, detail view, `NEEDS_INFO`, rejection, and approval.
-- [ ] **Step 2: Run the focused E2E test**; expected: FAIL until inbox/detail screens exist.
-- [ ] **Step 3: Implement the inbox table/list** with applicant name, request type, supplied email, submission date, and current status; mark all demo data clearly.
-- [ ] **Step 4: Implement the detail/review view** with the exact existing status values and a confirmation step for approve/reject.
-- [ ] **Step 5: Implement the localized acceptance email preview** using the submitted email and a placeholder activation route; make it explicit that no email is sent.
-- [ ] **Step 6: Verify shared application flow** with `npm run test:e2e:demo`: submit a local demo application from `/[locale]/join`, click the mock receipt's “Open Admin inbox” link for client-side navigation, and find the same reference in the inbox.
-- [ ] **Step 7: Verify reload behavior**: reloading the browser clears in-memory changes and the UI returns to seeded demo records; it must not claim the applicant record was persisted.
-- [ ] **Step 8: Run E2E and accessibility checks** with `npm run test:e2e:demo`; expected: all review actions update visible mock state and no email network request is made.
-- [ ] **Step 9: Commit** with message `feat: add admin application review and email preview`.
+- [x] **Step 1: Add failing browser tests** for an empty inbox, seeded demo rows, search/status filtering, detail view, `NEEDS_INFO`, rejection, and approval.
+- [x] **Step 2: Run the focused E2E test**; expected: FAIL until inbox/detail screens exist.
+- [x] **Step 3: Implement the inbox table/list** with applicant name, request type, supplied email, submission date, and current status; mark all demo data clearly.
+- [x] **Step 4: Implement the detail/review view** with the exact existing status values and a confirmation step for approve/reject.
+- [x] **Step 5: Implement the localized acceptance email preview** using the submitted email and a placeholder activation route; make it explicit that no email is sent.
+- [x] **Step 6: Verify shared application flow** with `npm run test:e2e:demo`: submit a local demo application from `/[locale]/join`, click the mock receipt's “Open Admin inbox” link for client-side navigation, and find the same reference in the inbox.
+- [x] **Step 7: Verify reload behavior**: reloading the browser clears in-memory changes and the UI returns to seeded demo records; it must not claim the applicant record was persisted.
+- [x] **Step 8: Run E2E and accessibility checks** with `npm run test:e2e:demo`; expected: all review actions update visible mock state and no email network request is made.
+- [x] **Step 9: Commit** with message `feat: add admin application review and email preview`.
 
 ### Task 3: Build the student directory and student detail screen
 
@@ -100,11 +100,11 @@
 - Detail exposes the selected synthetic student's profile and summary fields only; use neutral placeholders for unresolved fields.
 - Do not create or imply a real student record from an approved mock application unless the demo store explicitly models the relationship.
 
-- [ ] **Step 1: Add failing E2E tests** for directory display, search, detail navigation, and the visible demo marker.
-- [ ] **Step 2: Implement the student directory** with clear empty/search states and no unverified KPI summary.
-- [ ] **Step 3: Implement the administrative student detail page** with profile overview and links to attendance history.
-- [ ] **Step 4: Run E2E and responsive checks**; expected: all displayed identities are synthetic and the detail route works in both locales.
-- [ ] **Step 5: Commit** with message `feat: add admin student directory`.
+- [x] **Step 1: Add failing E2E tests** for directory display, search, detail navigation, and the visible demo marker.
+- [x] **Step 2: Implement the student directory** with clear empty/search states and no unverified KPI summary.
+- [x] **Step 3: Implement the administrative student detail page** with profile overview and links to attendance history.
+- [x] **Step 4: Run E2E and responsive checks**; expected: all displayed identities are synthetic and the detail route works in both locales.
+- [x] **Step 5: Commit** with message `feat: add admin student directory`.
 
 ### Task 4: Build the attendance management interface
 
@@ -119,11 +119,11 @@
 - Filters may include student and date; do not introduce attendance thresholds, lateness calculations, or policy automation unless documented.
 - Manual status changes update only the in-memory demo store and display a demo state marker.
 
-- [ ] **Step 1: Add failing E2E tests** for seeded attendance records, student/date filters, empty results, and a mock status edit.
-- [ ] **Step 2: Implement the attendance table/list** and accessible filter controls.
-- [ ] **Step 3: Implement manual demo-only status update** with confirmation and visible feedback.
-- [ ] **Step 4: Run E2E and axe checks** with `npm run test:e2e:demo`; expected: status changes are local, clearly demo-labelled, and reset after reload.
-- [ ] **Step 5: Commit** with message `feat: add demo attendance management UI`.
+- [x] **Step 1: Add failing E2E tests** for seeded attendance records, student/date filters, empty results, and a mock status edit.
+- [x] **Step 2: Implement the attendance table/list** and accessible filter controls.
+- [x] **Step 3: Implement manual demo-only status update** with confirmation and visible feedback.
+- [x] **Step 4: Run E2E and axe checks** with `npm run test:e2e:demo`; expected: status changes are local, clearly demo-labelled, and reset after reload.
+- [x] **Step 5: Commit** with message `feat: add demo attendance management UI`.
 
 ### Task 5: Build news and public-content management screens
 
@@ -141,11 +141,11 @@
 - Content management lists existing content categories and displays preview/edit affordances, but it must not write to `apps/web/src/content/registry.ts` or publish live institutional content.
 - No fabricated real news, events, dates, partner claims, statistics, or program facts.
 
-- [ ] **Step 1: Add failing E2E tests** for demo news list, edit/create form validation, preview state, and content category navigation.
-- [ ] **Step 2: Implement news management** against the in-memory store; keep current real news collection empty unless source content exists.
-- [ ] **Step 3: Implement a content-management overview** whose controls are labelled demo-only and do not mutate the public content registry.
-- [ ] **Step 4: Run E2E and accessibility checks** with `npm run test:e2e:demo`; expected: demo-created announcements appear only in demo views and are not exposed as real public news.
-- [ ] **Step 5: Commit** with message `feat: add admin news and content management UI`.
+- [x] **Step 1: Add failing E2E tests** for demo news list, edit/create form validation, preview state, and content category navigation.
+- [x] **Step 2: Implement news management** against the in-memory store; keep current real news collection empty unless source content exists.
+- [x] **Step 3: Implement a content-management overview** whose controls are labelled demo-only and do not mutate the public content registry.
+- [x] **Step 4: Run E2E and accessibility checks** with `npm run test:e2e:demo`; expected: demo-created announcements appear only in demo views and are not exposed as real public news.
+- [x] **Step 5: Commit** with message `feat: add admin news and content management UI`.
 
 ### Task 6: Build settings, staff, reports, activity, and overview screens
 
@@ -167,22 +167,34 @@
 - Reports use only clearly labelled sample records. CSV export, if added, must carry a demo filename/banner and synthetic data only.
 - Activity history contains only generated mock actions, not invented institutional events.
 
-- [ ] **Step 1: Add failing tests** for overview cards marked demo, settings display, unconfigured role matrix, and reports/activity empty or demo states.
-- [ ] **Step 2: Implement overview cards** with labels such as `Demo data`; do not show invented live institution-wide totals.
-- [ ] **Step 3: Implement settings and staff screens** using explicit `Not configured` states for open institutional decisions.
-- [ ] **Step 4: Implement reports/activity views** with synthetic data, safe empty states, and optional clearly named demo-only export.
-- [ ] **Step 5: Run all Admin E2E tests** with `npm run test:e2e:demo` across Arabic/English and mobile/desktop; expected: all routes render, no horizontal overflow, no serious/critical axe violations.
-- [ ] **Step 6: Run typecheck, lint, unit tests, and production build**; expected: all pass.
-- [ ] **Step 7: Commit** with message `feat: complete admin management frontend surfaces`.
+- [x] **Step 1: Add failing tests** for overview cards marked demo, settings display, unconfigured role matrix, and reports/activity empty or demo states.
+- [x] **Step 2: Implement overview cards** with labels such as `Demo data`; do not show invented live institution-wide totals.
+- [x] **Step 3: Implement settings and staff screens** using explicit `Not configured` states for open institutional decisions.
+- [x] **Step 4: Implement reports/activity views** with synthetic data, safe empty states, and optional clearly named demo-only export.
+- [x] **Step 5: Run all Admin E2E tests** with `npm run test:e2e:demo` across Arabic/English and mobile/desktop; expected: all routes render, no horizontal overflow, no serious/critical axe violations.
+- [x] **Step 6: Run typecheck, lint, unit tests, and production build**; expected: all pass.
+- [x] **Step 7: Commit** with message `feat: complete admin management frontend surfaces`.
 
 ---
 
 ## Completion check
 
-- [ ] Admin navigation covers overview, applications, students, attendance, news, content, reports, staff, and settings.
-- [ ] Application review uses only the approved status values.
-- [ ] Approval leads only to a localized acceptance-email preview, never real sending.
-- [ ] Student directory, attendance, news, content, staff, and settings use only synthetic/demo data or explicit unconfigured states.
-- [ ] No protected-access or security claim appears before backend authorization exists.
-- [ ] Every route is localized, responsive, keyboard operable, and noindex/nofollow.
-- [ ] Run `npm run typecheck && npm run lint && npm run test:unit && npm run build && npm run test:e2e` from `apps/web`; expected: all pass.
+- [x] Admin navigation covers overview, applications, students, attendance, news, content, reports, staff, and settings.
+- [x] Application review uses only the approved status values.
+- [x] Approval leads only to a localized acceptance-email preview, never real sending.
+- [x] Student directory, attendance, news, content, staff, and settings use only synthetic/demo data or explicit unconfigured states.
+- [x] No protected-access or security claim appears before backend authorization exists.
+- [x] Every route is localized, responsive, keyboard operable, and noindex/nofollow.
+- [x] Run `npm run typecheck && npm run lint && npm run test:unit && npm run build && npm run test:e2e` from `apps/web`; expected: all pass.
+
+
+## Implementation decision
+
+The Admin navigation uses a responsive, always-visible link grid on narrow screens rather than a hidden toggle/dialog. This preserves direct discoverability of all destinations, avoids adding an extra open/close interaction, and keeps each route reachable by keyboard. The 390px, 768px, and 1440px route checks and accessibility audits passed in CI.
+
+## Phase 7 verification record
+
+- GitHub Actions run [#148](https://github.com/Abdullah-AL-Ghoul/alqaser-digital-platform/actions/runs/52743166400) passed all source checks, production build, 51 standard E2E tests, 6 demo E2E tests, and QA artifact upload.
+- Admin overview exposes all nine management areas; application review, search, status filters, student directory, attendance editing, news create/edit/preview, reports, roles, settings, and activity surfaces use synthetic demo data or explicit unconfigured states.
+- Approval shows a localized email preview only; no message is sent.
+- No production authorization or real institutional role matrix is claimed.
