@@ -18,6 +18,7 @@ const ITEMS = [
   { key: 'reports', path: '/reports', icon: Activity },
   { key: 'staff', path: '/staff', icon: UserRoundCog },
   { key: 'settings', path: '/settings', icon: Settings2 },
+  { key: 'activity', path: '/activity', icon: Activity },
 ] as const;
 
 export function AdminShell({
