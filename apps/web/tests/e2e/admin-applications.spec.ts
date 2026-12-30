@@ -1,0 +1,98 @@
+import { test, expect } from '@playwright/test';
+
+test('localized Admin applications route renders an honest empty inbox', async ({ page }) => {
+  for (const item of [
+    {
+      locale: 'ar',
+      title: 'طلبات التسجيل',
+      emptyTitle: 'لا توجد طلبات حالياً',
+      searchLabel: 'البحث في الطلبات',
+      language: 'ar',
+      direction: 'rtl',
+    },
+    {
+      locale: 'en',
+      title: 'Registration Requests',
+      emptyTitle: 'No applications yet',
+      searchLabel: 'Search applications',
+      language: 'en',
+      direction: 'ltr',
+    },
+  ] as const) {
+    await page.goto(`/${item.locale}/admin/applications`);
+    await expect(page.locator('html')).toHaveAttribute('lang', item.language);
+    await expect(page.locator('html')).toHaveAttribute('dir', item.direction);
+    await expect(page.getByRole('heading', { level: 1, name: item.title })).toBeVisible();
+    await expect(page.getByRole('heading', { name: item.emptyTitle })).toBeVisible();
+    await expect(page.getByLabel(item.searchLabel)).toBeVisible();
+    await expect(page.getByRole('status')).toContainText(
+      item.locale === 'ar' ? 'بيئة تجريبية' : 'Demo environment',
+    );
+    const robots = (await page.locator('meta[name="robots"]').getAttribute('content')) ?? '';
+    expect(robots).toContain('noindex');
+    expect(robots).toContain('nofollow');
+  }
+});
+
+test('Admin applications supports search and status filter for shared demo records @demo', async ({ page }) => {
+  await page.goto('/ar/join');
+
+  const fillAndSubmit = async (name: string, email: string) => {
+    await page.getByLabel(/الاسم الكامل/).fill(name);
+    await page.getByLabel(/البريد الإلكتروني/).fill(email);
+    await page.getByLabel(/رقم الجوال/).fill('+970591234567');
+    await page.getByLabel(/تفاصيل الطلب/).fill('Synthetic application fixture.');
+    await page.locator('#privacyAcknowledged').check();
+    await page.getByRole('button', { name: 'إرسال الطلب', exact: true }).click();
+    await expect(page.getByText(/DEMO-APP-/)).toBeVisible();
+    await page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }).click();
+  };
+
+  await fillAndSubmit('Demo Applicant Alpha', 'alpha@example.invalid');
+  await expect(page.getByText('DEMO-APP-0001')).toBeVisible();
+  await expect(page.getByText('Demo Applicant Alpha')).toBeVisible();
+
+  await page.goto('/ar/join');
+  await fillAndSubmit('Demo Applicant Beta', 'beta@example.invalid');
+  await expect(page.getByText('DEMO-APP-0002')).toBeVisible();
+  await expect(page.getByText('Demo Applicant Beta')).toBeVisible();
+
+  const search = page.getByLabel('البحث في الطلبات');
+  await search.fill('Alpha');
+  await expect(page.getByText('Demo Applicant Alpha')).toBeVisible();
+  await expect(page.getByText('Demo Applicant Beta')).toHaveCount(0);
+
+  await search.fill('no-matching-applicant');
+  await expect(page.getByText('لا توجد طلبات تطابق البحث الحالي.')).toBeVisible();
+});
+
+test('application approval updates only demo state and opens a not-sent email preview @demo', async ({ page }) => {
+  await page.goto('/ar/join');
+  await page.getByLabel(/الاسم الكامل/).fill('Demo Approval Applicant');
+  await page.getByLabel(/البريد الإلكتروني/).fill('approved@example.invalid');
+  await page.getByLabel(/رقم الجوال/).fill('+970591234567');
+  await page.getByLabel(/تفاصيل الطلب/).fill('Synthetic request for approval preview.');
+  await page.locator('#privacyAcknowledged').check();
+  await page.getByRole('button', { name: 'إرسال الطلب', exact: true }).click();
+
+  await expect(page.getByText('DEMO-APP-0001')).toBeVisible();
+  await page.getByRole('link', { name: 'فتح صندوق طلبات الإدارة التجريبي' }).click();
+  await page.getByRole('link', { name: /عرض التفاصيل/ }).click();
+
+  await expect(page.getByRole('heading', { name: 'تفاصيل الطلب' })).toBeVisible();
+  await page.getByText('approved@example.invalid').waitFor();
+  await page.getByRole('button', { name: 'قبول الطلب' }).click();
+  await expect(page.getByRole('heading', { name: 'تأكيد القرار' })).toBeVisible();
+  await page.getByRole('button', { name: 'تأكيد القرار' }).click();
+
+  await expect(page.getByRole('heading', { name: 'معاينة رسالة القبول' })).toBeVisible();
+  await expect(page.getByText('approved@example.invalid')).toBeVisible();
+  await expect(page.getByText('معاينة فقط — لم يتم الإرسال')).toBeVisible();
+  await expect(page.getByText('/ar/activate?demo=valid')).toBeVisible();
+
+  const sentRequests: string[] = [];
+  page.on('request', (request) => {
+    if (/\/email|mailto:|\/api\/v1/i.test(request.url())) sentRequests.push(request.url());
+  });
+  expect(sentRequests).toEqual([]);
+});
