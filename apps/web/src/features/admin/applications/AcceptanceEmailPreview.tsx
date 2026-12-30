@@ -12,7 +12,7 @@ export function AcceptanceEmailPreview({
   locale: Locale;
   dict: UiDictionary;
 }) {
-  const activationLink = `/${locale}/activate?demo=valid`;
+  const activationLink = `/${locale}/activate?demoState=valid`;
   const body = dict.platform.acceptanceEmailBody
     .replace('{name}', application.fullName)
     .replace('{ref}', application.referenceCode)

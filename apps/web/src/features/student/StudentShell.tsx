@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { CalendarCheck, Home, Newspaper, UserRound } from 'lucide-react';
 import type { Locale } from '@alqaser/contracts';
 import type { UiDictionary } from '@/content/ar/ui';
@@ -15,6 +16,7 @@ const ITEMS = [
 ] as const;
 
 export function StudentShell({ locale, dict, children }: { locale: Locale; dict: UiDictionary; children: ReactNode }) {
+  const pathname = usePathname();
   return (
     <div className="min-h-dvh bg-canvas">
       <SkipLink label={dict.skipToContent} />
@@ -37,7 +39,9 @@ export function StudentShell({ locale, dict, children }: { locale: Locale; dict:
             <ul className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
               {ITEMS.map((item, index) => {
                 const Icon = item.icon;
-                return <li key={item.key}><Link href={`/${locale}/student${item.path}`} aria-current={index === 0 ? 'page' : undefined} className={cn('flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand', index === 0 ? 'border-brand/30 bg-brand-soft text-brand' : 'border-line bg-surface text-ink-secondary hover:bg-canvas hover:text-ink')}><Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{dict.platform.studentNav[item.key]}</span></Link></li>;
+                const href = `/${locale}/student${item.path}`;
+                const active = pathname === href;
+                return <li key={item.key}><Link href={href} aria-current={active ? 'page' : undefined} className={cn('flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand', active ? 'border-brand/30 bg-brand-soft text-brand' : 'border-line bg-surface text-ink-secondary hover:bg-canvas hover:text-ink')}><Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{dict.platform.studentNav[item.key]}</span></Link></li>;
               })}
             </ul>
           </nav>
